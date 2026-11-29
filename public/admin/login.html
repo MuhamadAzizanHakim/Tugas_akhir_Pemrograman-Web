@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Masuk · Tenda Alahan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/assets/js/api.js"></script>
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-900">
+    <main class="mx-auto flex min-h-screen max-w-md items-center px-5 py-12">
+      <section class="w-full rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
+        <a href="/" class="text-sm font-semibold text-emerald-700">← TeduhAlam</a>
+        <div class="mt-7 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-600 text-2xl text-white">⛺</div>
+        <h1 class="mt-5 text-2xl font-extrabold">Masuk ke dashboard</h1>
+        <p class="mt-2 text-sm text-slate-500">Gunakan akun mitra atau super admin yang sudah dibuat.</p>
+        <div id="login-error" role="alert" class="mt-5 hidden rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700"></div>
+        <form id="login-form" class="mt-5 space-y-4">
+          <label class="block text-sm font-semibold">Username atau email
+            <input id="username" name="username" autocomplete="username" required class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-3 font-normal outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100" />
+          </label>
+          <label class="block text-sm font-semibold">Kata sandi
+            <input id="password" name="password" type="password" autocomplete="current-password" minlength="10" required class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-3 font-normal outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100" />
+          </label>
+          <button id="submit-button" class="w-full rounded-xl bg-slate-900 px-4 py-3 font-semibold text-white hover:bg-emerald-700">Masuk</button>
+        </form>
+        <p class="mt-5 text-xs leading-relaxed text-slate-500">Kredensial diperiksa oleh server. Kata sandi disimpan dalam bentuk hash dan tidak dapat dibaca kembali.</p>
+      </section>
+    </main>
+    <script>
+      const form = document.getElementById("login-form");
+      const errorBox = document.getElementById("login-error");
+      AppAPI.me().then((session) => {
+        if (session?.user?.role === "super_admin") location.replace("/admin/accounts.html");
+        else if (session?.user?.role === "mitra") location.replace("/admin/");
+      }).catch(() => {});
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const button = document.getElementById("submit-button");
+        button.disabled = true;
+        button.textContent = "Memeriksa akun…";
+        errorBox.classList.add("hidden");
+        try {
+          const result = await AppAPI.login(document.getElementById("username").value.trim(), document.getElementById("password").value);
+          location.replace(result.user.role === "super_admin" ? "/admin/accounts.html" : "/admin/");
+        } catch (error) {
+          errorBox.textContent = error.message;
+          errorBox.classList.remove("hidden");
+          button.disabled = false;
+          button.textContent = "Masuk";
+        }
+      });
+    </script>
+  </body>
+</html>

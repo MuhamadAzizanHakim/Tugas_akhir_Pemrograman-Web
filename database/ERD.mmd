@@ -13,20 +13,16 @@ erDiagram
         varchar kode_admin UK
         varchar nama_lengkap
         varchar nama_camp
-        varchar tagline_usaha
         varchar lokasi_camp
         text alamat_basecamp
         varchar username UK
         varchar email UK
         varchar password_hash
         varchar no_whatsapp
-        varchar username_instagram
-        varchar rekening_bank
         int kuota_maks_tenda
-        tinyint is_suspended
+        boolean is_suspended
         date tanggal_dibuat
         date tanggal_kedaluwarsa
-        timestamp updated_at
     }
 
     riwayat_perpanjangan_akun {
@@ -36,30 +32,30 @@ erDiagram
         int nilai_durasi
         enum satuan_durasi
         date kedaluwarsa_sebelum
+        date kedaluwarsa_sesudah
         timestamp waktu_perpanjangan
     }
 
     tenda {
         int id_tenda PK
         int id_admin FK
-        varchar kode_tenda UK
+        varchar kode_tenda
         varchar nama_tenda
         varchar kategori
         enum kapasitas
         decimal harga_per_malam
         int stok_total
-        varchar label_foto
+        enum status_operasional
         text deskripsi
-        tinyint is_aktif
-        timestamp created_at
+        boolean is_aktif
     }
 
     galeri_tenda {
         int id_tenda PK, FK
-        tinyint urutan PK
+        int urutan PK
         varchar label_slide
         varchar url_foto
-        tinyint is_utama
+        boolean is_utama
     }
 
     kelengkapan_tenda {
@@ -70,30 +66,35 @@ erDiagram
     addon_perlengkapan {
         int id_addon PK
         int id_admin FK
-        varchar kode_addon UK
+        varchar kode_addon
         varchar nama_addon
         decimal harga_per_malam
-        tinyint is_aktif
+        int stok_total
+        boolean is_aktif
     }
 
     opsi_pengambilan {
         int id_opsi PK
-        varchar kode_opsi UK
+        int id_admin FK
+        varchar kode_opsi
         varchar nama_opsi
         decimal biaya_tambahan
+        boolean is_aktif
     }
 
     pelanggan {
         int id_pelanggan PK
         varchar nama_lengkap
         varchar no_whatsapp
-        varchar email_gmail
+        varchar email
         timestamp created_at
     }
 
-    referensi_tahap_pesanan {
-        tinyint tahap_progress PK
-        varchar nama_tahap UK
+    referensi_status_pesanan {
+        varchar kode_status PK
+        varchar nama_status UK
+        boolean menahan_stok
+        boolean status_akhir
     }
 
     pemesanan {
@@ -102,7 +103,9 @@ erDiagram
         int id_admin FK
         int id_pelanggan FK
         int id_opsi_pengambilan FK
-        tinyint tahap_progress FK
+        varchar nama_opsi_snapshot
+        decimal biaya_pengambilan_snapshot
+        varchar kode_status FK
         enum sumber_pesanan
         date tanggal_checkin
         date tanggal_checkout
@@ -113,14 +116,18 @@ erDiagram
 
     detail_pemesanan_tenda {
         int id_pemesanan PK, FK
+        int id_admin FK
         int id_tenda PK, FK
+        varchar nama_tenda_snapshot
         int qty
         decimal harga_kontrak_malam
     }
 
     detail_pemesanan_addon {
         int id_pemesanan PK, FK
+        int id_admin FK
         int id_addon PK, FK
+        varchar nama_addon_snapshot
         int qty
         decimal harga_kontrak_malam
     }
@@ -130,6 +137,7 @@ erDiagram
         int id_pemesanan FK
         enum jenis_transaksi
         enum metode_pembayaran
+        varchar nama_metode_snapshot
         decimal nominal_bayar
         varchar bukti_transfer_url
         enum status_verifikasi
@@ -137,21 +145,23 @@ erDiagram
         datetime waktu_verifikasi
     }
 
-    super_admin ||--o{ riwayat_perpanjangan_akun : "memvalidasi"
-    akun_admin_mitra ||--o{ riwayat_perpanjangan_akun : "memiliki_log"
-    akun_admin_mitra ||--o{ tenda : "mengelola"
-    akun_admin_mitra ||--o{ addon_perlengkapan : "menyediakan"
-    akun_admin_mitra ||--o{ pemesanan : "menerima"
+    super_admin o|--o{ riwayat_perpanjangan_akun : mencatat
+    akun_admin_mitra ||--o{ riwayat_perpanjangan_akun : memiliki
+    akun_admin_mitra ||--o{ tenda : mengelola
+    akun_admin_mitra ||--o{ addon_perlengkapan : menyediakan
+    akun_admin_mitra ||--o{ opsi_pengambilan : mengatur
+    akun_admin_mitra ||--o{ pemesanan : menerima
+    tenda ||--o{ galeri_tenda : memiliki
+    tenda ||--o{ kelengkapan_tenda : memiliki
+    pelanggan ||--o{ pemesanan : membuat
+    opsi_pengambilan ||--o{ pemesanan : dipilih
+    referensi_status_pesanan ||--o{ pemesanan : berstatus
+    pemesanan ||--|{ detail_pemesanan_tenda : memuat
+    tenda ||--o{ detail_pemesanan_tenda : dipesan
+    pemesanan ||--o{ detail_pemesanan_addon : memuat
+    addon_perlengkapan ||--o{ detail_pemesanan_addon : dipesan
+    pemesanan ||--o{ pembayaran : dibayar
 
-    tenda ||--o{ galeri_tenda : "MVD_galeri"
-    tenda ||--o{ kelengkapan_tenda : "MVD_kelengkapan"
-    tenda ||--o{ detail_pemesanan_tenda : "disewa"
-
-    addon_perlengkapan ||--o{ detail_pemesanan_addon : "dipilih"
-    opsi_pengambilan ||--o{ pemesanan : "menentukan_antar"
-    pelanggan ||--o{ pemesanan : "memesan"
-    referensi_tahap_pesanan ||--o{ pemesanan : "status_tahap"
-
-    pemesanan ||--|{ detail_pemesanan_tenda : "MVD_unit"
-    pemesanan ||--o{ detail_pemesanan_addon : "MVD_addon"
-    pemesanan ||--o{ pembayaran : "MVD_pembayaran"
+%% Detail pesanan membawa id_admin untuk composite FK yang memastikan seluruh
+%% produk dalam satu pesanan memang milik mitra pemilik pesanan.
+%% Nilai nama/harga dan opsi pengambilan disimpan sebagai snapshot transaksi.
