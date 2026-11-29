@@ -33,11 +33,9 @@ erDiagram
         int id_perpanjangan PK
         int id_admin FK
         int id_super_admin FK
-        int nilai_input
-        enum satuan_input
-        int total_hari_ditambah
+        int nilai_durasi
+        enum satuan_durasi
         date kedaluwarsa_sebelum
-        date kedaluwarsa_sesudah
         timestamp waktu_perpanjangan
     }
 
@@ -51,26 +49,22 @@ erDiagram
         decimal harga_per_malam
         int stok_total
         varchar label_foto
-        enum status_tone
         text deskripsi
         tinyint is_aktif
         timestamp created_at
-        timestamp updated_at
     }
 
     galeri_tenda {
-        int id_galeri PK
-        int id_tenda FK
+        int id_tenda PK, FK
+        tinyint urutan PK
         varchar label_slide
         varchar url_foto
         tinyint is_utama
-        tinyint urutan
     }
 
     kelengkapan_tenda {
-        int id_kelengkapan PK
-        int id_tenda FK
-        varchar nama_kelengkapan
+        int id_tenda PK, FK
+        varchar nama_kelengkapan PK
     }
 
     addon_perlengkapan {
@@ -97,48 +91,38 @@ erDiagram
         timestamp created_at
     }
 
+    referensi_tahap_pesanan {
+        tinyint tahap_progress PK
+        varchar nama_tahap UK
+    }
+
     pemesanan {
         int id_pemesanan PK
         varchar kode_booking UK
         int id_admin FK
         int id_pelanggan FK
         int id_opsi_pengambilan FK
+        tinyint tahap_progress FK
         enum sumber_pesanan
         date tanggal_checkin
         date tanggal_checkout
-        int durasi_malam
-        decimal biaya_pengantaran
-        decimal total_tagihan
         enum skema_pembayaran
-        decimal jumlah_dibayar
-        decimal sisa_pembayaran
-        enum status_pembayaran
-        tinyint tahap_progress
         text catatan
         timestamp created_at
-        timestamp updated_at
     }
 
     detail_pemesanan_tenda {
-        int id_detail_tenda PK
-        int id_pemesanan FK
-        int id_tenda FK
-        varchar nama_tenda_snapshot
+        int id_pemesanan PK, FK
+        int id_tenda PK, FK
         int qty
-        int durasi_malam
-        decimal harga_satuan_malam
-        decimal subtotal
+        decimal harga_kontrak_malam
     }
 
     detail_pemesanan_addon {
-        int id_detail_addon PK
-        int id_pemesanan FK
-        int id_addon FK
-        varchar nama_addon_snapshot
+        int id_pemesanan PK, FK
+        int id_addon PK, FK
         int qty
-        int durasi_malam
-        decimal harga_satuan_malam
-        decimal subtotal
+        decimal harga_kontrak_malam
     }
 
     pembayaran {
@@ -154,19 +138,20 @@ erDiagram
     }
 
     super_admin ||--o{ riwayat_perpanjangan_akun : "memvalidasi"
-    akun_admin_mitra ||--o{ riwayat_perpanjangan_akun : "memiliki_riwayat"
+    akun_admin_mitra ||--o{ riwayat_perpanjangan_akun : "memiliki_log"
     akun_admin_mitra ||--o{ tenda : "mengelola"
     akun_admin_mitra ||--o{ addon_perlengkapan : "menyediakan"
     akun_admin_mitra ||--o{ pemesanan : "menerima"
 
-    tenda ||--o{ galeri_tenda : "memiliki_foto"
-    tenda ||--o{ kelengkapan_tenda : "memiliki_fasilitas"
-    tenda ||--o{ detail_pemesanan_tenda : "disewa_dalam"
+    tenda ||--o{ galeri_tenda : "MVD_galeri"
+    tenda ||--o{ kelengkapan_tenda : "MVD_kelengkapan"
+    tenda ||--o{ detail_pemesanan_tenda : "disewa"
 
-    addon_perlengkapan ||--o{ detail_pemesanan_addon : "dipilih_dalam"
-    opsi_pengambilan ||--o{ pemesanan : "menentukan_pengambilan"
-    pelanggan ||--o{ pemesanan : "membuat"
+    addon_perlengkapan ||--o{ detail_pemesanan_addon : "dipilih"
+    opsi_pengambilan ||--o{ pemesanan : "menentukan_antar"
+    pelanggan ||--o{ pemesanan : "memesan"
+    referensi_tahap_pesanan ||--o{ pemesanan : "status_tahap"
 
-    pemesanan ||--|{ detail_pemesanan_tenda : "memuat_unit"
-    pemesanan ||--o{ detail_pemesanan_addon : "memuat_addon"
-    pemesanan ||--o{ pembayaran : "memiliki_transaksi"
+    pemesanan ||--|{ detail_pemesanan_tenda : "MVD_unit"
+    pemesanan ||--o{ detail_pemesanan_addon : "MVD_addon"
+    pemesanan ||--o{ pembayaran : "MVD_pembayaran"
