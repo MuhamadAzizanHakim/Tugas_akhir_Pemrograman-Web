@@ -1,0 +1,1 @@
+Prototipe visual dan aset JavaScript/CSS yang tidak dipakai oleh aplikasi aktif disimpan di folder ini. Berkas-berkas tersebut hanya arsip rancangan; data aktif dibaca dan ditulis melalui API ke MySQL.
