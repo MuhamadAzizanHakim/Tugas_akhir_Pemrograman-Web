@@ -143,7 +143,36 @@
         transform: translateY(-1px);
       }
 
-      /* Susun semua kartu tenda (blok 1 - 6) berjejer ke samping dalam 1 baris */
+      /* Gaya Portal Keamanan PIN & HP Realistis */
+      .portal-login-glass {
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.84) 100%);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 1px solid rgba(255, 255, 255, 0.95);
+        box-shadow:
+          0 25px 55px -12px rgba(12, 33, 24, 0.22),
+          inset 0 1px 1px rgba(255, 255, 255, 1);
+      }
+
+      .hp-realistis-blend {
+        mix-blend-mode: multiply;
+        filter: contrast(1.06) brightness(1.03);
+      }
+
+      .js-phone-actor {
+        will-change: transform, opacity;
+        transform-style: preserve-3d;
+      }
+
+      .pin-box {
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .pin-box:focus {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px -4px rgba(27, 67, 50, 0.25);
+      }
+
+      /* Susun semua kartu tenda (blok 1 - 7) berjejer ke samping dalam 1 baris */
       div:has(> .product-card) {
         display: flex !important;
         flex-wrap: nowrap !important;
@@ -267,22 +296,49 @@
               <span>Login Admin</span>
             </button>
             <!-- Tombol Masuk Akun Gmail User -->
-<button id="btnUserGmail" onclick="bukaModalGmail()" class="glossy-pill flex items-center gap-2 text-xs sm:text-sm font-bold text-gray-800 hover:text-brand-orange px-3.5 py-2.5 rounded-xl">
-    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
-        <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
-        <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
-        <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
-        <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/>
-    </svg>
-    <span>Masuk Gmail</span>
-</button>
+            <button
+              id="btnUserGmail"
+              onclick="bukaModalGmail()"
+              class="glossy-pill flex items-center gap-2 text-xs sm:text-sm font-bold text-gray-800 hover:text-brand-orange px-3.5 py-2.5 rounded-xl"
+            >
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                <path
+                  fill="#EA4335"
+                  d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"
+                />
+                <path
+                  fill="#4285F4"
+                  d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"
+                />
+              </svg>
+              <span>Masuk Gmail</span>
+            </button>
 
-<!-- Badge Profil Jika User Sudah Memasukkan Gmail (Tersembunyi Awalnya) -->
-<div id="userProfileBadge" class="hidden glossy-pill items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-brand-green">
-    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-    <span id="displayUserGmail" class="max-w-[130px] truncate">user@gmail.com</span>
-    <button onclick="logoutUserGmail()" title="Keluar Akun" class="ml-1 text-red-500 hover:text-red-700 font-extrabold">✕</button>
-</div>
+            <!-- Badge Profil Jika User Sudah Memasukkan Gmail (Tersembunyi Awalnya) -->
+            <div
+              id="userProfileBadge"
+              class="hidden glossy-pill items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-brand-green"
+            >
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="displayUserGmail" class="max-w-[130px] truncate"
+                >user@gmail.com</span
+              >
+              <button
+                onclick="logoutUserGmail()"
+                title="Keluar Akun"
+                class="ml-1 text-red-500 hover:text-red-700 font-extrabold"
+              >
+                ✕
+              </button>
+            </div>
             <a
               href="#mitra"
               class="hidden sm:inline-flex glossy-pill text-sm font-bold text-brand-green px-4 py-2.5 rounded-xl hover:text-brand-orange"
@@ -835,7 +891,7 @@
           </div>
         </div>
 
-        <!-- Kartu Produk 6 (Tambahan Baru 1) -->
+        <!-- Kartu Produk 6 -->
         <div
           class="product-card glossy-card rounded-3xl overflow-hidden flex flex-col justify-between"
           data-kategori="keluarga"
@@ -892,7 +948,7 @@
           </div>
         </div>
 
-        <!-- Kartu Produk 7 (Tambahan Baru 2) -->
+        <!-- Kartu Produk 7 -->
         <div
           class="product-card glossy-card rounded-3xl overflow-hidden flex flex-col justify-between"
           data-kategori="glamping"
@@ -1276,7 +1332,7 @@
 
             <div class="flex flex-col gap-3">
               <button
-                onclick="bukaModalAdmin()"
+                onclick="bukaModalDaftarMitra()"
                 class="btn-glossy-orange w-full py-4 px-6 rounded-2xl text-white font-bold text-center transition"
               >
                 Masuk / Daftarkan Rental Saya
@@ -1453,19 +1509,13 @@
       </div>
     </footer>
 
-
     <!-- TOMBOL FLOATING WHATSAPP CS -->
-   <a href="https://wa.me/6289637886470?text=Halo%20Admin%20TeduhAlam,%20saya%20ingin%20tanya%20ketersediaan%20tenda" target="_blank" class="fixed bottom-6 right-6 z-40 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 rounded-full shadow-2xl flex items-center gap-2 text-sm font-bold transition hover:scale-105">
-    <span>💬 Tanya CS</span>
-=======
-    <!-- TOMBOL FLOATING WHATSAPP CS (NOMOR SULTHAN) -->
     <a
       href="https://wa.me/6289637886470?text=Halo%20Admin%20TeduhAlam,%20saya%20ingin%20tanya%20ketersediaan%20tenda"
       target="_blank"
       class="fixed bottom-6 right-6 z-40 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white px-5 py-3 rounded-full shadow-2xl border border-white/35 flex items-center gap-2 text-sm font-bold transition hover:scale-105"
     >
       <span>💬 Tanya CS</span>
->>>>>>> 8448763f542872e2a3c86d1bec99bdde1a61157b
     </a>
 
     <!-- NOTIFIKASI TOAST KONFIRMASI BOOKING -->
@@ -1572,365 +1622,426 @@
         </form>
       </div>
     </div>
-   <!-- MODAL LOGIN USER (PILIHAN METODE & GOOGLE OAUTH STYLE) -->
-<div id="modalUserGmail" class="fixed inset-0 z-50 hidden bg-black/55 backdrop-blur-md flex items-center justify-center p-4">
-    <div id="modalUserCard" class="bg-white rounded-[28px] max-w-md w-full shadow-2xl relative overflow-hidden border border-gray-200 transition-all duration-300">
-        
-        <!-- Tombol Tutup (X) -->
+
+    <!-- MODAL LOGIN USER (PILIHAN METODE & GOOGLE OAUTH STYLE) -->
+    <div id="modalUserGmail" class="fixed inset-0 z-50 hidden bg-black/55 backdrop-blur-md flex items-center justify-center p-4">
+      <div id="modalUserCard" class="bg-white rounded-[28px] max-w-md w-full shadow-2xl relative overflow-hidden border border-gray-200 transition-all duration-300">
         <button onclick="tutupModalGmail()" class="absolute top-3.5 right-4 z-20 w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-500 hover:text-gray-800 font-bold transition">✕</button>
 
-        <!-- ============================================================ -->
-        <!-- TAMPILAN 1: PILIH METODE SIGN IN                             -->
-        <!-- ============================================================ -->
         <div id="viewLoginUtama" class="p-6 sm:p-8 max-w-md mx-auto">
-            <div class="text-center mb-6">
-                <div class="w-12 h-12 rounded-2xl bg-brand-green text-white font-extrabold flex items-center justify-center mx-auto mb-3 shadow-md text-lg">
-                    ▲
-                </div>
-                <h3 class="text-xl sm:text-2xl font-extrabold text-gray-900">Sign in to teduhalam.id</h3>
-                <p class="text-xs text-gray-500 mt-1">Masuk untuk menyewa peralatan & memantau riwayat pesanan</p>
+          <div class="text-center mb-6">
+            <div class="w-12 h-12 rounded-2xl bg-brand-green text-white font-extrabold flex items-center justify-center mx-auto mb-3 shadow-md text-lg">
+              ▲
+            </div>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-gray-900">Sign in to teduhalam.id</h3>
+            <p class="text-xs text-gray-500 mt-1">Masuk untuk menyewa peralatan & memantau riwayat pesanan</p>
+          </div>
+
+          <form onsubmit="simpanAkunManual(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Nama Lengkap atau Username</label>
+              <input type="text" id="manualNamaInput" required placeholder="Contoh: Zaky Alfarisi" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-300 text-sm focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Alamat Email / Gmail</label>
+              <input type="email" id="manualEmailInput" required placeholder="namaanda@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-300 text-sm focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 focus:outline-none">
             </div>
 
-            <!-- Form Sign In Manual -->
-            <form onsubmit="simpanAkunManual(event)" class="space-y-3.5">
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1">Nama Lengkap atau Username</label>
-                    <input type="text" id="manualNamaInput" required placeholder="Contoh: Zaky Alfarisi" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-300 text-sm focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1">Alamat Email / Gmail</label>
-                    <input type="email" id="manualEmailInput" required placeholder="namaanda@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-300 text-sm focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 focus:outline-none">
-                </div>
+            <button type="submit" class="w-full py-2.5 bg-brand-green hover:bg-brand-dark text-white font-bold rounded-xl text-sm transition shadow-sm">
+              Sign in
+            </button>
+          </form>
 
-                <button type="submit" class="w-full py-2.5 bg-brand-green hover:bg-brand-dark text-white font-bold rounded-xl text-sm transition shadow-sm">
-                    Sign in
-                </button>
-            </form>
+          <div class="relative my-5 flex items-center justify-center">
+            <div class="border-t border-gray-200 w-full"></div>
+            <span class="bg-white px-3 text-xs font-medium text-gray-400">or</span>
+            <div class="border-t border-gray-200 w-full"></div>
+          </div>
 
-            <!-- Pemisah "or" -->
-            <div class="relative my-5 flex items-center justify-center">
-                <div class="border-t border-gray-200 w-full"></div>
-                <span class="bg-white px-3 text-xs font-medium text-gray-400">or</span>
-                <div class="border-t border-gray-200 w-full"></div>
-            </div>
+          <div class="space-y-2.5">
+            <button type="button" onclick="bukaPilihAkunGoogle()" class="w-full py-2.5 px-4 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-300 flex items-center justify-center gap-3 text-sm font-semibold text-gray-800 transition active:scale-[0.99]">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+                <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
+                <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
+                <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/>
+              </svg>
+              <span>Continue with Google</span>
+            </button>
 
-            <!-- Tombol Opsi Login Pihak Ketiga -->
-            <div class="space-y-2.5">
-                <button type="button" onclick="bukaPilihAkunGoogle()" class="w-full py-2.5 px-4 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-300 flex items-center justify-center gap-3 text-sm font-semibold text-gray-800 transition active:scale-[0.99]">
-                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
-                        <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
-                        <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
-                        <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
-                        <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/>
-                    </svg>
-                    <span>Continue with Google</span>
-                </button>
-
-                <button type="button" onclick="bukaLoginWhatsApp()" class="w-full py-2.5 px-4 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-300 flex items-center justify-center gap-3 text-sm font-semibold text-gray-800 transition active:scale-[0.99]">
-                    <span class="text-base">📱</span>
-                    <span>Continue with WhatsApp</span>
-                </button>
-            </div>
+            <button type="button" onclick="bukaLoginWhatsApp()" class="w-full py-2.5 px-4 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-300 flex items-center justify-center gap-3 text-sm font-semibold text-gray-800 transition active:scale-[0.99]">
+              <span class="text-base">📱</span>
+              <span>Continue with WhatsApp</span>
+            </button>
+          </div>
         </div>
 
-        <!-- ============================================================ -->
-        <!-- TAMPILAN 2: GOOGLE ACCOUNT CHOOSER ("PILIH AKUN")            -->
-        <!-- ============================================================ -->
         <div id="viewPilihAkunGoogle" class="hidden">
-            <!-- Header Khas Google -->
-            <div class="px-6 py-3.5 border-b border-gray-200 flex items-center gap-2.5">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
-                    <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
-                    <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
-                    <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
-                    <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/>
-                </svg>
-                <span class="text-sm font-medium text-gray-600">Login dengan Google</span>
+          <div class="px-6 py-3.5 border-b border-gray-200 flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+              <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+              <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
+              <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
+              <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/>
+            </svg>
+            <span class="text-sm font-medium text-gray-600">Login dengan Google</span>
+          </div>
+
+          <div class="p-7 sm:p-10 grid grid-cols-1 sm:grid-cols-12 gap-8 items-start">
+            <div class="sm:col-span-5">
+              <div class="w-11 h-11 rounded-xl bg-brand-green text-white font-extrabold flex items-center justify-center mb-5 text-base shadow-sm">
+                ▲
+              </div>
+              <h3 class="text-3xl font-normal text-gray-900 tracking-tight">Pilih akun</h3>
+              <p class="text-sm text-gray-700 mt-2">
+                Lanjutkan ke <span class="font-semibold text-blue-600">teduhalam.id</span>
+              </p>
+              <button type="button" onclick="kembaliKeLoginUtama()" class="mt-8 text-xs font-medium text-gray-500 hover:text-blue-600 flex items-center gap-1 transition">
+                <span>← Metode login lain</span>
+              </button>
             </div>
 
-            <!-- Konten 2 Kolom -->
-            <div class="p-7 sm:p-10 grid grid-cols-1 sm:grid-cols-12 gap-8 items-start">
-                <!-- Kolom Kiri -->
-                <div class="sm:col-span-5">
-                    <div class="w-11 h-11 rounded-xl bg-brand-green text-white font-extrabold flex items-center justify-center mb-5 text-base shadow-sm">
-                        ▲
-                    </div>
-                    <h3 class="text-3xl font-normal text-gray-900 tracking-tight">Pilih akun</h3>
-                    <p class="text-sm text-gray-700 mt-2">
-                        Lanjutkan ke <span class="font-semibold text-blue-600">teduhalam.id</span>
-                    </p>
-                    <button type="button" onclick="kembaliKeLoginUtama()" class="mt-8 text-xs font-medium text-gray-500 hover:text-blue-600 flex items-center gap-1 transition">
-                        <span>← Metode login lain</span>
-                    </button>
+            <div class="sm:col-span-7">
+              <div id="daftarAkunGoogleContainer" class="divide-y divide-gray-200 border-b border-gray-200"></div>
+
+              <button type="button" onclick="bukaTambahAkunGoogle()" class="w-full py-3.5 px-2 flex items-center gap-3.5 hover:bg-gray-100/80 rounded-lg transition text-left border-b border-gray-200">
+                <div class="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                  </svg>
                 </div>
+                <span class="text-sm font-medium text-gray-800">Gunakan akun lain</span>
+              </button>
 
-                <!-- Kolom Kanan: Daftar Akun Google Tersimpan -->
-                <div class="sm:col-span-7">
-                    <div id="daftarAkunGoogleContainer" class="divide-y divide-gray-200 border-b border-gray-200">
-                        <!-- Diisi otomatis oleh JavaScript -->
-                    </div>
-
-                    <!-- Tombol Gunakan Akun Lain -->
-                    <button type="button" onclick="bukaTambahAkunGoogle()" class="w-full py-3.5 px-2 flex items-center gap-3.5 hover:bg-gray-100/80 rounded-lg transition text-left border-b border-gray-200">
-                        <div class="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                            </svg>
-                        </div>
-                        <span class="text-sm font-medium text-gray-800">Gunakan akun lain</span>
-                    </button>
-
-                    <p class="text-xs text-gray-600 mt-5 leading-relaxed">
-                        Sebelum menggunakan aplikasi ini, Anda dapat meninjau <span class="text-blue-600 font-medium">Kebijakan Privasi</span> dan <span class="text-blue-600 font-medium">Persyaratan Layanan</span> teduhalam.id.
-                    </p>
-                </div>
+              <p class="text-xs text-gray-600 mt-5 leading-relaxed">
+                Sebelum menggunakan aplikasi ini, Anda dapat meninjau <span class="text-blue-600 font-medium">Kebijakan Privasi</span> dan <span class="text-blue-600 font-medium">Persyaratan Layanan</span> teduhalam.id.
+              </p>
             </div>
+          </div>
         </div>
 
-        <!-- ============================================================ -->
-        <!-- TAMPILAN 3: GUNAKAN AKUN LAIN (LAYOUT 2 KOLOM ALA LAMPIRAN 4) -->
-        <!-- ============================================================ -->
         <div id="viewTambahAkunGoogle" class="hidden">
-            <!-- Header Khas Google -->
-            <div class="px-6 py-3.5 border-b border-gray-200 flex items-center gap-2.5">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
-                    <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
-                    <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
-                    <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
-                    <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/>
-                </svg>
-                <span class="text-sm font-medium text-gray-600">Login dengan Google</span>
+          <div class="px-6 py-3.5 border-b border-gray-200 flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+              <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+              <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
+              <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
+              <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/>
+            </svg>
+            <span class="text-sm font-medium text-gray-600">Login dengan Google</span>
+          </div>
+
+          <div class="p-7 sm:p-10 grid grid-cols-1 sm:grid-cols-12 gap-8 items-start">
+            <div class="sm:col-span-5">
+              <div class="w-11 h-11 rounded-xl bg-brand-green text-white font-extrabold flex items-center justify-center mb-5 text-base shadow-sm">
+                ▲
+              </div>
+              <h3 id="googleLoginHeading" class="text-3xl font-normal text-gray-900 tracking-tight">Login</h3>
+              <p id="googleLoginSubheading" class="text-sm text-gray-700 mt-2">
+                Lanjutkan ke <span class="font-semibold text-blue-600">teduhalam.id</span>
+              </p>
+
+              <div id="chipEmailTerpilih" class="hidden mt-3 inline-flex items-center gap-2 px-3 py-1 rounded-full border border-gray-300 text-xs font-medium text-gray-700 bg-gray-50">
+                <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                <span id="teksChipEmail" class="truncate max-w-[180px]">user@gmail.com</span>
+              </div>
+
+              <div class="mt-8">
+                <button type="button" onclick="bukaPilihAkunGoogle()" class="text-xs font-medium text-gray-500 hover:text-blue-600 flex items-center gap-1 transition">
+                  <span>← Kembali ke Pilih akun</span>
+                </button>
+              </div>
             </div>
 
-            <!-- Konten 2 Kolom Persis Seperti Halaman Login Google -->
-            <div class="p-7 sm:p-10 grid grid-cols-1 sm:grid-cols-12 gap-8 items-start">
-                <!-- Kolom Kiri -->
-                <div class="sm:col-span-5">
-                    <div class="w-11 h-11 rounded-xl bg-brand-green text-white font-extrabold flex items-center justify-center mb-5 text-base shadow-sm">
-                        ▲
-                    </div>
-                    <h3 id="googleLoginHeading" class="text-3xl font-normal text-gray-900 tracking-tight">Login</h3>
-                    <p id="googleLoginSubheading" class="text-sm text-gray-700 mt-2">
-                        Lanjutkan ke <span class="font-semibold text-blue-600">teduhalam.id</span>
-                    </p>
-
-                    <!-- Chip Email Aktif saat Masuk ke Langkah Nama (Tersembunyi di Langkah 1) -->
-                    <div id="chipEmailTerpilih" class="hidden mt-3 inline-flex items-center gap-2 px-3 py-1 rounded-full border border-gray-300 text-xs font-medium text-gray-700 bg-gray-50">
-                        <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-                        <span id="teksChipEmail" class="truncate max-w-[180px]">user@gmail.com</span>
-                    </div>
-
-                    <div class="mt-8">
-                        <button type="button" onclick="bukaPilihAkunGoogle()" class="text-xs font-medium text-gray-500 hover:text-blue-600 flex items-center gap-1 transition">
-                            <span>← Kembali ke Pilih akun</span>
-                        </button>
-                    </div>
+            <div class="sm:col-span-7">
+              <form id="formLangkahEmailGoogle" onsubmit="prosesLangkahEmailGoogle(event)">
+                <div class="relative">
+                  <input type="text" id="googleNewEmail" required placeholder=" "
+                    class="peer w-full px-4 py-3.5 rounded-md border-2 border-gray-300 focus:border-blue-600 text-base text-gray-900 bg-white focus:outline-none transition">
+                  <label for="googleNewEmail"
+                    class="absolute left-3 -top-2.5 bg-white px-1.5 text-xs font-medium text-blue-600 transition-all
+                           peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-500
+                           peer-focus:-top-2.5 peer-focus:text-xs peer-focus:text-blue-600 pointer-events-none">
+                    Email atau nomor telepon
+                  </label>
                 </div>
 
-                <!-- Kolom Kanan -->
-                <div class="sm:col-span-7">
-                    <!-- LANGKAH 1: INPUT EMAIL / NOMOR TELEPON -->
-                    <form id="formLangkahEmailGoogle" onsubmit="prosesLangkahEmailGoogle(event)">
-                        <div class="relative">
-                            <input type="text" id="googleNewEmail" required placeholder=" "
-                                class="peer w-full px-4 py-3.5 rounded-md border-2 border-gray-300 focus:border-blue-600 text-base text-gray-900 bg-white focus:outline-none transition">
-                            <label for="googleNewEmail"
-                                class="absolute left-3 -top-2.5 bg-white px-1.5 text-xs font-medium text-blue-600 transition-all
-                                       peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-500
-                                       peer-focus:-top-2.5 peer-focus:text-xs peer-focus:text-blue-600 pointer-events-none">
-                                Email atau nomor telepon
-                            </label>
-                        </div>
-
-                        <div class="mt-2 flex items-center justify-between">
-                            <button type="button" onclick="tampilkanHintLupaEmail()" class="text-xs font-semibold text-blue-600 hover:underline">
-                                Lupa email?
-                            </button>
-                        </div>
-
-                        <p id="errorGoogleNew" class="hidden mt-2 text-xs text-red-600 font-medium">
-                            Masukkan alamat email Google (@gmail.com) atau nomor HP yang valid.
-                        </p>
-                        <p id="hintLupaEmail" class="hidden mt-2 text-xs text-gray-600 bg-blue-50 p-2.5 rounded-lg border border-blue-100">
-                            Gunakan alamat Gmail aktif Anda (contoh: <strong>namaanda@gmail.com</strong>) atau klik <strong>Kembali ke Pilih akun</strong> untuk melihat akun yang tersimpan.
-                        </p>
-
-                        <p class="text-xs text-gray-600 mt-6 leading-relaxed">
-                            Sebelum menggunakan aplikasi ini, Anda dapat meninjau <span class="text-blue-600 font-medium">Kebijakan Privasi</span> dan <span class="text-blue-600 font-medium">Persyaratan Layanan</span> teduhalam.id.
-                        </p>
-
-                        <div class="mt-8 flex items-center justify-end gap-4">
-                            <button type="button" onclick="alihKeBuatAkunGoogle()" class="text-sm font-semibold text-blue-600 hover:bg-blue-50 px-4 py-2.5 rounded-full transition">
-                                Buat akun
-                            </button>
-                            <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-full transition shadow-sm">
-                                Berikutnya
-                            </button>
-                        </div>
-                    </form>
-
-                    <!-- LANGKAH 2: LENGKAPI NAMA TAMPILAN AKUN BARU -->
-                    <form id="formLangkahNamaGoogle" onsubmit="selesaikanDaftarGoogleBaru(event)" class="hidden">
-                        <div class="relative">
-                            <input type="text" id="googleNewNama" required placeholder=" "
-                                class="peer w-full px-4 py-3.5 rounded-md border-2 border-gray-300 focus:border-blue-600 text-base text-gray-900 bg-white focus:outline-none transition">
-                            <label for="googleNewNama"
-                                class="absolute left-3 -top-2.5 bg-white px-1.5 text-xs font-medium text-blue-600 transition-all
-                                       peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-500
-                                       peer-focus:-top-2.5 peer-focus:text-xs peer-focus:text-blue-600 pointer-events-none">
-                                Nama Lengkap Anda
-                            </label>
-                        </div>
-
-                        <p class="text-xs text-gray-500 mt-2">
-                            Nama ini akan ditampilkan pada profil penyewa dan formulir pemesanan tenda Anda.
-                        </p>
-
-                        <div class="mt-8 flex items-center justify-between">
-                            <button type="button" onclick="resetLangkahTambahAkun()" class="text-sm font-semibold text-blue-600 hover:bg-blue-50 px-4 py-2.5 rounded-full transition">
-                                ← Ubah email
-                            </button>
-                            <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-full transition shadow-sm">
-                                Berikutnya
-                            </button>
-                        </div>
-                    </form>
+                <div class="mt-2 flex items-center justify-between">
+                  <button type="button" onclick="tampilkanHintLupaEmail()" class="text-xs font-semibold text-blue-600 hover:underline">
+                    Lupa email?
+                  </button>
                 </div>
+
+                <p id="errorGoogleNew" class="hidden mt-2 text-xs text-red-600 font-medium">
+                  Masukkan alamat email Google (@gmail.com) atau nomor HP yang valid.
+                </p>
+                <p id="hintLupaEmail" class="hidden mt-2 text-xs text-gray-600 bg-blue-50 p-2.5 rounded-lg border border-blue-100">
+                  Gunakan alamat Gmail aktif Anda (contoh: <strong>namaanda@gmail.com</strong>) atau klik <strong>Kembali ke Pilih akun</strong> untuk melihat akun yang tersimpan.
+                </p>
+
+                <p class="text-xs text-gray-600 mt-6 leading-relaxed">
+                  Sebelum menggunakan aplikasi ini, Anda dapat meninjau <span class="text-blue-600 font-medium">Kebijakan Privasi</span> dan <span class="text-blue-600 font-medium">Persyaratan Layanan</span> teduhalam.id.
+                </p>
+
+                <div class="mt-8 flex items-center justify-end gap-4">
+                  <button type="button" onclick="alihKeBuatAkunGoogle()" class="text-sm font-semibold text-blue-600 hover:bg-blue-50 px-4 py-2.5 rounded-full transition">
+                    Buat akun
+                  </button>
+                  <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-full transition shadow-sm">
+                    Berikutnya
+                  </button>
+                </div>
+              </form>
+
+              <form id="formLangkahNamaGoogle" onsubmit="selesaikanDaftarGoogleBaru(event)" class="hidden">
+                <div class="relative">
+                  <input type="text" id="googleNewNama" required placeholder=" "
+                    class="peer w-full px-4 py-3.5 rounded-md border-2 border-gray-300 focus:border-blue-600 text-base text-gray-900 bg-white focus:outline-none transition">
+                  <label for="googleNewNama"
+                    class="absolute left-3 -top-2.5 bg-white px-1.5 text-xs font-medium text-blue-600 transition-all
+                           peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-500
+                           peer-focus:-top-2.5 peer-focus:text-xs peer-focus:text-blue-600 pointer-events-none">
+                    Nama Lengkap Anda
+                  </label>
+                </div>
+
+                <p class="text-xs text-gray-500 mt-2">
+                  Nama ini akan ditampilkan pada profil penyewa dan formulir pemesanan tenda Anda.
+                </p>
+
+                <div class="mt-8 flex items-center justify-between">
+                  <button type="button" onclick="resetLangkahTambahAkun()" class="text-sm font-semibold text-blue-600 hover:bg-blue-50 px-4 py-2.5 rounded-full transition">
+                    ← Ubah email
+                  </button>
+                  <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-full transition shadow-sm">
+                    Berikutnya
+                  </button>
+                </div>
+              </form>
             </div>
+          </div>
         </div>
-<!-- ============================================================ -->
-        <!-- TAMPILAN 3B: BUAT AKUN GOOGLE (NAMA DEPAN & NAMA BELAKANG)   -->
-        <!-- ============================================================ -->
+
         <div id="viewBuatAkunGoogle" class="hidden">
-            <!-- Header Khas Google -->
-            <div class="px-6 py-3.5 border-b border-gray-200 flex items-center gap-2.5">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
-                    <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
-                    <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
-                    <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
-                    <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/>
-                </svg>
-                <span class="text-sm font-medium text-gray-600">Buat Akun Google</span>
+          <div class="px-6 py-3.5 border-b border-gray-200 flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+              <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+              <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
+              <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
+              <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/>
+            </svg>
+            <span class="text-sm font-medium text-gray-600">Buat Akun Google</span>
+          </div>
+
+          <div class="p-7 sm:p-10 grid grid-cols-1 sm:grid-cols-12 gap-8 items-start">
+            <div class="sm:col-span-5">
+              <svg class="w-9 h-9 mb-5" viewBox="0 0 24 24">
+                <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+                <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
+                <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
+                <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/>
+              </svg>
+              <h3 id="judulBuatAkunGoogle" class="text-3xl font-normal text-gray-900 tracking-tight">Buat Akun Google</h3>
+              <p id="subjudulBuatAkunGoogle" class="text-sm text-gray-700 mt-2">Masukkan nama Anda</p>
+
+              <div class="mt-8">
+                <button type="button" onclick="bukaTambahAkunGoogle()" class="text-xs font-medium text-gray-500 hover:text-blue-600 flex items-center gap-1 transition">
+                  <span>← Kembali ke Login</span>
+                </button>
+              </div>
             </div>
 
-            <!-- Konten 2 Kolom Persis Seperti Halaman Daftar Google -->
-            <div class="p-7 sm:p-10 grid grid-cols-1 sm:grid-cols-12 gap-8 items-start">
-                <!-- Kolom Kiri -->
-                <div class="sm:col-span-5">
-                    <svg class="w-9 h-9 mb-5" viewBox="0 0 24 24">
-                        <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
-                        <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
-                        <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
-                        <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/>
-                    </svg>
-                    <h3 id="judulBuatAkunGoogle" class="text-3xl font-normal text-gray-900 tracking-tight">Buat Akun Google</h3>
-                    <p id="subjudulBuatAkunGoogle" class="text-sm text-gray-700 mt-2">Masukkan nama Anda</p>
-
-                    <div class="mt-8">
-                        <button type="button" onclick="bukaTambahAkunGoogle()" class="text-xs font-medium text-gray-500 hover:text-blue-600 flex items-center gap-1 transition">
-                            <span>← Kembali ke Login</span>
-                        </button>
-                    </div>
+            <div class="sm:col-span-7">
+              <form id="stepBuatNama" onsubmit="prosesLangkahNamaBuatAkun(event)" class="space-y-4">
+                <div class="relative">
+                  <input type="text" id="buatNamaDepan" required placeholder=" "
+                    class="peer w-full px-4 py-3.5 rounded-md border-2 border-gray-300 focus:border-blue-600 text-base text-gray-900 bg-white focus:outline-none transition">
+                  <label for="buatNamaDepan"
+                    class="absolute left-3 -top-2.5 bg-white px-1.5 text-xs font-medium text-blue-600 transition-all
+                           peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-500
+                           peer-focus:-top-2.5 peer-focus:text-xs peer-focus:text-blue-600 pointer-events-none">
+                    Nama depan
+                  </label>
                 </div>
 
-                <!-- Kolom Kanan -->
-                <div class="sm:col-span-7">
-                    <!-- TAHAP 1: INPUT NAMA DEPAN & NAMA BELAKANG -->
-                    <form id="stepBuatNama" onsubmit="prosesLangkahNamaBuatAkun(event)" class="space-y-4">
-                        <div class="relative">
-                            <input type="text" id="buatNamaDepan" required placeholder=" "
-                                class="peer w-full px-4 py-3.5 rounded-md border-2 border-gray-300 focus:border-blue-600 text-base text-gray-900 bg-white focus:outline-none transition">
-                            <label for="buatNamaDepan"
-                                class="absolute left-3 -top-2.5 bg-white px-1.5 text-xs font-medium text-blue-600 transition-all
-                                       peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-500
-                                       peer-focus:-top-2.5 peer-focus:text-xs peer-focus:text-blue-600 pointer-events-none">
-                                Nama depan
-                            </label>
-                        </div>
-
-                        <div class="relative">
-                            <input type="text" id="buatNamaBelakang" placeholder=" "
-                                class="peer w-full px-4 py-3.5 rounded-md border border-gray-300 focus:border-blue-600 focus:border-2 text-base text-gray-900 bg-white focus:outline-none transition">
-                            <label for="buatNamaBelakang"
-                                class="absolute left-3 -top-2.5 bg-white px-1.5 text-xs font-medium text-blue-600 transition-all
-                                       peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-500
-                                       peer-focus:-top-2.5 peer-focus:text-xs peer-focus:text-blue-600 pointer-events-none">
-                                Nama belakang (opsional)
-                            </label>
-                        </div>
-
-                        <div class="pt-6 flex justify-end">
-                            <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-full transition shadow-sm">
-                                Berikutnya
-                            </button>
-                        </div>
-                    </form>
-
-                    <!-- TAHAP 2: PILIH ALAMAT @GMAIL.COM BARU -->
-                    <form id="stepBuatEmail" onsubmit="selesaikanBuatAkunGoogle(event)" class="hidden space-y-4">
-                        <div class="flex items-center rounded-md border-2 border-gray-300 focus-within:border-blue-600 bg-white overflow-hidden">
-                            <input type="text" id="buatUsernameGmail" required placeholder="namaanda"
-                                class="w-full px-4 py-3.5 text-base text-gray-900 focus:outline-none">
-                            <span class="pr-4 text-sm font-medium text-gray-500 select-none">@gmail.com</span>
-                        </div>
-                        <p class="text-xs text-gray-500">Anda dapat menggunakan huruf, angka, dan titik.</p>
-
-                        <div class="pt-6 flex items-center justify-between">
-                            <button type="button" onclick="kembaliKeStepNama()" class="text-sm font-semibold text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-full transition">
-                                ← Ubah nama
-                            </button>
-                            <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-full transition shadow-sm">
-                                Selesai & Masuk
-                            </button>
-                        </div>
-                    </form>
+                <div class="relative">
+                  <input type="text" id="buatNamaBelakang" placeholder=" "
+                    class="peer w-full px-4 py-3.5 rounded-md border border-gray-300 focus:border-blue-600 focus:border-2 text-base text-gray-900 bg-white focus:outline-none transition">
+                  <label for="buatNamaBelakang"
+                    class="absolute left-3 -top-2.5 bg-white px-1.5 text-xs font-medium text-blue-600 transition-all
+                           peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-500
+                           peer-focus:-top-2.5 peer-focus:text-xs peer-focus:text-blue-600 pointer-events-none">
+                    Nama belakang (opsional)
+                  </label>
                 </div>
+
+                <div class="pt-6 flex justify-end">
+                  <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-full transition shadow-sm">
+                    Berikutnya
+                  </button>
+                </div>
+              </form>
+
+              <form id="stepBuatEmail" onsubmit="selesaikanBuatAkunGoogle(event)" class="hidden space-y-4">
+                <div class="flex items-center rounded-md border-2 border-gray-300 focus-within:border-blue-600 bg-white overflow-hidden">
+                  <input type="text" id="buatUsernameGmail" required placeholder="namaanda"
+                    class="w-full px-4 py-3.5 text-base text-gray-900 focus:outline-none">
+                  <span class="pr-4 text-sm font-medium text-gray-500 select-none">@gmail.com</span>
+                </div>
+                <p class="text-xs text-gray-500">Anda dapat menggunakan huruf, angka, dan titik.</p>
+
+                <div class="pt-6 flex items-center justify-between">
+                  <button type="button" onclick="kembaliKeStepNama()" class="text-sm font-semibold text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-full transition">
+                    ← Ubah nama
+                  </button>
+                  <button type="submit" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-full transition shadow-sm">
+                    Selesai & Masuk
+                  </button>
+                </div>
+              </form>
             </div>
+          </div>
         </div>
-        <!-- ============================================================ -->
-        <!-- TAMPILAN 4: LOGIN DENGAN NOMOR WHATSAPP                      -->
-        <!-- ============================================================ -->
+
         <div id="viewLoginWa" class="hidden p-6 sm:p-8 max-w-md mx-auto">
-            <div class="text-center mb-5">
-                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3 text-2xl">
-                    📱
-                </div>
-                <h3 class="text-xl font-extrabold text-gray-900">Masuk dengan WhatsApp</h3>
-                <p class="text-xs text-gray-500 mt-1">Gunakan nomor WhatsApp aktif untuk konfirmasi booking cepat</p>
+          <div class="text-center mb-5">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3 text-2xl">
+              📱
             </div>
+            <h3 class="text-xl font-extrabold text-gray-900">Masuk dengan WhatsApp</h3>
+            <p class="text-xs text-gray-500 mt-1">Gunakan nomor WhatsApp aktif untuk konfirmasi booking cepat</p>
+          </div>
 
-            <form onsubmit="simpanAkunWhatsApp(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1">Nama Penyewa</label>
-                    <input type="text" id="waUserNama" required placeholder="Nama Lengkap" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-brand-green focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1">Nomor WhatsApp</label>
-                    <input type="tel" id="waUserNomor" required placeholder="0812-3456-7890" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-brand-green focus:outline-none">
-                </div>
-                <div class="flex items-center justify-between pt-2">
-                    <button type="button" onclick="kembaliKeLoginUtama()" class="text-xs font-bold text-gray-500 hover:text-brand-green">
-                        ← Kembali
-                    </button>
-                    <button type="submit" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition">
-                        Lanjutkan
-                    </button>
-                </div>
-            </form>
+          <form onsubmit="simpanAkunWhatsApp(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Nama Penyewa</label>
+              <input type="text" id="waUserNama" required placeholder="Nama Lengkap" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-brand-green focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Nomor WhatsApp</label>
+              <input type="tel" id="waUserNomor" required placeholder="0812-3456-7890" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:border-brand-green focus:outline-none">
+            </div>
+            <div class="flex items-center justify-between pt-2">
+              <button type="button" onclick="kembaliKeLoginUtama()" class="text-xs font-bold text-gray-500 hover:text-brand-green">
+                ← Kembali
+              </button>
+              <button type="submit" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition">
+                Lanjutkan
+              </button>
+            </div>
+          </form>
         </div>
-
+      </div>
     </div>
-</div>
-    <!-- MODAL LOGIN ADMIN / MITRA GLOSSY -->
+
+    <!-- MODAL LOGIN PORTAL ADMIN (6-DIGIT PIN, SANDI & MOCKUP HP REALISTIS) -->
     <div
       id="modalLoginAdmin"
+      class="fixed inset-0 z-50 hidden bg-black/55 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
+    >
+      <!-- GAMBAR HP REALISTIS KIRI -->
+      <div id="hpKiriActor" class="js-phone-actor hidden md:block fixed -left-4 lg:left-4 xl:left-14 bottom-2 lg:bottom-6 w-[270px] lg:w-[320px] xl:w-[350px] z-10 select-none pointer-events-none">
+        <img id="imgHpKiri" src="hp.jpeg" onerror="cekFallbackGambar(this)" alt="Mockup HP teduhalam.id Kiri" class="w-full h-auto object-contain hp-realistis-blend">
+      </div>
+
+      <!-- KARTU LOGIN PORTAL ADMIN DI TENGAH LAYAR -->
+      <div class="portal-login-glass w-full max-w-[430px] rounded-[34px] p-7 sm:p-8 relative z-20 my-auto">
+        <button
+          type="button"
+          onclick="tutupModalAdmin()"
+          aria-label="Tutup modal admin"
+          class="absolute top-4 right-4 w-8 h-8 rounded-full hover:bg-gray-200/70 flex items-center justify-center text-gray-600 hover:text-gray-900 font-bold transition"
+        >
+          ✕
+        </button>
+
+        <div class="flex items-center justify-center gap-2 text-xs font-semibold text-gray-700 mb-3">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Portal Keamanan</span>
+          <span class="text-gray-400">• Enkripsi End-to-End</span>
+        </div>
+
+        <div class="w-12 h-12 bg-white rounded-2xl shadow-md border border-gray-100 flex items-center justify-center mx-auto mb-3 text-brand-dark">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+        </div>
+
+        <div class="text-center mb-5">
+          <h3 class="text-2xl sm:text-3xl font-extrabold text-brand-dark tracking-tight">Masuk ke Portal</h3>
+          <p class="text-xs sm:text-sm text-gray-500 mt-1">Masukkan 6-digit PIN dan kata sandi Admin Anda</p>
+        </div>
+
+        <form onsubmit="prosesLoginPortal(event)" class="space-y-4">
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <label class="text-xs font-bold text-gray-700">PIN Keamanan (6 Digit)</label>
+              <button type="button" onclick="toggleLihatPin()" id="btnTogglePin" class="text-xs font-bold text-brand-orange hover:underline">
+                Tampilkan PIN
+              </button>
+            </div>
+            <div class="grid grid-cols-6 gap-2" id="pinContainer">
+              <input type="password" maxlength="1" inputmode="numeric" class="pin-box w-full h-11 text-center text-lg font-extrabold bg-white rounded-2xl border border-gray-200 focus:border-brand-green focus:outline-none" oninput="handlePinInput(this, 0)" onkeydown="handlePinBackspace(event, 0)">
+              <input type="password" maxlength="1" inputmode="numeric" class="pin-box w-full h-11 text-center text-lg font-extrabold bg-white rounded-2xl border border-gray-200 focus:border-brand-green focus:outline-none" oninput="handlePinInput(this, 1)" onkeydown="handlePinBackspace(event, 1)">
+              <input type="password" maxlength="1" inputmode="numeric" class="pin-box w-full h-11 text-center text-lg font-extrabold bg-white rounded-2xl border border-gray-200 focus:border-brand-green focus:outline-none" oninput="handlePinInput(this, 2)" onkeydown="handlePinBackspace(event, 2)">
+              <input type="password" maxlength="1" inputmode="numeric" class="pin-box w-full h-11 text-center text-lg font-extrabold bg-white rounded-2xl border border-gray-200 focus:border-brand-green focus:outline-none" oninput="handlePinInput(this, 3)" onkeydown="handlePinBackspace(event, 3)">
+              <input type="password" maxlength="1" inputmode="numeric" class="pin-box w-full h-11 text-center text-lg font-extrabold bg-white rounded-2xl border border-gray-200 focus:border-brand-green focus:outline-none" oninput="handlePinInput(this, 4)" onkeydown="handlePinBackspace(event, 4)">
+              <input type="password" maxlength="1" inputmode="numeric" class="pin-box w-full h-11 text-center text-lg font-extrabold bg-white rounded-2xl border border-gray-200 focus:border-brand-green focus:outline-none" oninput="handlePinInput(this, 5)" onkeydown="handlePinBackspace(event, 5)">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1.5">Kata Sandi</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-4 flex items-center text-gray-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                </svg>
+              </span>
+              <input type="password" id="passwordPortal" required placeholder="Masukkan kata sandi (min. 8 karakter)" class="w-full pl-11 pr-4 py-3 rounded-2xl bg-white border border-gray-200 text-sm font-medium focus:border-brand-green focus:outline-none transition">
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs pt-0.5">
+            <button type="button" onclick="isiDataDemo()" class="font-bold text-brand-green hover:text-brand-orange transition">
+              Isi Data Demo
+            </button>
+            <span class="text-gray-400 font-medium">Min. 8 karakter sandi</span>
+          </div>
+
+          <p id="errorLogin" class="hidden text-xs text-red-600 font-semibold text-center bg-red-50 py-2 rounded-xl border border-red-200">
+            PIN harus 6 digit dan kata sandi minimal 8 karakter!
+          </p>
+
+          <button type="submit" class="w-full py-3 bg-brand-dark hover:bg-brand-green text-white font-bold rounded-2xl shadow-xl transition duration-300 active:scale-[0.99]">
+            Masuk
+          </button>
+        </form>
+
+        <div class="mt-4 pt-3 border-t border-gray-200/80 flex items-center justify-between text-[11px] text-gray-500">
+          <span class="font-semibold">&copy; 2026 teduhalam.id</span>
+          <button type="button" onclick="bukaFormAdminLama()" class="font-bold text-brand-green hover:text-brand-orange transition">
+            Login User/Pass Demo →
+          </button>
+        </div>
+      </div>
+
+      <!-- GAMBAR HP REALISTIS KANAN -->
+      <div id="hpKananActor" class="js-phone-actor hidden md:block fixed -right-4 lg:right-4 xl:right-14 top-12 lg:top-16 w-[270px] lg:w-[320px] xl:w-[350px] z-10 select-none pointer-events-none">
+        <img id="imgHpKanan" src="hp.jpeg" onerror="cekFallbackGambar(this)" alt="Mockup HP teduhalam.id Kanan" class="w-full h-auto object-contain hp-realistis-blend">
+      </div>
+    </div>
+
+    <!-- MODAL LOGIN ADMIN / MITRA ALTERNATIF (USERNAME & PASSWORD) -->
+    <div
+      id="modalLoginAdminLama"
       class="fixed inset-0 z-50 hidden bg-black/55 backdrop-blur-md flex items-center justify-center p-4"
     >
       <div
         class="glossy-panel bg-white/95 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative"
       >
         <button
-          onclick="tutupModalAdmin()"
+          onclick="tutupModalAdminLama()"
           class="absolute top-5 right-5 text-gray-500 hover:text-gray-800 font-bold text-lg"
         >
           ✕
@@ -2123,12 +2234,154 @@
         }, 4500);
       }
 
+      // ============================================================
+      // PORTAL LOGIN ADMIN (PIN 6 DIGIT, SANDI & ANIMASI HP)
+      // ============================================================
+      const pinInputs = document.querySelectorAll('#modalLoginAdmin .pin-box');
+      const passPortalInput = document.getElementById('passwordPortal');
+      const hpKiri = document.getElementById('hpKiriActor');
+      const hpKanan = document.getElementById('hpKananActor');
+      let pinTerlihat = false;
+      let portalAnimId = null;
+      let startTimePortal = performance.now();
+      let targetMouseX = 0, targetMouseY = 0;
+      let currentMouseX = 0, currentMouseY = 0;
+
+      function cekFallbackGambar(imgEl) {
+        if (!imgEl.dataset.tried1) {
+          imgEl.dataset.tried1 = 'true';
+          imgEl.src = 'hp.png';
+        } else if (!imgEl.dataset.tried2) {
+          imgEl.dataset.tried2 = 'true';
+          imgEl.src = 'hp-teduhalam.jpeg';
+        } else if (!imgEl.dataset.tried3) {
+          imgEl.dataset.tried3 = 'true';
+          imgEl.src = 'Gemini_Generated_Image_kt0ggkkt0ggkkt0g.jpg.jpeg';
+        }
+      }
+
+      window.addEventListener('mousemove', (e) => {
+        targetMouseX = (e.clientX / window.innerWidth - 0.5) * 32;
+        targetMouseY = (e.clientY / window.innerHeight - 0.5) * 32;
+      }, { passive: true });
+
+      function easeOutQuint(t) {
+        return 1 - Math.pow(1 - t, 5);
+      }
+
+      function animatePortalPhones(now) {
+        if (!hpKiri || !hpKanan) return;
+        currentMouseX += (targetMouseX - currentMouseX) * 0.04;
+        currentMouseY += (targetMouseY - currentMouseY) * 0.04;
+
+        const elapsedLeft = Math.max(0, now - startTimePortal);
+        const progressLeft = Math.min(1, elapsedLeft / 2600);
+        const easeLeft = easeOutQuint(progressLeft);
+
+        const riseYLeft = (1 - easeLeft) * 420;
+        const scaleLeft = 0.88 + (0.12 * easeLeft);
+        const entryRotLeft = (1 - easeLeft) * -5;
+        const opacityLeft = Math.min(1, elapsedLeft / 700);
+
+        const floatYLeft = Math.sin(elapsedLeft * 0.0010) * 16 * easeLeft;
+        const floatXLeft = Math.cos(elapsedLeft * 0.00075) * 6 * easeLeft;
+        const floatRotLeft = Math.sin(elapsedLeft * 0.00085) * 2.0 * easeLeft;
+
+        const totalXLeft = floatXLeft + currentMouseX;
+        const totalYLeft = riseYLeft + floatYLeft + currentMouseY;
+        const totalRotZLeft = entryRotLeft + floatRotLeft + (currentMouseX * 0.08);
+        const tiltYLeft = currentMouseX * 0.25;
+        const tiltXLeft = -currentMouseY * 0.25;
+
+        hpKiri.style.opacity = opacityLeft;
+        hpKiri.style.transform = `perspective(1100px) translate3d(${totalXLeft.toFixed(2)}px, ${totalYLeft.toFixed(2)}px, 0) rotateZ(${totalRotZLeft.toFixed(2)}deg) rotateY(${tiltYLeft.toFixed(2)}deg) rotateX(${tiltXLeft.toFixed(2)}deg) scale(${scaleLeft.toFixed(4)})`;
+
+        const elapsedRight = Math.max(0, now - (startTimePortal + 250));
+        const progressRight = Math.min(1, elapsedRight / 2800);
+        const easeRight = easeOutQuint(progressRight);
+
+        const riseYRight = (1 - easeRight) * 460;
+        const scaleRight = 0.88 + (0.12 * easeRight);
+        const entryRotRight = (1 - easeRight) * 5;
+        const opacityRight = Math.min(1, elapsedRight / 700);
+
+        const floatYRight = Math.sin(elapsedRight * 0.00095 + 1.2) * 18 * easeRight;
+        const floatXRight = Math.cos(elapsedRight * 0.0007 + 0.8) * 6 * easeRight;
+        const floatRotRight = Math.sin(elapsedRight * 0.0008 + 1.0) * -2.0 * easeRight;
+
+        const totalXRight = floatXRight - currentMouseX;
+        const totalYRight = riseYRight + floatYRight - currentMouseY;
+        const totalRotZRight = entryRotRight + floatRotRight + (currentMouseX * 0.08);
+        const tiltYRight = -currentMouseX * 0.25;
+        const tiltXRight = currentMouseY * 0.25;
+
+        hpKanan.style.opacity = opacityRight;
+        hpKanan.style.transform = `perspective(1100px) translate3d(${totalXRight.toFixed(2)}px, ${totalYRight.toFixed(2)}px, 0) rotateZ(${totalRotZRight.toFixed(2)}deg) rotateY(${tiltYRight.toFixed(2)}deg) rotateX(${tiltXRight.toFixed(2)}deg) scale(${scaleRight.toFixed(4)})`;
+
+        portalAnimId = requestAnimationFrame(animatePortalPhones);
+      }
+
+      function handlePinInput(el, idx) {
+        el.value = el.value.replace(/[^0-9]/g, '');
+        if (el.value && idx < pinInputs.length - 1) {
+          pinInputs[idx + 1].focus();
+        }
+      }
+
+      function handlePinBackspace(e, idx) {
+        if (e.key === 'Backspace' && !pinInputs[idx].value && idx > 0) {
+          pinInputs[idx - 1].focus();
+        }
+      }
+
+      function toggleLihatPin() {
+        pinTerlihat = !pinTerlihat;
+        pinInputs.forEach(inp => inp.type = pinTerlihat ? 'text' : 'password');
+        document.getElementById('btnTogglePin').innerText = pinTerlihat ? 'Sembunyikan PIN' : 'Tampilkan PIN';
+      }
+
+      function isiDataDemo() {
+        const demoPin = ['1', '2', '3', '4', '5', '6'];
+        pinInputs.forEach((inp, i) => inp.value = demoPin[i]);
+        passPortalInput.value = 'teduhalam2026';
+      }
+
+      function prosesLoginPortal(e) {
+        e.preventDefault();
+        let pinGabung = '';
+        pinInputs.forEach(inp => pinGabung += inp.value);
+
+        const errorEl = document.getElementById('errorLogin');
+        if (pinGabung.length === 6 && passPortalInput.value.length >= 8) {
+          errorEl.classList.add('hidden');
+          window.location.href = 'admin.html';
+        } else {
+          errorEl.classList.remove('hidden');
+        }
+      }
+
       function bukaModalAdmin() {
         document.getElementById("modalLoginAdmin").classList.remove("hidden");
+        startTimePortal = performance.now();
+        if (portalAnimId) cancelAnimationFrame(portalAnimId);
+        portalAnimId = requestAnimationFrame(animatePortalPhones);
       }
 
       function tutupModalAdmin() {
         document.getElementById("modalLoginAdmin").classList.add("hidden");
+        if (portalAnimId) {
+          cancelAnimationFrame(portalAnimId);
+          portalAnimId = null;
+        }
+      }
+
+      function bukaFormAdminLama() {
+        tutupModalAdmin();
+        document.getElementById("modalLoginAdminLama").classList.remove("hidden");
+      }
+
+      function tutupModalAdminLama() {
+        document.getElementById("modalLoginAdminLama").classList.add("hidden");
       }
 
       function prosesLoginAdmin(e) {
@@ -2148,618 +2401,607 @@
         }
       }
     </script>
-<!-- === MODAL PENDAFTARAN MITRA 2 LANGKAH - HIJAU GELAP (TEDUHALAM.ID) === -->
-<style>
-  @keyframes modalPop {
-    from { opacity: 0; transform: scale(0.95) translateY(10px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
-  }
-  .mitra-modal-box {
-    animation: modalPop 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    border: 1px solid rgba(27, 67, 50, 0.2) !important;
-  }
-  .mitra-badge-dark {
-    background-color: #1B4332 !important;
-    color: #F0FDF4 !important;
-  }
-  .mitra-dark-btn {
-    background-color: #1B4332 !important;
-    color: #FFFFFF !important;
-    transition: background-color 0.2s ease, transform 0.15s ease;
-  }
-  .mitra-dark-btn:hover {
-    background-color: #122E22 !important;
-  }
-  .mitra-soft-btn {
-    background-color: #E4ECE7 !important;
-    color: #1B4332 !important;
-    transition: background-color 0.2s ease;
-  }
-  .mitra-soft-btn:hover {
-    background-color: #D3E0D8 !important;
-  }
-  .mitra-receipt-box {
-    background-color: #EDF2EF !important;
-    border: 1px solid rgba(27, 67, 50, 0.22) !important;
-  }
-  .mitra-input {
-    border: 1px solid rgba(27, 67, 50, 0.22) !important;
-  }
-  .mitra-input:focus {
-    border-color: #1B4332 !important;
-    box-shadow: 0 0 0 3px rgba(27, 67, 50, 0.14) !important;
-    outline: none !important;
-  }
-</style>
 
-<div id="modalDaftarMitra" class="fixed inset-0 z-50 hidden items-start sm:items-center justify-center bg-black/65 backdrop-blur-sm p-4 overflow-y-auto">
-  <div class="mitra-modal-box bg-white w-full max-w-md rounded-3xl shadow-2xl p-5 sm:p-7 relative my-auto">
-    
-    <!-- Tombol Tutup (X) -->
-    <button type="button" onclick="tutupModalDaftarMitra()" aria-label="Tutup" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center transition">
-      ✕
-    </button>
+    <!-- === MODAL PENDAFTARAN MITRA 2 LANGKAH - HIJAU GELAP (TEDUHALAM.ID) === -->
+    <style>
+      @keyframes modalPop {
+        from { opacity: 0; transform: scale(0.95) translateY(10px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+      }
+      .mitra-modal-box {
+        animation: modalPop 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        border: 1px solid rgba(27, 67, 50, 0.2) !important;
+      }
+      .mitra-badge-dark {
+        background-color: #1B4332 !important;
+        color: #F0FDF4 !important;
+      }
+      .mitra-dark-btn {
+        background-color: #1B4332 !important;
+        color: #FFFFFF !important;
+        transition: background-color 0.2s ease, transform 0.15s ease;
+      }
+      .mitra-dark-btn:hover {
+        background-color: #122E22 !important;
+      }
+      .mitra-soft-btn {
+        background-color: #E4ECE7 !important;
+        color: #1B4332 !important;
+        transition: background-color 0.2s ease;
+      }
+      .mitra-soft-btn:hover {
+        background-color: #D3E0D8 !important;
+      }
+      .mitra-receipt-box {
+        background-color: #EDF2EF !important;
+        border: 1px solid rgba(27, 67, 50, 0.22) !important;
+      }
+      .mitra-input {
+        border: 1px solid rgba(27, 67, 50, 0.22) !important;
+      }
+      .mitra-input:focus {
+        border-color: #1B4332 !important;
+        box-shadow: 0 0 0 3px rgba(27, 67, 50, 0.14) !important;
+        outline: none !important;
+      }
+    </style>
 
-    <!-- LANGKAH 1: FORMULIR PENDAFTARAN MITRA -->
-    <div id="stepFormMitra">
-      <div class="mitra-badge-dark inline-block px-3 py-1 rounded-full text-xs font-bold mb-2">
-        Portal Kemitraan TeduhAlam.id
-      </div>
-      <h2 class="text-xl sm:text-2xl font-extrabold text-[#132A1E]">Daftarkan Rentalmu</h2>
-      <p class="text-xs text-gray-600 mt-0.5">Lengkapi detail usaha & durasi sewa lapak — proses kurang dari 1 menit.</p>
-
-      <!-- Peringatan Validasi Inline -->
-      <div id="alertFormMitra" class="hidden mt-2.5 p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
-        Mohon lengkapi Nama Pemilik, Nama Usaha Rental, dan Nomor WhatsApp terlebih dahulu.
-      </div>
-
-      <form id="formPendaftaranMitra" class="mt-3.5 space-y-3" onsubmit="prosesRingkasanMitra(event)">
-        <div>
-          <label class="block text-xs font-bold text-[#132A1E] mb-1">Nama Pemilik / Penanggung Jawab</label>
-          <input type="text" id="mitraNama" placeholder="Contoh: Sulthan Alfarisi" class="mitra-input w-full px-3.5 py-2 rounded-xl text-sm transition">
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-[#132A1E] mb-1">Nama Usaha Rental & Kota</label>
-          <input type="text" id="mitraUsaha" placeholder="Contoh: Puncak Camp Gear - Padang" class="mitra-input w-full px-3.5 py-2 rounded-xl text-sm transition">
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-[#132A1E] mb-1">Pilih Skema Kemitraan</label>
-          <select id="mitraSkema" class="mitra-input w-full px-3.5 py-2 rounded-xl text-sm bg-white transition">
-            <option value="Mitra Reguler (1–10 Unit Tenda)">Mitra Reguler (1–10 Unit Tenda)</option>
-            <option value="Mitra Pro (11–30 Unit + Alat Masak)">Mitra Pro (11–30 Unit + Alat Masak)</option>
-            <option value="Mitra Glamping & Ekspedisi (> 30 Unit)">Mitra Glamping & Ekspedisi (> 30 Unit)</option>
-          </select>
-        </div>
-
-        <!-- Pilihan Baru: Jangka Waktu Sewa Lapak -->
-        <div>
-          <label class="block text-xs font-bold text-[#132A1E] mb-1">Jangka Waktu Sewa Lapak (Rp 500.000 / bulan)</label>
-          <select id="mitraDurasi" class="mitra-input w-full px-3.5 py-2 rounded-xl text-sm bg-white font-medium text-[#132A1E] transition">
-            <option value="1" data-label="1 Bulan">1 Bulan — Rp 500.000</option>
-            <option value="3" data-label="3 Bulan">3 Bulan — Rp 1.500.000</option>
-            <option value="6" data-label="6 Bulan">6 Bulan — Rp 3.000.000</option>
-            <option value="9" data-label="9 Bulan">9 Bulan — Rp 4.500.000</option>
-            <option value="12" data-label="1 Tahun (12 Bulan)">1 Tahun (12 Bulan) — Rp 6.000.000</option>
-          </select>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-[#132A1E] mb-1">Tanggal Mulai</label>
-            <input type="date" id="mitraTanggal" class="mitra-input w-full px-3 py-2 rounded-xl text-sm text-gray-700 transition">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#132A1E] mb-1">Jumlah Unit Tenda</label>
-            <input type="number" id="mitraUnit" min="1" value="5" class="mitra-input w-full px-3 py-2 rounded-xl text-sm text-gray-700 transition">
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-[#132A1E] mb-1">Nomor WhatsApp Aktif</label>
-          <input type="tel" id="mitraWa" placeholder="Contoh: 0812-3456-7890" class="mitra-input w-full px-3.5 py-2 rounded-xl text-sm transition">
-        </div>
-
-        <button type="submit" class="mitra-dark-btn w-full py-2.5 rounded-xl font-bold text-sm shadow-lg flex items-center justify-center gap-2 mt-1">
-          <span>Buat Ringkasan Pendaftaran</span>
-          <span>→</span>
+    <div id="modalDaftarMitra" class="fixed inset-0 z-50 hidden items-start sm:items-center justify-center bg-black/65 backdrop-blur-sm p-4 overflow-y-auto">
+      <div class="mitra-modal-box bg-white w-full max-w-md rounded-3xl shadow-2xl p-5 sm:p-7 relative my-auto">
+        <button type="button" onclick="tutupModalDaftarMitra()" aria-label="Tutup" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center transition">
+          ✕
         </button>
-      </form>
 
-      <div class="mt-3 pt-2.5 border-t border-gray-100 text-center">
-        <p class="text-xs text-gray-500">
-          Sudah punya akun mitra? 
-          <button type="button" onclick="alihKeLoginAdmin()" class="font-bold text-[#1B4332] hover:underline">Masuk Dashboard Admin</button>
-        </p>
+        <div id="stepFormMitra">
+          <div class="mitra-badge-dark inline-block px-3 py-1 rounded-full text-xs font-bold mb-2">
+            Portal Kemitraan TeduhAlam.id
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-[#132A1E]">Daftarkan Rentalmu</h2>
+          <p class="text-xs text-gray-600 mt-0.5">Lengkapi detail usaha & durasi sewa lapak — proses kurang dari 1 menit.</p>
+
+          <div id="alertFormMitra" class="hidden mt-2.5 p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+            Mohon lengkapi Nama Pemilik, Nama Usaha Rental, dan Nomor WhatsApp terlebih dahulu.
+          </div>
+
+          <form id="formPendaftaranMitra" class="mt-3.5 space-y-3" onsubmit="prosesRingkasanMitra(event)">
+            <div>
+              <label class="block text-xs font-bold text-[#132A1E] mb-1">Nama Pemilik / Penanggung Jawab</label>
+              <input type="text" id="mitraNama" placeholder="Contoh: Sulthan Alfarisi" class="mitra-input w-full px-3.5 py-2 rounded-xl text-sm transition">
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#132A1E] mb-1">Nama Usaha Rental & Kota</label>
+              <input type="text" id="mitraUsaha" placeholder="Contoh: Puncak Camp Gear - Padang" class="mitra-input w-full px-3.5 py-2 rounded-xl text-sm transition">
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#132A1E] mb-1">Pilih Skema Kemitraan</label>
+              <select id="mitraSkema" class="mitra-input w-full px-3.5 py-2 rounded-xl text-sm bg-white transition">
+                <option value="Mitra Reguler (1–10 Unit Tenda)">Mitra Reguler (1–10 Unit Tenda)</option>
+                <option value="Mitra Pro (11–30 Unit + Alat Masak)">Mitra Pro (11–30 Unit + Alat Masak)</option>
+                <option value="Mitra Glamping & Ekspedisi (> 30 Unit)">Mitra Glamping & Ekspedisi (> 30 Unit)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#132A1E] mb-1">Jangka Waktu Sewa Lapak (Rp 500.000 / bulan)</label>
+              <select id="mitraDurasi" class="mitra-input w-full px-3.5 py-2 rounded-xl text-sm bg-white font-medium text-[#132A1E] transition">
+                <option value="1" data-label="1 Bulan">1 Bulan — Rp 500.000</option>
+                <option value="3" data-label="3 Bulan">3 Bulan — Rp 1.500.000</option>
+                <option value="6" data-label="6 Bulan">6 Bulan — Rp 3.000.000</option>
+                <option value="9" data-label="9 Bulan">9 Bulan — Rp 4.500.000</option>
+                <option value="12" data-label="1 Tahun (12 Bulan)">1 Tahun (12 Bulan) — Rp 6.000.000</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-[#132A1E] mb-1">Tanggal Mulai</label>
+                <input type="date" id="mitraTanggal" class="mitra-input w-full px-3 py-2 rounded-xl text-sm text-gray-700 transition">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[#132A1E] mb-1">Jumlah Unit Tenda</label>
+                <input type="number" id="mitraUnit" min="1" value="5" class="mitra-input w-full px-3 py-2 rounded-xl text-sm text-gray-700 transition">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[#132A1E] mb-1">Nomor WhatsApp Aktif</label>
+              <input type="tel" id="mitraWa" placeholder="Contoh: 0812-3456-7890" class="mitra-input w-full px-3.5 py-2 rounded-xl text-sm transition">
+            </div>
+
+            <button type="submit" class="mitra-dark-btn w-full py-2.5 rounded-xl font-bold text-sm shadow-lg flex items-center justify-center gap-2 mt-1">
+              <span>Buat Ringkasan Pendaftaran</span>
+              <span>→</span>
+            </button>
+          </form>
+
+          <div class="mt-3 pt-2.5 border-t border-gray-100 text-center">
+            <p class="text-xs text-gray-500">
+              Sudah punya akun mitra? 
+              <button type="button" onclick="alihKeLoginAdmin()" class="font-bold text-[#1B4332] hover:underline">Masuk Dashboard Admin</button>
+            </p>
+          </div>
+        </div>
+
+        <div id="stepRingkasanMitra" class="hidden text-center">
+          <div class="mitra-badge-dark w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-2.5 text-xl shadow-md">
+            ⛺
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-[#132A1E]">Ringkasan Pendaftaran</h2>
+          <p class="text-xs font-mono font-bold text-[#1B4332] mt-0.5">
+            Kode Mitra: <span id="outKodeMitra">MTR-2026-000000</span>
+          </p>
+
+          <div class="mitra-receipt-box mt-4 rounded-2xl p-4 text-left space-y-2 text-xs sm:text-sm">
+            <div class="flex justify-between items-center pb-1.5 border-b border-dashed border-[#1B4332]/20">
+              <span class="text-gray-600">Nama Pemilik</span>
+              <span id="outNamaMitra" class="font-bold text-[#132A1E] text-right">-</span>
+            </div>
+            <div class="flex justify-between items-center pb-1.5 border-b border-dashed border-[#1B4332]/20">
+              <span class="text-gray-600">Nama Rental</span>
+              <span id="outUsahaMitra" class="font-bold text-[#132A1E] text-right">-</span>
+            </div>
+            <div class="flex justify-between items-center pb-1.5 border-b border-dashed border-[#1B4332]/20">
+              <span class="text-gray-600">No. WhatsApp</span>
+              <span id="outWaMitra" class="font-bold text-[#132A1E] text-right">-</span>
+            </div>
+            <div class="flex justify-between items-center pb-1.5 border-b border-dashed border-[#1B4332]/20">
+              <span class="text-gray-600">Skema Kemitraan</span>
+              <span id="outSkemaMitra" class="font-bold text-[#132A1E] text-right">-</span>
+            </div>
+            <div class="flex justify-between items-center pb-1.5 border-b border-dashed border-[#1B4332]/20">
+              <span class="text-gray-600">Tanggal Mulai</span>
+              <span id="outTanggalMitra" class="font-bold text-[#132A1E] text-right">-</span>
+            </div>
+            <div class="flex justify-between items-center pb-1.5 border-b border-dashed border-[#1B4332]/20">
+              <span class="text-gray-600">Jumlah Armada</span>
+              <span id="outUnitMitra" class="font-bold text-[#132A1E] text-right">-</span>
+            </div>
+            <div class="flex justify-between items-center pb-1.5 border-b border-dashed border-[#1B4332]/20">
+              <span class="text-gray-600">Durasi Sewa Lapak</span>
+              <span id="outDurasiMitra" class="font-bold text-[#132A1E] text-right">-</span>
+            </div>
+            <div class="flex justify-between items-center pb-1.5 border-b border-[#1B4332]/30">
+              <span class="text-gray-600">Tarif Lapak Web</span>
+              <span class="font-semibold text-[#1B4332]">Rp 500.000 / bulan</span>
+            </div>
+            <div class="flex justify-between items-center pt-1">
+              <span class="font-extrabold text-[#132A1E]">Total Biaya Sewa</span>
+              <span id="outTotalMitra" class="font-extrabold text-base text-brand-orange">Rp 500.000</span>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-gray-500 mt-3 leading-relaxed">
+            Kirim ringkasan pendaftaran dan durasi sewa lapak ini via WhatsApp ke Admin TeduhAlam.id untuk aktivasi akun & verifikasi pembayaran.
+          </p>
+
+          <div class="mt-3.5 space-y-2">
+            <a id="btnKonfirmasiWaMitra" href="#" target="_blank" rel="noopener noreferrer" class="mitra-dark-btn w-full py-2.5 rounded-xl font-bold text-sm shadow-md flex items-center justify-center gap-2">
+              <span>💬</span>
+              <span>Konfirmasi via WhatsApp</span>
+            </a>
+            <button type="button" onclick="tutupModalDaftarMitra()" class="mitra-soft-btn w-full py-2 rounded-xl font-bold text-xs">
+              Kembali ke Halaman Utama
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- LANGKAH 2: RINGKASAN PENDAFTARAN MITRA -->
-    <div id="stepRingkasanMitra" class="hidden text-center">
-      <div class="mitra-badge-dark w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-2.5 text-xl shadow-md">
-        ⛺
-      </div>
-      <h2 class="text-xl sm:text-2xl font-extrabold text-[#132A1E]">Ringkasan Pendaftaran</h2>
-      <p class="text-xs font-mono font-bold text-[#1B4332] mt-0.5">
-        Kode Mitra: <span id="outKodeMitra">MTR-2026-000000</span>
-      </p>
+    <script>
+      (function () {
+        const modalMitra = document.getElementById('modalDaftarMitra');
+        const stepForm = document.getElementById('stepFormMitra');
+        const stepRingkasan = document.getElementById('stepRingkasanMitra');
+        const inputTanggal = document.getElementById('mitraTanggal');
 
-      <!-- Kotak Rincian Bergaya Struk Digital -->
-      <div class="mitra-receipt-box mt-4 rounded-2xl p-4 text-left space-y-2 text-xs sm:text-sm">
-        <div class="flex justify-between items-center pb-1.5 border-b border-dashed border-[#1B4332]/20">
-          <span class="text-gray-600">Nama Pemilik</span>
-          <span id="outNamaMitra" class="font-bold text-[#132A1E] text-right">-</span>
-        </div>
-        <div class="flex justify-between items-center pb-1.5 border-b border-dashed border-[#1B4332]/20">
-          <span class="text-gray-600">Nama Rental</span>
-          <span id="outUsahaMitra" class="font-bold text-[#132A1E] text-right">-</span>
-        </div>
-        <div class="flex justify-between items-center pb-1.5 border-b border-dashed border-[#1B4332]/20">
-          <span class="text-gray-600">No. WhatsApp</span>
-          <span id="outWaMitra" class="font-bold text-[#132A1E] text-right">-</span>
-        </div>
-        <div class="flex justify-between items-center pb-1.5 border-b border-dashed border-[#1B4332]/20">
-          <span class="text-gray-600">Skema Kemitraan</span>
-          <span id="outSkemaMitra" class="font-bold text-[#132A1E] text-right">-</span>
-        </div>
-        <div class="flex justify-between items-center pb-1.5 border-b border-dashed border-[#1B4332]/20">
-          <span class="text-gray-600">Tanggal Mulai</span>
-          <span id="outTanggalMitra" class="font-bold text-[#132A1E] text-right">-</span>
-        </div>
-        <div class="flex justify-between items-center pb-1.5 border-b border-dashed border-[#1B4332]/20">
-          <span class="text-gray-600">Jumlah Armada</span>
-          <span id="outUnitMitra" class="font-bold text-[#132A1E] text-right">-</span>
-        </div>
-        <div class="flex justify-between items-center pb-1.5 border-b border-dashed border-[#1B4332]/20">
-          <span class="text-gray-600">Durasi Sewa Lapak</span>
-          <span id="outDurasiMitra" class="font-bold text-[#132A1E] text-right">-</span>
-        </div>
-        <div class="flex justify-between items-center pb-1.5 border-b border-[#1B4332]/30">
-          <span class="text-gray-600">Tarif Lapak Web</span>
-          <span class="font-semibold text-[#1B4332]">Rp 500.000 / bulan</span>
-        </div>
-        <div class="flex justify-between items-center pt-1">
-          <span class="font-extrabold text-[#132A1E]">Total Biaya Sewa</span>
-          <span id="outTotalMitra" class="font-extrabold text-base text-brand-orange">Rp 500.000</span>
-        </div>
-      </div>
-
-      <p class="text-[11px] text-gray-500 mt-3 leading-relaxed">
-        Kirim ringkasan pendaftaran dan durasi sewa lapak ini via WhatsApp ke Admin TeduhAlam.id untuk aktivasi akun & verifikasi pembayaran.
-      </p>
-
-      <!-- Tombol Aksi Langkah 2 -->
-      <div class="mt-3.5 space-y-2">
-        <a id="btnKonfirmasiWaMitra" href="#" target="_blank" rel="noopener noreferrer" class="mitra-dark-btn w-full py-2.5 rounded-xl font-bold text-sm shadow-md flex items-center justify-center gap-2">
-          <span>💬</span>
-          <span>Konfirmasi via WhatsApp</span>
-        </a>
-        <button type="button" onclick="tutupModalDaftarMitra()" class="mitra-soft-btn w-full py-2 rounded-xl font-bold text-xs">
-          Kembali ke Halaman Utama
-        </button>
-      </div>
-    </div>
-
-  </div>
-</div>
-
-<script>
-  (function () {
-    const modalMitra = document.getElementById('modalDaftarMitra');
-    const stepForm = document.getElementById('stepFormMitra');
-    const stepRingkasan = document.getElementById('stepRingkasanMitra');
-    const inputTanggal = document.getElementById('mitraTanggal');
-
-    if (inputTanggal) {
-      inputTanggal.valueAsDate = new Date();
-    }
-
-    window.bukaModalDaftarMitra = function () {
-      stepForm.classList.remove('hidden');
-      stepRingkasan.classList.add('hidden');
-      document.getElementById('alertFormMitra').classList.add('hidden');
-      modalMitra.classList.remove('hidden');
-      modalMitra.classList.add('flex');
-    };
-
-    window.tutupModalDaftarMitra = function () {
-      modalMitra.classList.add('hidden');
-      modalMitra.classList.remove('flex');
-    };
-
-    window.alihKeLoginAdmin = function () {
-      tutupModalDaftarMitra();
-      const semuaTombol = document.querySelectorAll('button, a');
-      for (const el of semuaTombol) {
-        if (el.textContent && el.textContent.trim().includes('Login Admin')) {
-          el.click();
-          break;
+        if (inputTanggal) {
+          inputTanggal.valueAsDate = new Date();
         }
+
+        window.bukaModalDaftarMitra = function () {
+          stepForm.classList.remove('hidden');
+          stepRingkasan.classList.add('hidden');
+          document.getElementById('alertFormMitra').classList.add('hidden');
+          modalMitra.classList.remove('hidden');
+          modalMitra.classList.add('flex');
+        };
+
+        window.tutupModalDaftarMitra = function () {
+          modalMitra.classList.add('hidden');
+          modalMitra.classList.remove('flex');
+        };
+
+        window.alihKeLoginAdmin = function () {
+          tutupModalDaftarMitra();
+          if (typeof window.bukaModalAdmin === 'function') {
+            window.bukaModalAdmin();
+          }
+        };
+
+        function formatTanggalIndo(dateStr) {
+          if (!dateStr) return '-';
+          const bulan = [
+            'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+          ];
+          const parts = dateStr.split('-');
+          if (parts.length !== 3) return dateStr;
+          return `${parseInt(parts[2], 10)} ${bulan[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
+        }
+
+        function formatRupiah(angka) {
+          return 'Rp ' + angka.toLocaleString('id-ID');
+        }
+
+        window.prosesRingkasanMitra = function (e) {
+          e.preventDefault();
+
+          const nama = document.getElementById('mitraNama').value.trim();
+          const usaha = document.getElementById('mitraUsaha').value.trim();
+          const skema = document.getElementById('mitraSkema').value;
+          const durasiEl = document.getElementById('mitraDurasi');
+          const jumlahBulan = parseInt(durasiEl.value, 10) || 1;
+          const labelDurasi = durasiEl.options[durasiEl.selectedIndex].getAttribute('data-label');
+          const tanggal = document.getElementById('mitraTanggal').value;
+          const unit = document.getElementById('mitraUnit').value || '1';
+          const wa = document.getElementById('mitraWa').value.trim();
+          const alertBox = document.getElementById('alertFormMitra');
+
+          if (!nama || !usaha || !wa) {
+            alertBox.classList.remove('hidden');
+            return;
+          }
+          alertBox.classList.add('hidden');
+
+          const tarifPerBulan = 500000;
+          const totalBiaya = jumlahBulan * tarifPerBulan;
+          const totalRupiah = formatRupiah(totalBiaya);
+          const kodeUnik = 'MTR-2026-' + Math.floor(100000 + Math.random() * 900000);
+          const tanggalIndo = formatTanggalIndo(tanggal);
+
+          document.getElementById('outKodeMitra').textContent = kodeUnik;
+          document.getElementById('outNamaMitra').textContent = nama;
+          document.getElementById('outUsahaMitra').textContent = usaha;
+          document.getElementById('outWaMitra').textContent = wa;
+          document.getElementById('outSkemaMitra').textContent = skema;
+          document.getElementById('outTanggalMitra').textContent = tanggalIndo;
+          document.getElementById('outUnitMitra').textContent = `${unit} Unit Tenda`;
+          document.getElementById('outDurasiMitra').textContent = labelDurasi;
+          document.getElementById('outTotalMitra').textContent = totalRupiah;
+
+          const pesanWa =
+            `Halo Admin TeduhAlam.id, saya ingin mendaftarkan usaha rental sebagai Mitra dengan detail berikut:\n\n` +
+            `- Kode Mitra       : ${kodeUnik}\n` +
+            `- Nama Pemilik     : ${nama}\n` +
+            `- Nama Rental      : ${usaha}\n` +
+            `- No. WhatsApp     : ${wa}\n` +
+            `- Skema Kemitraan  : ${skema}\n` +
+            `- Jumlah Unit    : ${unit} Unit Tenda\n` +
+            `- Tanggal Mulai    : ${tanggalIndo}\n` +
+            `- Durasi Sewa Web  : ${labelDurasi}\n` +
+            `- Total Biaya Sewa : ${totalRupiah} (Rp 500.000/bulan)\n\n` +
+            `Mohon bantuan untuk proses aktivasi lapak mitra. Terima kasih.`;
+
+          document.getElementById('btnKonfirmasiWaMitra').href =
+            `https://wa.me/6289637886470?text=${encodeURIComponent(pesanWa)}`;
+
+          stepForm.classList.add('hidden');
+          stepRingkasan.classList.remove('hidden');
+        };
+
+        document.addEventListener('click', function (e) {
+          const btn = e.target.closest('button, a');
+          if (btn && btn.textContent && btn.textContent.includes('Daftarkan Rental Saya')) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            bukaModalDaftarMitra();
+          }
+          if (e.target === modalMitra) {
+            tutupModalDaftarMitra();
+          }
+        }, true);
+      })();
+
+      // ============================================================
+      // SISTEM LOGIN USER (PILIHAN METODE & GOOGLE OAUTH STYLE)
+      // ============================================================
+      const WARNA_AVATAR_GOOGLE = ['bg-pink-600', 'bg-slate-700', 'bg-teal-700', 'bg-indigo-600', 'bg-orange-600'];
+      let tempGoogleEmailBaru = '';
+      let tempBuatNamaLengkap = '';
+
+      function getDaftarAkunGoogle() {
+        const tersimpan = localStorage.getItem('teduhalam_saved_google_accounts');
+        if (tersimpan) return JSON.parse(tersimpan);
+
+        const defaultAkun = [
+          { nama: 'Muhammad Sulthan Zaky Alfarisi', email: 'muhammadsulthanzakyalfarisi@gmail.com', warna: 'bg-slate-700' },
+          { nama: 'Zaky Alfarisi', email: 'zaky.teduhalam@gmail.com', warna: 'bg-teal-700' }
+        ];
+        localStorage.setItem('teduhalam_saved_google_accounts', JSON.stringify(defaultAkun));
+        return defaultAkun;
       }
-    };
 
-    function formatTanggalIndo(dateStr) {
-      if (!dateStr) return '-';
-      const bulan = [
-        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-      ];
-      const parts = dateStr.split('-');
-      if (parts.length !== 3) return dateStr;
-      return `${parseInt(parts[2], 10)} ${bulan[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
-    }
+      function tampilkanViewModal(viewId) {
+        ['viewLoginUtama', 'viewPilihAkunGoogle', 'viewTambahAkunGoogle', 'viewBuatAkunGoogle', 'viewLoginWa'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
 
-    function formatRupiah(angka) {
-      return 'Rp ' + angka.toLocaleString('id-ID');
-    }
+        const target = document.getElementById(viewId);
+        if (target) target.classList.remove('hidden');
 
-    window.prosesRingkasanMitra = function (e) {
-      e.preventDefault();
-
-      const nama = document.getElementById('mitraNama').value.trim();
-      const usaha = document.getElementById('mitraUsaha').value.trim();
-      const skema = document.getElementById('mitraSkema').value;
-      const durasiEl = document.getElementById('mitraDurasi');
-      const jumlahBulan = parseInt(durasiEl.value, 10) || 1;
-      const labelDurasi = durasiEl.options[durasiEl.selectedIndex].getAttribute('data-label');
-      const tanggal = document.getElementById('mitraTanggal').value;
-      const unit = document.getElementById('mitraUnit').value || '1';
-      const wa = document.getElementById('mitraWa').value.trim();
-      const alertBox = document.getElementById('alertFormMitra');
-
-      if (!nama || !usaha || !wa) {
-        alertBox.classList.remove('hidden');
-        return;
-      }
-      alertBox.classList.add('hidden');
-
-      const tarifPerBulan = 500000;
-      const totalBiaya = jumlahBulan * tarifPerBulan;
-      const totalRupiah = formatRupiah(totalBiaya);
-      const kodeUnik = 'MTR-2026-' + Math.floor(100000 + Math.random() * 900000);
-      const tanggalIndo = formatTanggalIndo(tanggal);
-
-      document.getElementById('outKodeMitra').textContent = kodeUnik;
-      document.getElementById('outNamaMitra').textContent = nama;
-      document.getElementById('outUsahaMitra').textContent = usaha;
-      document.getElementById('outWaMitra').textContent = wa;
-      document.getElementById('outSkemaMitra').textContent = skema;
-      document.getElementById('outTanggalMitra').textContent = tanggalIndo;
-      document.getElementById('outUnitMitra').textContent = `${unit} Unit Tenda`;
-      document.getElementById('outDurasiMitra').textContent = labelDurasi;
-      document.getElementById('outTotalMitra').textContent = totalRupiah;
-
-      const pesanWa =
-        `Halo Admin TeduhAlam.id, saya ingin mendaftarkan usaha rental sebagai Mitra dengan detail berikut:\n\n` +
-        `- Kode Mitra       : ${kodeUnik}\n` +
-        `- Nama Pemilik     : ${nama}\n` +
-        `- Nama Rental      : ${usaha}\n` +
-        `- No. WhatsApp     : ${wa}\n` +
-        `- Skema Kemitraan  : ${skema}\n` +
-        `- Jumlah Unit    : ${unit} Unit Tenda\n` +
-        `- Tanggal Mulai    : ${tanggalIndo}\n` +
-        `- Durasi Sewa Web  : ${labelDurasi}\n` +
-        `- Total Biaya Sewa : ${totalRupiah} (Rp 500.000/bulan)\n\n` +
-        `Mohon bantuan untuk proses aktivasi lapak mitra. Terima kasih.`;
-
-      document.getElementById('btnKonfirmasiWaMitra').href =
-        `https://wa.me/6289637886470?text=${encodeURIComponent(pesanWa)}`;
-
-      stepForm.classList.add('hidden');
-      stepRingkasan.classList.remove('hidden');
-    };
-
-    document.addEventListener('click', function (e) {
-      const btn = e.target.closest('button, a');
-      if (btn && btn.textContent && btn.textContent.includes('Daftarkan Rental Saya')) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        bukaModalDaftarMitra();
-      }
-      if (e.target === modalMitra) {
-        tutupModalDaftarMitra();
-      }
-    }, true);
-  })();
-// ============================================================
-// SISTEM LOGIN USER (PILIHAN METODE & GOOGLE OAUTH STYLE)
-// ============================================================
-const WARNA_AVATAR_GOOGLE = ['bg-pink-600', 'bg-slate-700', 'bg-teal-700', 'bg-indigo-600', 'bg-orange-600'];
-let tempGoogleEmailBaru = '';
-let tempBuatNamaLengkap = '';
-
-function getDaftarAkunGoogle() {
-    const tersimpan = localStorage.getItem('teduhalam_saved_google_accounts');
-    if (tersimpan) return JSON.parse(tersimpan);
-
-    const defaultAkun = [
-        { nama: 'Muhammad Sulthan Zaky Alfarisi', email: 'muhammadsulthanzakyalfarisi@gmail.com', warna: 'bg-slate-700' },
-        { nama: 'Zaky Alfarisi', email: 'zaky.teduhalam@gmail.com', warna: 'bg-teal-700' }
-    ];
-    localStorage.setItem('teduhalam_saved_google_accounts', JSON.stringify(defaultAkun));
-    return defaultAkun;
-}
-
-function tampilkanViewModal(viewId) {
-    ['viewLoginUtama', 'viewPilihAkunGoogle', 'viewTambahAkunGoogle', 'viewBuatAkunGoogle', 'viewLoginWa'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.add('hidden');
-    });
-
-    const target = document.getElementById(viewId);
-    if (target) target.classList.remove('hidden');
-
-    const card = document.getElementById('modalUserCard');
-    if (card) {
-        if (viewId === 'viewPilihAkunGoogle' || viewId === 'viewTambahAkunGoogle' || viewId === 'viewBuatAkunGoogle') {
+        const card = document.getElementById('modalUserCard');
+        if (card) {
+          if (viewId === 'viewPilihAkunGoogle' || viewId === 'viewTambahAkunGoogle' || viewId === 'viewBuatAkunGoogle') {
             card.classList.remove('max-w-md');
             card.classList.add('max-w-3xl');
-        } else {
+          } else {
             card.classList.remove('max-w-3xl');
             card.classList.add('max-w-md');
+          }
         }
-    }
-}
+      }
 
-function bukaModalGmail() {
-    tampilkanViewModal('viewLoginUtama');
-    const modal = document.getElementById('modalUserGmail');
-    if (modal) modal.classList.remove('hidden');
-}
+      function bukaModalGmail() {
+        tampilkanViewModal('viewLoginUtama');
+        const modal = document.getElementById('modalUserGmail');
+        if (modal) modal.classList.remove('hidden');
+      }
 
-function tutupModalGmail() {
-    const modal = document.getElementById('modalUserGmail');
-    if (modal) modal.classList.add('hidden');
-}
+      function tutupModalGmail() {
+        const modal = document.getElementById('modalUserGmail');
+        if (modal) modal.classList.add('hidden');
+      }
 
-function kembaliKeLoginUtama() {
-    tampilkanViewModal('viewLoginUtama');
-}
+      function kembaliKeLoginUtama() {
+        tampilkanViewModal('viewLoginUtama');
+      }
 
-function bukaLoginWhatsApp() {
-    tampilkanViewModal('viewLoginWa');
-}
+      function bukaLoginWhatsApp() {
+        tampilkanViewModal('viewLoginWa');
+      }
 
-function bukaPilihAkunGoogle() {
-    renderDaftarAkunGoogle();
-    tampilkanViewModal('viewPilihAkunGoogle');
-}
+      function bukaPilihAkunGoogle() {
+        renderDaftarAkunGoogle();
+        tampilkanViewModal('viewPilihAkunGoogle');
+      }
 
-function resetLangkahTambahAkun() {
-    const heading = document.getElementById('googleLoginHeading');
-    const subheading = document.getElementById('googleLoginSubheading');
-    if (heading) heading.innerText = 'Login';
-    if (subheading) subheading.innerHTML = 'Lanjutkan ke <span class="font-semibold text-blue-600">teduhalam.id</span>';
+      function resetLangkahTambahAkun() {
+        const heading = document.getElementById('googleLoginHeading');
+        const subheading = document.getElementById('googleLoginSubheading');
+        if (heading) heading.innerText = 'Login';
+        if (subheading) subheading.innerHTML = 'Lanjutkan ke <span class="font-semibold text-blue-600">teduhalam.id</span>';
 
-    ['chipEmailTerpilih', 'formLangkahNamaGoogle', 'errorGoogleNew', 'hintLupaEmail'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.add('hidden');
-    });
+        ['chipEmailTerpilih', 'formLangkahNamaGoogle', 'errorGoogleNew', 'hintLupaEmail'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
 
-    const formEmail = document.getElementById('formLangkahEmailGoogle');
-    if (formEmail) formEmail.classList.remove('hidden');
-}
+        const formEmail = document.getElementById('formLangkahEmailGoogle');
+        if (formEmail) formEmail.classList.remove('hidden');
+      }
 
-function bukaTambahAkunGoogle() {
-    tampilkanViewModal('viewTambahAkunGoogle');
-    resetLangkahTambahAkun();
-    const inputEmail = document.getElementById('googleNewEmail');
-    if (inputEmail) {
-        inputEmail.value = '';
-        setTimeout(() => inputEmail.focus(), 100);
-    }
-}
+      function bukaTambahAkunGoogle() {
+        tampilkanViewModal('viewTambahAkunGoogle');
+        resetLangkahTambahAkun();
+        const inputEmail = document.getElementById('googleNewEmail');
+        if (inputEmail) {
+          inputEmail.value = '';
+          setTimeout(() => inputEmail.focus(), 100);
+        }
+      }
 
-function alihKeBuatAkunGoogle() {
-    tampilkanViewModal('viewBuatAkunGoogle');
-    const judul = document.getElementById('judulBuatAkunGoogle');
-    const subjudul = document.getElementById('subjudulBuatAkunGoogle');
-    const stepNama = document.getElementById('stepBuatNama');
-    const stepEmail = document.getElementById('stepBuatEmail');
-    const depan = document.getElementById('buatNamaDepan');
-    const belakang = document.getElementById('buatNamaBelakang');
+      function alihKeBuatAkunGoogle() {
+        tampilkanViewModal('viewBuatAkunGoogle');
+        const judul = document.getElementById('judulBuatAkunGoogle');
+        const subjudul = document.getElementById('subjudulBuatAkunGoogle');
+        const stepNama = document.getElementById('stepBuatNama');
+        const stepEmail = document.getElementById('stepBuatEmail');
+        const depan = document.getElementById('buatNamaDepan');
+        const belakang = document.getElementById('buatNamaBelakang');
 
-    if (judul) judul.innerText = 'Buat Akun Google';
-    if (subjudul) subjudul.innerText = 'Masukkan nama Anda';
-    if (stepNama) stepNama.classList.remove('hidden');
-    if (stepEmail) stepEmail.classList.add('hidden');
-    if (depan) {
-        depan.value = '';
-        setTimeout(() => depan.focus(), 100);
-    }
-    if (belakang) belakang.value = '';
-}
+        if (judul) judul.innerText = 'Buat Akun Google';
+        if (subjudul) subjudul.innerText = 'Masukkan nama Anda';
+        if (stepNama) stepNama.classList.remove('hidden');
+        if (stepEmail) stepEmail.classList.add('hidden');
+        if (depan) {
+          depan.value = '';
+          setTimeout(() => depan.focus(), 100);
+        }
+        if (belakang) belakang.value = '';
+      }
 
-function kembaliKeStepNama() {
-    const judul = document.getElementById('judulBuatAkunGoogle');
-    const subjudul = document.getElementById('subjudulBuatAkunGoogle');
-    const stepNama = document.getElementById('stepBuatNama');
-    const stepEmail = document.getElementById('stepBuatEmail');
+      function kembaliKeStepNama() {
+        const judul = document.getElementById('judulBuatAkunGoogle');
+        const subjudul = document.getElementById('subjudulBuatAkunGoogle');
+        const stepNama = document.getElementById('stepBuatNama');
+        const stepEmail = document.getElementById('stepBuatEmail');
 
-    if (judul) judul.innerText = 'Buat Akun Google';
-    if (subjudul) subjudul.innerText = 'Masukkan nama Anda';
-    if (stepNama) stepNama.classList.remove('hidden');
-    if (stepEmail) stepEmail.classList.add('hidden');
-}
+        if (judul) judul.innerText = 'Buat Akun Google';
+        if (subjudul) subjudul.innerText = 'Masukkan nama Anda';
+        if (stepNama) stepNama.classList.remove('hidden');
+        if (stepEmail) stepEmail.classList.add('hidden');
+      }
 
-function prosesLangkahNamaBuatAkun(e) {
-    e.preventDefault();
-    const depan = document.getElementById('buatNamaDepan').value.trim();
-    const belakang = document.getElementById('buatNamaBelakang').value.trim();
-    if (!depan) return;
+      function prosesLangkahNamaBuatAkun(e) {
+        e.preventDefault();
+        const depan = document.getElementById('buatNamaDepan').value.trim();
+        const belakang = document.getElementById('buatNamaBelakang').value.trim();
+        if (!depan) return;
 
-    tempBuatNamaLengkap = belakang ? `${depan} ${belakang}` : depan;
-    const saranUser = (depan + belakang).toLowerCase().replace(/[^a-z0-9]/g, '');
+        tempBuatNamaLengkap = belakang ? `${depan} ${belakang}` : depan;
+        const saranUser = (depan + belakang).toLowerCase().replace(/[^a-z0-9]/g, '');
 
-    document.getElementById('judulBuatAkunGoogle').innerText = 'Pilih alamat Gmail';
-    document.getElementById('subjudulBuatAkunGoogle').innerText = `Halo, ${tempBuatNamaLengkap}`;
-    document.getElementById('buatUsernameGmail').value = saranUser;
+        document.getElementById('judulBuatAkunGoogle').innerText = 'Pilih alamat Gmail';
+        document.getElementById('subjudulBuatAkunGoogle').innerText = `Halo, ${tempBuatNamaLengkap}`;
+        document.getElementById('buatUsernameGmail').value = saranUser;
 
-    document.getElementById('stepBuatNama').classList.add('hidden');
-    document.getElementById('stepBuatEmail').classList.remove('hidden');
-    setTimeout(() => document.getElementById('buatUsernameGmail').focus(), 100);
-}
+        document.getElementById('stepBuatNama').classList.add('hidden');
+        document.getElementById('stepBuatEmail').classList.remove('hidden');
+        setTimeout(() => document.getElementById('buatUsernameGmail').focus(), 100);
+      }
 
-function selesaikanBuatAkunGoogle(e) {
-    e.preventDefault();
-    let rawUser = document.getElementById('buatUsernameGmail').value.trim().toLowerCase();
-    rawUser = rawUser.replace(/@gmail\.com$/i, '').replace(/[^a-z0-9.]/g, '');
-    if (!rawUser) return;
+      function selesaikanBuatAkunGoogle(e) {
+        e.preventDefault();
+        let rawUser = document.getElementById('buatUsernameGmail').value.trim().toLowerCase();
+        rawUser = rawUser.replace(/@gmail\.com$/i, '').replace(/[^a-z0-9.]/g, '');
+        if (!rawUser) return;
 
-    const emailBaru = `${rawUser}@gmail.com`;
-    const akunList = getDaftarAkunGoogle();
-    if (!akunList.find(a => a.email === emailBaru)) {
-        const warnaBaru = WARNA_AVATAR_GOOGLE[akunList.length % WARNA_AVATAR_GOOGLE.length];
-        akunList.push({ nama: tempBuatNamaLengkap, email: emailBaru, warna: warnaBaru });
-        localStorage.setItem('teduhalam_saved_google_accounts', JSON.stringify(akunList));
-    }
+        const emailBaru = `${rawUser}@gmail.com`;
+        const akunList = getDaftarAkunGoogle();
+        if (!akunList.find(a => a.email === emailBaru)) {
+          const warnaBaru = WARNA_AVATAR_GOOGLE[akunList.length % WARNA_AVATAR_GOOGLE.length];
+          akunList.push({ nama: tempBuatNamaLengkap, email: emailBaru, warna: warnaBaru });
+          localStorage.setItem('teduhalam_saved_google_accounts', JSON.stringify(akunList));
+        }
 
-    selesaikanLoginUser(tempBuatNamaLengkap, emailBaru, 'Google');
-}
+        selesaikanLoginUser(tempBuatNamaLengkap, emailBaru, 'Google');
+      }
 
-function tampilkanHintLupaEmail() {
-    const hint = document.getElementById('hintLupaEmail');
-    if (hint) hint.classList.toggle('hidden');
-}
+      function tampilkanHintLupaEmail() {
+        const hint = document.getElementById('hintLupaEmail');
+        if (hint) hint.classList.toggle('hidden');
+      }
 
-function renderDaftarAkunGoogle() {
-    const container = document.getElementById('daftarAkunGoogleContainer');
-    if (!container) return;
-    const akunList = getDaftarAkunGoogle();
+      function renderDaftarAkunGoogle() {
+        const container = document.getElementById('daftarAkunGoogleContainer');
+        if (!container) return;
+        const akunList = getDaftarAkunGoogle();
 
-    container.innerHTML = akunList.map((akun, index) => {
-        const inisial = akun.nama.charAt(0).toUpperCase();
-        const warna = akun.warna || WARNA_AVATAR_GOOGLE[index % WARNA_AVATAR_GOOGLE.length];
-        return `
+        container.innerHTML = akunList.map((akun, index) => {
+          const inisial = akun.nama.charAt(0).toUpperCase();
+          const warna = akun.warna || WARNA_AVATAR_GOOGLE[index % WARNA_AVATAR_GOOGLE.length];
+          return `
             <button type="button" onclick="pilihAkunGoogle(${index})" class="w-full py-3.5 px-2 flex items-center gap-3.5 hover:bg-gray-100/80 rounded-lg transition text-left group">
-                <div class="w-8 h-8 rounded-full ${warna} text-white font-semibold text-sm flex items-center justify-center shrink-0">
-                    ${inisial}
-                </div>
-                <div class="min-w-0 flex-1">
-                    <p class="text-sm font-medium text-gray-800 group-hover:text-black truncate">${akun.nama}</p>
-                    <p class="text-xs text-gray-500 truncate">${akun.email}</p>
-                </div>
+              <div class="w-8 h-8 rounded-full ${warna} text-white font-semibold text-sm flex items-center justify-center shrink-0">
+                ${inisial}
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-medium text-gray-800 group-hover:text-black truncate">${akun.nama}</p>
+                <p class="text-xs text-gray-500 truncate">${akun.email}</p>
+              </div>
             </button>
-        `;
-    }).join('');
-}
+          `;
+        }).join('');
+      }
 
-function pilihAkunGoogle(index) {
-    const akunList = getDaftarAkunGoogle();
-    const dipilih = akunList[index];
-    if (!dipilih) return;
-    selesaikanLoginUser(dipilih.nama, dipilih.email, 'Google');
-}
+      function pilihAkunGoogle(index) {
+        const akunList = getDaftarAkunGoogle();
+        const dipilih = akunList[index];
+        if (!dipilih) return;
+        selesaikanLoginUser(dipilih.nama, dipilih.email, 'Google');
+      }
 
-function prosesLangkahEmailGoogle(e) {
-    e.preventDefault();
-    const inputVal = document.getElementById('googleNewEmail').value.trim().toLowerCase();
-    const errorEl = document.getElementById('errorGoogleNew');
+      function prosesLangkahEmailGoogle(e) {
+        e.preventDefault();
+        const inputVal = document.getElementById('googleNewEmail').value.trim().toLowerCase();
+        const errorEl = document.getElementById('errorGoogleNew');
 
-    const isEmailValid = inputVal.includes('@') && inputVal.includes('.');
-    const isPhoneValid = /^[0-9+]{9,15}$/.test(inputVal);
+        const isEmailValid = inputVal.includes('@') && inputVal.includes('.');
+        const isPhoneValid = /^[0-9+]{9,15}$/.test(inputVal);
 
-    if (!isEmailValid && !isPhoneValid) {
-        if (errorEl) errorEl.classList.remove('hidden');
-        return;
-    }
+        if (!isEmailValid && !isPhoneValid) {
+          if (errorEl) errorEl.classList.remove('hidden');
+          return;
+        }
 
-    if (errorEl) errorEl.classList.add('hidden');
-    const akunList = getDaftarAkunGoogle();
-    const akunLama = akunList.find(a => a.email === inputVal);
+        if (errorEl) errorEl.classList.add('hidden');
+        const akunList = getDaftarAkunGoogle();
+        const akunLama = akunList.find(a => a.email === inputVal);
 
-    if (akunLama) {
-        selesaikanLoginUser(akunLama.nama, akunLama.email, 'Google');
-        return;
-    }
+        if (akunLama) {
+          selesaikanLoginUser(akunLama.nama, akunLama.email, 'Google');
+          return;
+        }
 
-    tempGoogleEmailBaru = inputVal;
-    const saranNama = inputVal.includes('@')
-        ? inputVal.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
-        : '';
+        tempGoogleEmailBaru = inputVal;
+        const saranNama = inputVal.includes('@')
+          ? inputVal.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
+          : '';
 
-    document.getElementById('googleLoginHeading').innerText = 'Selamat datang';
-    document.getElementById('googleLoginSubheading').innerText = 'Lengkapi nama profil Anda untuk melanjutkan';
-    document.getElementById('teksChipEmail').innerText = inputVal;
-    document.getElementById('chipEmailTerpilih').classList.remove('hidden');
+        document.getElementById('googleLoginHeading').innerText = 'Selamat datang';
+        document.getElementById('googleLoginSubheading').innerText = 'Lengkapi nama profil Anda untuk melanjutkan';
+        document.getElementById('teksChipEmail').innerText = inputVal;
+        document.getElementById('chipEmailTerpilih').classList.remove('hidden');
 
-    document.getElementById('formLangkahEmailGoogle').classList.add('hidden');
-    document.getElementById('formLangkahNamaGoogle').classList.remove('hidden');
+        document.getElementById('formLangkahEmailGoogle').classList.add('hidden');
+        document.getElementById('formLangkahNamaGoogle').classList.remove('hidden');
 
-    const inputNama = document.getElementById('googleNewNama');
-    inputNama.value = saranNama;
-    setTimeout(() => inputNama.focus(), 100);
-}
+        const inputNama = document.getElementById('googleNewNama');
+        inputNama.value = saranNama;
+        setTimeout(() => inputNama.focus(), 100);
+      }
 
-function selesaikanDaftarGoogleBaru(e) {
-    e.preventDefault();
-    const nama = document.getElementById('googleNewNama').value.trim();
-    const email = tempGoogleEmailBaru;
-    if (!nama || !email) return;
+      function selesaikanDaftarGoogleBaru(e) {
+        e.preventDefault();
+        const nama = document.getElementById('googleNewNama').value.trim();
+        const email = tempGoogleEmailBaru;
+        if (!nama || !email) return;
 
-    const akunList = getDaftarAkunGoogle();
-    const warnaBaru = WARNA_AVATAR_GOOGLE[akunList.length % WARNA_AVATAR_GOOGLE.length];
-    akunList.push({ nama, email, warna: warnaBaru });
-    localStorage.setItem('teduhalam_saved_google_accounts', JSON.stringify(akunList));
+        const akunList = getDaftarAkunGoogle();
+        const warnaBaru = WARNA_AVATAR_GOOGLE[akunList.length % WARNA_AVATAR_GOOGLE.length];
+        akunList.push({ nama, email, warna: warnaBaru });
+        localStorage.setItem('teduhalam_saved_google_accounts', JSON.stringify(akunList));
 
-    e.target.reset();
-    selesaikanLoginUser(nama, email, 'Google');
-}
+        e.target.reset();
+        selesaikanLoginUser(nama, email, 'Google');
+      }
 
-function simpanAkunManual(e) {
-    e.preventDefault();
-    const nama = document.getElementById('manualNamaInput').value.trim();
-    const email = document.getElementById('manualEmailInput').value.trim().toLowerCase();
-    selesaikanLoginUser(nama, email, 'Email');
-}
+      function simpanAkunManual(e) {
+        e.preventDefault();
+        const nama = document.getElementById('manualNamaInput').value.trim();
+        const email = document.getElementById('manualEmailInput').value.trim().toLowerCase();
+        selesaikanLoginUser(nama, email, 'Email');
+      }
 
-function simpanAkunWhatsApp(e) {
-    e.preventDefault();
-    const nama = document.getElementById('waUserNama').value.trim();
-    const nomor = document.getElementById('waUserNomor').value.trim();
-    selesaikanLoginUser(nama, nomor, 'WhatsApp');
-}
+      function simpanAkunWhatsApp(e) {
+        e.preventDefault();
+        const nama = document.getElementById('waUserNama').value.trim();
+        const nomor = document.getElementById('waUserNomor').value.trim();
+        selesaikanLoginUser(nama, nomor, 'WhatsApp');
+      }
 
-function selesaikanLoginUser(nama, kontak, metode) {
-    const userData = { nama, email: kontak, metode, loginAt: new Date().toISOString() };
-    localStorage.setItem('teduhalam_user_gmail', JSON.stringify(userData));
-    tutupModalGmail();
-    cekStatusLoginGmail();
-}
+      function selesaikanLoginUser(nama, kontak, metode) {
+        const userData = { nama, email: kontak, metode, loginAt: new Date().toISOString() };
+        localStorage.setItem('teduhalam_user_gmail', JSON.stringify(userData));
+        tutupModalGmail();
+        cekStatusLoginGmail();
+      }
 
-function cekStatusLoginGmail() {
-    const saved = localStorage.getItem('teduhalam_user_gmail');
-    const btnMasuk = document.getElementById('btnUserGmail');
-    const badge = document.getElementById('userProfileBadge');
+      function cekStatusLoginGmail() {
+        const saved = localStorage.getItem('teduhalam_user_gmail');
+        const btnMasuk = document.getElementById('btnUserGmail');
+        const badge = document.getElementById('userProfileBadge');
 
-    if (saved) {
-        const user = JSON.parse(saved);
-        if (btnMasuk) btnMasuk.classList.add('hidden');
-        if (badge) {
+        if (saved) {
+          const user = JSON.parse(saved);
+          if (btnMasuk) btnMasuk.classList.add('hidden');
+          if (badge) {
             badge.classList.remove('hidden');
             badge.classList.add('flex');
-        }
-        const display = document.getElementById('displayUserGmail');
-        if (display) display.innerText = user.email;
+          }
+          const display = document.getElementById('displayUserGmail');
+          if (display) display.innerText = user.email;
 
-        const inputNamaBooking = document.querySelector('#modalSewa input[type="text"]');
-        if (inputNamaBooking) inputNamaBooking.value = `${user.nama} (${user.email})`;
-    } else {
-        if (btnMasuk) btnMasuk.classList.remove('hidden');
-        if (badge) {
+          const inputNamaBooking = document.querySelector('#modalSewa input[type="text"]');
+          if (inputNamaBooking) inputNamaBooking.value = `${user.nama} (${user.email})`;
+        } else {
+          if (btnMasuk) btnMasuk.classList.remove('hidden');
+          if (badge) {
             badge.classList.add('hidden');
             badge.classList.remove('flex');
+          }
         }
-    }
-}
+      }
 
-function logoutUserGmail() {
-    localStorage.removeItem('teduhalam_user_gmail');
-    cekStatusLoginGmail();
-}
+      function logoutUserGmail() {
+        localStorage.removeItem('teduhalam_user_gmail');
+        cekStatusLoginGmail();
+      }
 
-document.addEventListener('DOMContentLoaded', cekStatusLoginGmail);
-</script>
-</body>
+      document.addEventListener('DOMContentLoaded', cekStatusLoginGmail);
+    </script>
+  </body>
 </html>
