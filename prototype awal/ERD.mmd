@@ -1,0 +1,172 @@
+erDiagram
+    super_admin {
+        int id_super_admin PK
+        varchar nama_lengkap
+        varchar username UK
+        varchar email UK
+        varchar password_hash
+        timestamp created_at
+    }
+
+    akun_admin_mitra {
+        int id_admin PK
+        varchar kode_admin UK
+        varchar nama_lengkap
+        varchar nama_camp
+        varchar tagline_usaha
+        varchar lokasi_camp
+        text alamat_basecamp
+        varchar username UK
+        varchar email UK
+        varchar password_hash
+        varchar no_whatsapp
+        varchar username_instagram
+        varchar rekening_bank
+        int kuota_maks_tenda
+        tinyint is_suspended
+        date tanggal_dibuat
+        date tanggal_kedaluwarsa
+        timestamp updated_at
+    }
+
+    riwayat_perpanjangan_akun {
+        int id_perpanjangan PK
+        int id_admin FK
+        int id_super_admin FK
+        int nilai_input
+        enum satuan_input
+        int total_hari_ditambah
+        date kedaluwarsa_sebelum
+        date kedaluwarsa_sesudah
+        timestamp waktu_perpanjangan
+    }
+
+    tenda {
+        int id_tenda PK
+        int id_admin FK
+        varchar kode_tenda UK
+        varchar nama_tenda
+        varchar kategori
+        enum kapasitas
+        decimal harga_per_malam
+        int stok_total
+        varchar label_foto
+        enum status_tone
+        text deskripsi
+        tinyint is_aktif
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    galeri_tenda {
+        int id_galeri PK
+        int id_tenda FK
+        varchar label_slide
+        varchar url_foto
+        tinyint is_utama
+        tinyint urutan
+    }
+
+    kelengkapan_tenda {
+        int id_kelengkapan PK
+        int id_tenda FK
+        varchar nama_kelengkapan
+    }
+
+    addon_perlengkapan {
+        int id_addon PK
+        int id_admin FK
+        varchar kode_addon UK
+        varchar nama_addon
+        decimal harga_per_malam
+        tinyint is_aktif
+    }
+
+    opsi_pengambilan {
+        int id_opsi PK
+        varchar kode_opsi UK
+        varchar nama_opsi
+        decimal biaya_tambahan
+    }
+
+    pelanggan {
+        int id_pelanggan PK
+        varchar nama_lengkap
+        varchar no_whatsapp
+        varchar email_gmail
+        timestamp created_at
+    }
+
+    pemesanan {
+        int id_pemesanan PK
+        varchar kode_booking UK
+        int id_admin FK
+        int id_pelanggan FK
+        int id_opsi_pengambilan FK
+        enum sumber_pesanan
+        date tanggal_checkin
+        date tanggal_checkout
+        int durasi_malam
+        decimal biaya_pengantaran
+        decimal total_tagihan
+        enum skema_pembayaran
+        decimal jumlah_dibayar
+        decimal sisa_pembayaran
+        enum status_pembayaran
+        tinyint tahap_progress
+        text catatan
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    detail_pemesanan_tenda {
+        int id_detail_tenda PK
+        int id_pemesanan FK
+        int id_tenda FK
+        varchar nama_tenda_snapshot
+        int qty
+        int durasi_malam
+        decimal harga_satuan_malam
+        decimal subtotal
+    }
+
+    detail_pemesanan_addon {
+        int id_detail_addon PK
+        int id_pemesanan FK
+        int id_addon FK
+        varchar nama_addon_snapshot
+        int qty
+        int durasi_malam
+        decimal harga_satuan_malam
+        decimal subtotal
+    }
+
+    pembayaran {
+        int id_pembayaran PK
+        int id_pemesanan FK
+        enum jenis_transaksi
+        enum metode_pembayaran
+        decimal nominal_bayar
+        varchar bukti_transfer_url
+        enum status_verifikasi
+        datetime waktu_bayar
+        datetime waktu_verifikasi
+    }
+
+    super_admin ||--o{ riwayat_perpanjangan_akun : "memvalidasi"
+    akun_admin_mitra ||--o{ riwayat_perpanjangan_akun : "memiliki_riwayat"
+    akun_admin_mitra ||--o{ tenda : "mengelola"
+    akun_admin_mitra ||--o{ addon_perlengkapan : "menyediakan"
+    akun_admin_mitra ||--o{ pemesanan : "menerima"
+
+    tenda ||--o{ galeri_tenda : "memiliki_foto"
+    tenda ||--o{ kelengkapan_tenda : "memiliki_fasilitas"
+    tenda ||--o{ detail_pemesanan_tenda : "disewa_dalam"
+
+    addon_perlengkapan ||--o{ detail_pemesanan_addon : "dipilih_dalam"
+    opsi_pengambilan ||--o{ pemesanan : "menentukan_pengambilan"
+    pelanggan ||--o{ pemesanan : "membuat"
+
+    pemesanan ||--|{ detail_pemesanan_tenda : "memuat_unit"
+    pemesanan ||--o{ detail_pemesanan_addon : "memuat_addon"
+    pemesanan ||--o{ pembayaran : "memiliki_transaksi"
