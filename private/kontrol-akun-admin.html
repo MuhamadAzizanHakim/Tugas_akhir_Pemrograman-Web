@@ -1,0 +1,1629 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kelola Akun Admin — Pemesanan Tenda Alahan</title>
+
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+              mono: ["JetBrains Mono", "monospace"],
+            },
+            colors: {
+              emerald: {
+                50: "#ECFDF5",
+                100: "#D1FAE5",
+                500: "#10B981",
+                600: "#059669",
+                700: "#047857",
+                800: "#065F46",
+                900: "#064E3B",
+              },
+              slate: {
+                850: "#172033",
+                900: "#0F172A",
+              },
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body
+    class="bg-[#F8FAFC] text-slate-800 antialiased selection:bg-emerald-600 selection:text-white min-h-screen flex flex-col"
+  >
+    <!-- Top Navbar Khusus Halaman Kelola Akun Admin -->
+    <header
+      class="sticky top-0 z-30 bg-[#0F172A] text-white border-b border-slate-800 shadow-md"
+    >
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4"
+      >
+        <!-- Brand & Identitas Portal -->
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div
+            class="w-11 h-11 rounded-2xl bg-emerald-600 flex items-center justify-center text-white shadow-lg shadow-emerald-950/60 shrink-0"
+          >
+            <i data-lucide="shield-check" class="w-6 h-6"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span
+                class="font-extrabold text-base sm:text-lg tracking-tight truncate"
+              >
+                Tenda Alahan
+              </span>
+              <span
+                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+              >
+                Super Admin
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 truncate mt-0.5">
+              Portal Pemilik Website • Manajemen Akun Admin Penyewa Tenda
+            </p>
+          </div>
+        </div>
+
+        <!-- Tombol Navigasi & Aksi Utama -->
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <a
+            href="./index.html"
+            class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-semibold transition-all"
+            title="Kembali ke Panel Operasional Pesanan & Struk"
+          >
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Panel Operasional</span>
+          </a>
+
+          <button
+            type="button"
+            onclick="openCreateAdminModal()"
+            class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-emerald-950/50 transition-all cursor-pointer"
+          >
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span>+ Buat Akun Admin</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Konten Utama Halaman Kelola Akun Admin -->
+    <main
+      class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6"
+    >
+      <!-- Hero Banner Penjelasan Fungsi Halaman -->
+      <section
+        class="bg-white rounded-3xl border border-[#E2E8F0] p-6 sm:p-7 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+      >
+        <div class="space-y-2 max-w-2xl">
+          <div
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold"
+          >
+            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+            <span>Kontrol Akses Mitra &amp; Pengelola Rental Tenda</span>
+          </div>
+          <h1
+            class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight"
+          >
+            Kelola Akun Admin Penyewa Tenda
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Di halaman ini Anda dapat membuat akun login untuk admin/pengelola
+            tenda di website Anda, mengatur kuota unit tenda, memperpanjang masa
+            aktif langganan, menangguhkan akses sementara, atau menghapus akun.
+          </p>
+        </div>
+
+        <div
+          class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4 shrink-0"
+        >
+          <div class="space-y-1">
+            <span
+              class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block"
+            >
+              URL Login Admin Website
+            </span>
+            <span
+              class="font-mono text-xs sm:text-sm font-bold text-slate-800 block"
+            >
+              tendaalahan.id/admin/login
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="copyLoginUrl()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition-all cursor-pointer"
+            >
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Salin Link</span>
+            </button>
+            <button
+              type="button"
+              onclick="resetPrototypeAccounts()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 text-slate-600 hover:text-amber-700 border border-slate-200 hover:border-amber-200 text-xs font-semibold transition-all cursor-pointer"
+              title="Kembalikan data awal 2 akun prototipe"
+            >
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>Reset 2 Akun</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kartu Ringkasan Statistik Akun (Dirender Dinamis) -->
+      <section
+        id="stats-grid"
+        class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4"
+      ></section>
+
+      <!-- Bar Pencarian, Filter Status & Pengurutan -->
+      <section
+        class="bg-white p-4 sm:p-5 rounded-2xl border border-[#E2E8F0] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3.5 shadow-xs"
+      >
+        <!-- Pencarian -->
+        <div class="relative flex-1">
+          <i
+            data-lucide="search"
+            class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"
+          ></i>
+          <input
+            type="text"
+            id="search-admin-input"
+            oninput="handleSearchInput(this.value)"
+            placeholder="Cari nama admin, nama camp/rental, username, atau nomor WA..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+          />
+        </div>
+
+        <!-- Filter Tab Status & Sort -->
+        <div
+          class="flex flex-wrap items-center justify-between sm:justify-end gap-2"
+        >
+          <div
+            id="filter-tabs"
+            class="flex flex-wrap items-center gap-1.5"
+          ></div>
+
+          <select
+            id="sort-admin-select"
+            onchange="handleSortChange(this.value)"
+            class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer"
+          >
+            <option value="expiry_asc">Urutkan: Masa Aktif Terdekat</option>
+            <option value="newest">Urutkan: Terbaru Dibuat</option>
+            <option value="name_asc">Urutkan: Nama Admin (A-Z)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Daftar Kartu Akun Admin (Dirender Dinamis) -->
+      <section
+        id="admin-cards-grid"
+        class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5"
+      ></section>
+    </main>
+
+    <!-- Footer Halaman -->
+    <footer class="border-t border-slate-200 bg-white mt-12">
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500"
+      >
+        <p>
+          © 2026 Pemesanan Tenda Alahan — Sistem Manajemen Akun Admin Rental
+          Tenda.
+        </p>
+        <p class="font-medium text-slate-600">
+          Alahan Panjang, Kab. Solok, Sumatera Barat
+        </p>
+      </div>
+    </footer>
+
+    <!-- Modal Dinamis (Buat Akun, Perpanjang Masa Aktif, Edit Akun, Konfirmasi Hapus) -->
+    <div
+      id="custom-modal"
+      onclick="handleBackdropClick(event)"
+      class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/65 backdrop-blur-xs overflow-y-auto"
+    >
+      <div
+        id="custom-modal-card"
+        class="bg-white border border-[#E2E8F0] rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl my-auto transform transition-all"
+      >
+        <!-- Konten modal diisi dinamis via JavaScript -->
+      </div>
+    </div>
+
+    <!-- Container Notifikasi Toast -->
+    <div
+      id="toast-container"
+      class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"
+    ></div>
+
+    <script>
+      // =========================================================================
+      // HELPER TANGGAL, KEAMANAN HTML & ICON
+      // =========================================================================
+      const STORAGE_KEY = "tenda_alahan_admin_accounts_proto_v3";
+
+      function refreshIcons() {
+        if (typeof lucide !== "undefined" && lucide.createIcons) {
+          lucide.createIcons();
+        }
+      }
+
+      function escapeHTML(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function addDaysISO(baseIso, daysToAdd) {
+        const d = baseIso ? new Date(baseIso + "T12:00:00") : new Date();
+        d.setHours(12, 0, 0, 0);
+        d.setDate(d.getDate() + Number(daysToAdd || 0));
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+
+      function formatTanggalIndo(isoStr) {
+        if (!isoStr) return "-";
+        const bulan = [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "Mei",
+          "Jun",
+          "Jul",
+          "Agu",
+          "Sep",
+          "Okt",
+          "Nov",
+          "Des",
+        ];
+        const parts = String(isoStr).split("-");
+        if (parts.length !== 3) return isoStr;
+        const tahun = parts[0];
+        const namaBulan = bulan[parseInt(parts[1], 10) - 1] || parts[1];
+        const tgl = parseInt(parts[2], 10);
+        return `${tgl} ${namaBulan} ${tahun}`;
+      }
+
+      function getRemainingDays(expiryIso) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const exp = new Date(expiryIso + "T00:00:00");
+        exp.setHours(0, 0, 0, 0);
+        return Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
+      }
+
+      function getAccountStatus(acc) {
+        if (acc.isSuspended) return "Nonaktif";
+        const daysLeft = getRemainingDays(acc.expiresAt);
+        if (daysLeft < 0) return "Kedaluwarsa";
+        if (daysLeft <= 7) return "Segera Habis";
+        return "Aktif";
+      }
+
+      function sanitizePhoneForWA(phone) {
+        let clean = String(phone || "").replace(/[^0-9]/g, "");
+        if (clean.startsWith("0")) {
+          clean = "62" + clean.slice(1);
+        } else if (clean.length > 0 && !clean.startsWith("62")) {
+          clean = "62" + clean;
+        }
+        return clean;
+      }
+
+      // =========================================================================
+      // STATE DATA PROTOTIPE (2 AKUN ADMIN CONTOH)
+      // =========================================================================
+      function getDefaultPrototypeAccounts() {
+        return [
+          {
+            id: "ADM-001",
+            fullName: "Hendra Wijaya",
+            campName: "Alahan Highland Camp",
+            location: "Alahan Panjang, Lembah Gumanti",
+            username: "hendra.alahan",
+            email: "hendra@tendaalahan.id",
+            password: "Alahan#2026",
+            phone: "081266008899",
+            maxTents: 25,
+            activeTents: 18,
+            createdAt: addDaysISO(null, -30),
+            expiresAt: addDaysISO(null, 60),
+            isSuspended: false,
+          },
+          {
+            id: "ADM-002",
+            fullName: "Siti Rahmawati",
+            campName: "Danau Diateh Outdoor",
+            location: "Kawasan Wisata Danau Diateh",
+            username: "siti.diateh",
+            email: "siti.camp@gmail.com",
+            password: "DiatehCamp#99",
+            phone: "085274889911",
+            maxTents: 15,
+            activeTents: 12,
+            createdAt: addDaysISO(null, -27),
+            expiresAt: addDaysISO(null, 3),
+            isSuspended: false,
+          },
+        ];
+      }
+
+      function loadAdminAccounts() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (err) {
+          // Gunakan default prototipe jika localStorage tidak tersedia
+        }
+        return getDefaultPrototypeAccounts();
+      }
+
+      function saveAdminAccounts() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(adminAccounts));
+        } catch (err) {
+          // Abaikan error penyimpanan jika dibatasi browser
+        }
+      }
+
+      let adminAccounts = loadAdminAccounts();
+      let searchQuery = "";
+      let filterStatus = "all";
+      let sortBy = "expiry_asc";
+      let shownPasswords = {};
+      let extendingAccountId = null;
+      let selectedExtendDays = 30;
+
+      function resetPrototypeAccounts() {
+        adminAccounts = getDefaultPrototypeAccounts();
+        saveAdminAccounts();
+        renderAll();
+        showToast(
+          "Prototipe Direset",
+          "Data dikembalikan ke 2 akun admin contoh awal.",
+          "success",
+        );
+      }
+
+      // =========================================================================
+      // RENDER STATISTIK, FILTER & KARTU AKUN ADMIN
+      // =========================================================================
+      function renderStatsGrid() {
+        const total = adminAccounts.length;
+        const aktif = adminAccounts.filter(
+          (a) => getAccountStatus(a) === "Aktif",
+        ).length;
+        const segeraHabis = adminAccounts.filter(
+          (a) => getAccountStatus(a) === "Segera Habis",
+        ).length;
+        const nonaktif = adminAccounts.filter((a) => {
+          const st = getAccountStatus(a);
+          return st === "Kedaluwarsa" || st === "Nonaktif";
+        }).length;
+
+        const grid = document.getElementById("stats-grid");
+        grid.innerHTML = `
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#E2E8F0] shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Akun</span>
+              <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                <i data-lucide="users" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <p class="text-2xl font-extrabold text-slate-900 mt-2">${total}</p>
+            <p class="text-xs text-slate-500 mt-1">Admin pengelola tenda</p>
+          </div>
+
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#E2E8F0] shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-emerald-700 uppercase tracking-wider">Akun Aktif</span>
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="user-check" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <p class="text-2xl font-extrabold text-emerald-600 mt-2">${aktif}</p>
+            <p class="text-xs text-slate-500 mt-1">Siap menyewakan tenda</p>
+          </div>
+
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#E2E8F0] shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-amber-700 uppercase tracking-wider">Segera Habis</span>
+              <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <i data-lucide="hourglass" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <p class="text-2xl font-extrabold text-amber-600 mt-2">${segeraHabis}</p>
+            <p class="text-xs text-slate-500 mt-1">Masa aktif ≤ 7 hari</p>
+          </div>
+
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#E2E8F0] shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-rose-700 uppercase tracking-wider">Kedaluwarsa / Off</span>
+              <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                <i data-lucide="user-x" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <p class="text-2xl font-extrabold text-rose-600 mt-2">${nonaktif}</p>
+            <p class="text-xs text-slate-500 mt-1">Perlu perpanjangan akses</p>
+          </div>
+        `;
+      }
+
+      function renderFilterTabs() {
+        const tabs = [
+          { key: "all", label: "Semua" },
+          { key: "Aktif", label: "Aktif" },
+          { key: "Segera Habis", label: "Segera Habis" },
+          { key: "Kedaluwarsa", label: "Kedaluwarsa / Off" },
+        ];
+
+        const container = document.getElementById("filter-tabs");
+        container.innerHTML = tabs
+          .map((t) => {
+            const isActive = filterStatus === t.key;
+            return `
+              <button
+                type="button"
+                onclick="setFilterStatus('${t.key}')"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  isActive
+                    ? "bg-slate-900 text-white shadow-xs"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }"
+              >
+                ${t.label}
+              </button>
+            `;
+          })
+          .join("");
+      }
+
+      function renderAdminCards() {
+        const q = searchQuery.toLowerCase().trim();
+
+        const filtered = adminAccounts
+          .filter((acc) => {
+            const st = getAccountStatus(acc);
+            const matchStatus =
+              filterStatus === "all" ||
+              (filterStatus === "Kedaluwarsa"
+                ? st === "Kedaluwarsa" || st === "Nonaktif"
+                : st === filterStatus);
+
+            const matchQuery =
+              !q ||
+              acc.fullName.toLowerCase().includes(q) ||
+              acc.campName.toLowerCase().includes(q) ||
+              acc.username.toLowerCase().includes(q) ||
+              acc.email.toLowerCase().includes(q) ||
+              acc.phone.includes(q);
+
+            return matchStatus && matchQuery;
+          })
+          .sort((a, b) => {
+            if (sortBy === "expiry_asc") {
+              return (
+                getRemainingDays(a.expiresAt) - getRemainingDays(b.expiresAt)
+              );
+            }
+            if (sortBy === "name_asc") {
+              return a.fullName.localeCompare(b.fullName);
+            }
+            return String(b.id).localeCompare(String(a.id));
+          });
+
+        const grid = document.getElementById("admin-cards-grid");
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="lg:col-span-2 bg-white rounded-3xl border border-[#E2E8F0] p-12 text-center">
+              <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="users" class="w-6 h-6"></i>
+              </div>
+              <h3 class="text-base font-bold text-slate-800">Tidak ada akun admin ditemukan</h3>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                Ubah kata kunci pencarian atau klik tombol <strong>+ Buat Akun Admin</strong> untuk menambahkan akun baru.
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = filtered
+          .map((acc) => {
+            const status = getAccountStatus(acc);
+            const daysLeft = getRemainingDays(acc.expiresAt);
+            const isPwdVisible = !!shownPasswords[acc.id];
+
+            let badgeClass =
+              "bg-emerald-50 text-emerald-700 border-emerald-200";
+            let statusInfoText = `Sisa ${daysLeft} hari lagi`;
+            let statusInfoColor = "text-emerald-700 font-bold";
+            let progressColor = "bg-emerald-500";
+            let progressPercent = Math.min(
+              100,
+              Math.max(8, Math.round((daysLeft / 90) * 100)),
+            );
+
+            if (status === "Segera Habis") {
+              badgeClass = "bg-amber-50 text-amber-700 border-amber-200";
+              statusInfoText =
+                daysLeft === 0
+                  ? "Berakhir hari ini!"
+                  : `Sisa ${daysLeft} hari (Segera habis)`;
+              statusInfoColor = "text-amber-700 font-bold";
+              progressColor = "bg-amber-500";
+              progressPercent = Math.max(8, Math.round((daysLeft / 30) * 100));
+            } else if (status === "Kedaluwarsa") {
+              badgeClass = "bg-rose-50 text-rose-700 border-rose-200";
+              statusInfoText = `Kedaluwarsa ${Math.abs(daysLeft)} hari lalu`;
+              statusInfoColor = "text-rose-600 font-bold";
+              progressColor = "bg-rose-500";
+              progressPercent = 100;
+            } else if (status === "Nonaktif") {
+              badgeClass = "bg-slate-100 text-slate-600 border-slate-300";
+              statusInfoText = "Akses ditangguhkan sementara";
+              statusInfoColor = "text-slate-600 font-semibold";
+              progressColor = "bg-slate-400";
+              progressPercent = 100;
+            }
+
+            const initials = acc.fullName
+              .split(" ")
+              .filter(Boolean)
+              .slice(0, 2)
+              .map((w) => w[0])
+              .join("")
+              .toUpperCase();
+
+            return `
+              <article class="bg-white rounded-3xl border border-[#E2E8F0] p-5 sm:p-6 flex flex-col justify-between gap-4 hover:border-emerald-300 transition-all shadow-xs">
+                <!-- Header Kartu Profil -->
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    <div class="w-12 h-12 rounded-2xl bg-[#0F172A] text-emerald-400 font-extrabold text-sm flex items-center justify-center shrink-0">
+                      ${escapeHTML(initials || "AD")}
+                    </div>
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-base font-bold text-slate-900 truncate">${escapeHTML(acc.fullName)}</h2>
+                        <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
+                          ${escapeHTML(acc.id)}
+                        </span>
+                      </div>
+                      <p class="text-xs font-semibold text-emerald-700 flex items-center gap-1 mt-0.5 truncate">
+                        <i data-lucide="tent" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span class="truncate">${escapeHTML(acc.campName)}</span>
+                      </p>
+                      <p class="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5 truncate">
+                        <i data-lucide="map-pin" class="w-3 h-3 shrink-0"></i>
+                        <span class="truncate">${escapeHTML(acc.location || "Alahan Panjang")} • Terpakai ${Number(acc.activeTents || 0)}/${Number(acc.maxTents)} Tenda</span>
+                      </p>
+                    </div>
+                  </div>
+
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border shrink-0 ${badgeClass}">
+                    ${status}
+                  </span>
+                </div>
+
+                <!-- Kotak Kredensial Login Admin -->
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-2.5 text-xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-slate-500">Username Login</span>
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-mono font-bold text-slate-900">${escapeHTML(acc.username)}</span>
+                      <button
+                        type="button"
+                        onclick="copyAccountField('${acc.id}', 'username')"
+                        class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 cursor-pointer"
+                        title="Salin Username"
+                      >
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-slate-500">Password</span>
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-mono font-bold text-slate-900">
+                        ${isPwdVisible ? escapeHTML(acc.password) : "••••••••••"}
+                      </span>
+                      <button
+                        type="button"
+                        onclick="toggleShowPassword('${acc.id}')"
+                        class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 cursor-pointer"
+                        title="Lihat / Sembunyikan Password"
+                      >
+                        <i data-lucide="${isPwdVisible ? "eye-off" : "eye"}" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button
+                        type="button"
+                        onclick="copyAccountField('${acc.id}', 'password')"
+                        class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 cursor-pointer"
+                        title="Salin Password"
+                      >
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-slate-500">Email &amp; WhatsApp</span>
+                    <span class="font-semibold text-slate-700 truncate">${escapeHTML(acc.email)} • ${escapeHTML(acc.phone)}</span>
+                  </div>
+                </div>
+
+                <!-- Bar Informasi Masa Aktif Akun -->
+                <div class="p-3.5 rounded-2xl bg-slate-50/70 border border-slate-200/70 space-y-2">
+                  <div class="flex items-center justify-between text-xs">
+                    <div>
+                      <span class="text-slate-500 block text-[11px]">Berlaku Sampai</span>
+                      <span class="font-extrabold text-slate-900 text-sm">${formatTanggalIndo(acc.expiresAt)}</span>
+                    </div>
+                    <div class="text-right">
+                      <span class="text-slate-500 block text-[11px]">Keterangan Durasi</span>
+                      <span class="${statusInfoColor}">${statusInfoText}</span>
+                    </div>
+                  </div>
+                  <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div class="h-full ${progressColor} rounded-full transition-all" style="width: ${progressPercent}%"></div>
+                  </div>
+                </div>
+
+                <!-- Tombol Aksi Lengkap: Perpanjang, Kirim WA, Edit, Tangguhkan, Hapus -->
+                <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onclick="openExtendModal('${acc.id}')"
+                      class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
+                    >
+                      <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                      <span>Perpanjang</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onclick="sendCredentialsToWA('${acc.id}')"
+                      class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold transition-all cursor-pointer"
+                      title="Kirim Detail Login ke WhatsApp Admin"
+                    >
+                      <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                      <span>Kirim Akses WA</span>
+                    </button>
+                  </div>
+
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onclick="openEditModal('${acc.id}')"
+                      class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all cursor-pointer"
+                      title="Edit Profil & Password Akun"
+                    >
+                      <i data-lucide="pencil" class="w-4 h-4"></i>
+                    </button>
+
+                    <button
+                      type="button"
+                      onclick="toggleSuspendAccount('${acc.id}')"
+                      class="p-2.5 rounded-xl bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-800 transition-all cursor-pointer"
+                      title="${acc.isSuspended ? "Aktifkan Kembali Akun" : "Tangguhkan Akses Sementara"}"
+                    >
+                      <i data-lucide="${acc.isSuspended ? "play-circle" : "pause-circle"}" class="w-4 h-4"></i>
+                    </button>
+
+                    <button
+                      type="button"
+                      onclick="openDeleteModal('${acc.id}')"
+                      class="p-2.5 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white transition-all cursor-pointer"
+                      title="Hapus Akun Admin"
+                    >
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      function renderAll() {
+        renderStatsGrid();
+        renderFilterTabs();
+        renderAdminCards();
+        refreshIcons();
+      }
+
+      // =========================================================================
+      // HANDLER FILTER, PENCARIAN, COPY & TOGGLE PASSWORD
+      // =========================================================================
+      function handleSearchInput(val) {
+        searchQuery = val;
+        renderAdminCards();
+        refreshIcons();
+      }
+
+      function setFilterStatus(status) {
+        filterStatus = status;
+        renderFilterTabs();
+        renderAdminCards();
+        refreshIcons();
+      }
+
+      function handleSortChange(val) {
+        sortBy = val;
+        renderAdminCards();
+        refreshIcons();
+      }
+
+      function toggleShowPassword(id) {
+        shownPasswords[id] = !shownPasswords[id];
+        renderAdminCards();
+        refreshIcons();
+      }
+
+      function copyAccountField(id, field) {
+        const acc = adminAccounts.find((a) => a.id === id);
+        if (!acc) return;
+        const val = field === "password" ? acc.password : acc.username;
+        const label =
+          field === "password" ? "Password disalin" : "Username disalin";
+        copyText(val, label);
+      }
+
+      function copyLoginUrl() {
+        copyText(
+          "https://tendaalahan.id/admin/login",
+          "Link login admin berhasil disalin",
+        );
+      }
+
+      function copyText(text, toastTitle) {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand("copy");
+          showToast(toastTitle, text, "success");
+        } catch (err) {
+          showToast(
+            "Gagal Menyalin",
+            "Silakan salin teks secara manual.",
+            "error",
+          );
+        }
+        document.body.removeChild(textarea);
+      }
+
+      // =========================================================================
+      // MODAL MANAGEMENT
+      // =========================================================================
+      function openModal() {
+        const modal = document.getElementById("custom-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        refreshIcons();
+      }
+
+      function closeModal() {
+        const modal = document.getElementById("custom-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      function handleBackdropClick(e) {
+        if (e.target && e.target.id === "custom-modal") {
+          closeModal();
+        }
+      }
+
+      // =========================================================================
+      // MODAL 1: BUAT AKUN ADMIN BARU
+      // =========================================================================
+      function openCreateAdminModal() {
+        const card = document.getElementById("custom-modal-card");
+        card.innerHTML = `
+          <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center">
+                <i data-lucide="user-plus" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Buat Akun Admin Penyewa Tenda</h3>
+                <p class="text-xs text-slate-500">Admin baru dapat mengelola katalog &amp; menyewakan tendanya di website Anda</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="closeModal()"
+              class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+            >
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+
+          <form onsubmit="handleCreateAdminSubmit(event)" class="space-y-4 pt-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Admin *</label>
+                <input
+                  type="text"
+                  id="create-fullname"
+                  oninput="autoFillUsername(this.value)"
+                  required
+                  placeholder="Contoh: Rahmat Hidayat"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Rental / Camp Tenda *</label>
+                <input
+                  type="text"
+                  id="create-campname"
+                  required
+                  placeholder="Contoh: Puncak Alahan Camp"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Lokasi / Area Camp</label>
+                <input
+                  type="text"
+                  id="create-location"
+                  placeholder="Contoh: Alahan Panjang, Kab. Solok"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">No. WhatsApp Admin *</label>
+                <input
+                  type="tel"
+                  id="create-phone"
+                  required
+                  placeholder="Contoh: 081234567890"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Username Login *</label>
+                <input
+                  type="text"
+                  id="create-username"
+                  oninput="this.dataset.touched = 'true'"
+                  required
+                  placeholder="Contoh: rahmat.camp"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Email Admin *</label>
+                <input
+                  type="email"
+                  id="create-email"
+                  required
+                  placeholder="Contoh: rahmat@gmail.com"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Password Awal Akun *</label>
+              <div class="flex gap-2">
+                <input
+                  type="text"
+                  id="create-password"
+                  required
+                  value="TendaAlahan#2026"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono font-bold focus:outline-none focus:border-emerald-500"
+                />
+                <button
+                  type="button"
+                  onclick="randomizeCreatePassword()"
+                  class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0 cursor-pointer"
+                >
+                  Acak Password
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-emerald-50/80 p-4 rounded-2xl border border-emerald-200">
+              <div>
+                <label class="block text-xs font-bold text-emerald-900 mb-1">Durasi Masa Aktif Akun *</label>
+                <select
+                  id="create-duration"
+                  class="w-full px-3 py-2.5 rounded-xl border border-emerald-300 bg-white text-sm font-semibold text-slate-800 focus:outline-none"
+                >
+                  <option value="30">1 Bulan (30 Hari)</option>
+                  <option value="90" selected>3 Bulan (90 Hari)</option>
+                  <option value="180">6 Bulan (180 Hari)</option>
+                  <option value="365">1 Tahun (365 Hari)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-emerald-900 mb-1">Kuota Maksimal Unit Tenda</label>
+                <input
+                  type="number"
+                  id="create-maxtents"
+                  min="1"
+                  max="500"
+                  value="20"
+                  required
+                  class="w-full px-3 py-2.5 rounded-xl border border-emerald-300 bg-white text-sm font-semibold text-slate-800 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onclick="closeModal()"
+                class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs sm:text-sm font-semibold hover:bg-slate-50 cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs cursor-pointer"
+              >
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <span>Buat &amp; Aktifkan Akun</span>
+              </button>
+            </div>
+          </form>
+        `;
+        openModal();
+      }
+
+      function autoFillUsername(fullName) {
+        const usernameInput = document.getElementById("create-username");
+        if (!usernameInput || usernameInput.dataset.touched === "true") return;
+        const slug = fullName
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9\s]/g, "")
+          .split(/\s+/)
+          .filter(Boolean)
+          .slice(0, 2)
+          .join(".");
+        usernameInput.value = slug;
+      }
+
+      function randomizeCreatePassword() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let code = "";
+        for (let i = 0; i < 5; i++) {
+          code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        const el = document.getElementById("create-password");
+        if (el) el.value = `Alahan#${code}`;
+      }
+
+      function handleCreateAdminSubmit(e) {
+        e.preventDefault();
+        const fullName = document
+          .getElementById("create-fullname")
+          .value.trim();
+        const campName = document
+          .getElementById("create-campname")
+          .value.trim();
+        const location =
+          document.getElementById("create-location").value.trim() ||
+          "Alahan Panjang, Kab. Solok";
+        const phone = document.getElementById("create-phone").value.trim();
+        const username = document
+          .getElementById("create-username")
+          .value.trim();
+        const email = document.getElementById("create-email").value.trim();
+        const password = document
+          .getElementById("create-password")
+          .value.trim();
+        const duration = Number(
+          document.getElementById("create-duration").value || 30,
+        );
+        const maxTents = Number(
+          document.getElementById("create-maxtents").value || 20,
+        );
+
+        const maxNum = adminAccounts.reduce((max, item) => {
+          const num = parseInt(String(item.id).replace(/\D/g, ""), 10) || 0;
+          return num > max ? num : max;
+        }, 0);
+        const newId = `ADM-${String(maxNum + 1).padStart(3, "0")}`;
+
+        const newAcc = {
+          id: newId,
+          fullName,
+          campName,
+          location,
+          username,
+          email,
+          password,
+          phone,
+          maxTents,
+          activeTents: 0,
+          createdAt: addDaysISO(null, 0),
+          expiresAt: addDaysISO(null, duration),
+          isSuspended: false,
+        };
+
+        adminAccounts.unshift(newAcc);
+        saveAdminAccounts();
+        closeModal();
+        renderAll();
+        showToast(
+          "Akun Admin Berhasil Dibuat",
+          `${fullName} (${campName}) aktif hingga ${formatTanggalIndo(newAcc.expiresAt)}.`,
+          "success",
+        );
+      }
+
+      // =========================================================================
+      // MODAL 2: PERPANJANG MASA AKTIF AKUN ADMIN
+      // =========================================================================
+      function openExtendModal(id) {
+        const acc = adminAccounts.find((a) => a.id === id);
+        if (!acc) return;
+        extendingAccountId = id;
+        selectedExtendDays = 30;
+        renderExtendModalContent();
+        openModal();
+      }
+
+      function getExtendPreviewData(acc, daysToAdd) {
+        const daysLeft = getRemainingDays(acc.expiresAt);
+        const baseIso = daysLeft < 0 ? addDaysISO(null, 0) : acc.expiresAt;
+        const safeDays = Math.max(0, Number(daysToAdd || 0));
+        return {
+          daysLeft,
+          safeDays,
+          newExpiryIso: safeDays > 0 ? addDaysISO(baseIso, safeDays) : null,
+        };
+      }
+
+      function updateExtendPreviewUI() {
+        const acc = adminAccounts.find((a) => a.id === extendingAccountId);
+        if (!acc) return;
+
+        const { safeDays, newExpiryIso } = getExtendPreviewData(
+          acc,
+          selectedExtendDays,
+        );
+
+        const expiryTextEl = document.getElementById("extend-new-expiry-text");
+        const addedBadgeEl = document.getElementById("extend-added-days-badge");
+
+        if (expiryTextEl) {
+          expiryTextEl.textContent = newExpiryIso
+            ? formatTanggalIndo(newExpiryIso)
+            : "Masukkan jumlah durasi...";
+        }
+
+        if (addedBadgeEl) {
+          addedBadgeEl.textContent =
+            safeDays > 0 ? `+${safeDays} Hari` : "0 Hari";
+        }
+
+        // Perbarui highlight tombol preset jika nilainya cocok
+        document.querySelectorAll("[data-extend-preset]").forEach((btn) => {
+          const presetDays = Number(btn.getAttribute("data-extend-preset"));
+          const labelSpan = btn.querySelector(".preset-label");
+          if (presetDays === safeDays) {
+            btn.className =
+              "p-3 rounded-xl border text-left transition-all cursor-pointer border-emerald-600 bg-emerald-50 ring-2 ring-emerald-500/20";
+            if (labelSpan) {
+              labelSpan.className =
+                "preset-label block text-xs font-extrabold text-emerald-700";
+            }
+          } else {
+            btn.className =
+              "p-3 rounded-xl border text-left transition-all cursor-pointer border-slate-200 bg-white hover:border-slate-300";
+            if (labelSpan) {
+              labelSpan.className =
+                "preset-label block text-xs font-extrabold text-slate-900";
+            }
+          }
+        });
+      }
+
+      function selectExtendDays(days) {
+        selectedExtendDays = Number(days);
+        const manualValEl = document.getElementById("extend-manual-value");
+        const manualUnitEl = document.getElementById("extend-manual-unit");
+        if (manualValEl) manualValEl.value = selectedExtendDays;
+        if (manualUnitEl) manualUnitEl.value = "days";
+        updateExtendPreviewUI();
+      }
+
+      function handleManualExtendInput() {
+        const rawVal = Number(
+          document.getElementById("extend-manual-value")?.value || 0,
+        );
+        const unit =
+          document.getElementById("extend-manual-unit")?.value || "days";
+
+        const multiplier = unit === "years" ? 365 : unit === "months" ? 30 : 1;
+        selectedExtendDays = rawVal > 0 ? Math.round(rawVal * multiplier) : 0;
+        updateExtendPreviewUI();
+      }
+
+      function renderExtendModalContent() {
+        const acc = adminAccounts.find((a) => a.id === extendingAccountId);
+        if (!acc) return;
+
+        const { daysLeft, safeDays, newExpiryIso } = getExtendPreviewData(
+          acc,
+          selectedExtendDays,
+        );
+
+        const presets = [
+          { days: 30, label: "+1 Bulan", sub: "30 Hari" },
+          { days: 90, label: "+3 Bulan", sub: "90 Hari" },
+          { days: 180, label: "+6 Bulan", sub: "180 Hari" },
+          { days: 365, label: "+1 Tahun", sub: "365 Hari" },
+        ];
+
+        const card = document.getElementById("custom-modal-card");
+        card.innerHTML = `
+          <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="calendar-plus" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Perpanjang Masa Aktif Akun</h3>
+                <p class="text-xs text-slate-500">${escapeHTML(acc.fullName)} — ${escapeHTML(acc.campName)}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="closeModal()"
+              class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+            >
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+
+          <div class="space-y-4 pt-4">
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+              <div>
+                <span class="text-slate-500 block">Masa Aktif Saat Ini</span>
+                <span class="font-bold text-slate-900 text-sm">${formatTanggalIndo(acc.expiresAt)}</span>
+              </div>
+              <span class="px-2.5 py-1 rounded-full font-semibold ${
+                daysLeft < 0
+                  ? "bg-rose-100 text-rose-700"
+                  : "bg-emerald-100 text-emerald-700"
+              }">
+                ${daysLeft < 0 ? "Sudah Kedaluwarsa" : `Sisa ${daysLeft} Hari`}
+              </span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-2">Pilih Paket Cepat</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                ${presets
+                  .map((p) => {
+                    const active = selectedExtendDays === p.days;
+                    return `
+                      <button
+                        type="button"
+                        data-extend-preset="${p.days}"
+                        onclick="selectExtendDays(${p.days})"
+                        class="p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                          active
+                            ? "border-emerald-600 bg-emerald-50 ring-2 ring-emerald-500/20"
+                            : "border-slate-200 bg-white hover:border-slate-300"
+                        }"
+                      >
+                        <span class="preset-label block text-xs font-extrabold ${
+                          active ? "text-emerald-700" : "text-slate-900"
+                        }">${p.label}</span>
+                        <span class="block text-[11px] text-slate-500 mt-0.5">${p.sub}</span>
+                      </button>
+                    `;
+                  })
+                  .join("")}
+              </div>
+            </div>
+
+            <!-- Entry Manual Waktu Durasi Perpanjangan -->
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-2">
+              <div class="flex items-center justify-between">
+                <label for="extend-manual-value" class="block text-xs font-bold text-slate-800">
+                  Atau Entry Manual Durasi Perpanjangan
+                </label>
+                <span class="text-[11px] font-medium text-slate-500">Bebas atur jangka waktu</span>
+              </div>
+              <div class="grid grid-cols-12 gap-2">
+                <div class="col-span-6 sm:col-span-7">
+                  <input
+                    type="number"
+                    id="extend-manual-value"
+                    min="1"
+                    max="3650"
+                    value="${safeDays}"
+                    oninput="handleManualExtendInput()"
+                    placeholder="Contoh: 45 atau 2"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+                  />
+                </div>
+                <div class="col-span-6 sm:col-span-5">
+                  <select
+                    id="extend-manual-unit"
+                    onchange="handleManualExtendInput()"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:border-emerald-500 cursor-pointer"
+                  >
+                    <option value="days" selected>Hari</option>
+                    <option value="months">Bulan (×30 Hr)</option>
+                    <option value="years">Tahun (×365 Hr)</option>
+                  </select>
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-500">
+                Contoh: ketik <strong>14</strong> pilih <strong>Hari</strong>, atau ketik <strong>2</strong> pilih <strong>Tahun</strong> (730 hari).
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-emerald-600 text-white flex items-center justify-between gap-3">
+              <div>
+                <span class="text-xs text-emerald-100 block">Masa Aktif Baru Berlaku Sampai:</span>
+                <span id="extend-new-expiry-text" class="text-lg font-extrabold tracking-tight">
+                  ${newExpiryIso ? formatTanggalIndo(newExpiryIso) : "Masukkan jumlah durasi..."}
+                </span>
+              </div>
+              <div class="flex flex-col items-end shrink-0">
+                <span id="extend-added-days-badge" class="px-2.5 py-1 rounded-lg bg-emerald-700/80 border border-emerald-400/40 text-xs font-mono font-bold">
+                  +${safeDays} Hari
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onclick="closeModal()"
+                class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs sm:text-sm font-semibold hover:bg-slate-50 cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onclick="confirmExtendAccount()"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F172A] hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-xs cursor-pointer"
+              >
+                <i data-lucide="check" class="w-4 h-4"></i>
+                <span>Simpan Perpanjangan</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function confirmExtendAccount() {
+        const acc = adminAccounts.find((a) => a.id === extendingAccountId);
+        if (!acc) return;
+
+        if (!selectedExtendDays || selectedExtendDays < 1) {
+          showToast(
+            "Durasi Belum Diisi",
+            "Masukkan jumlah durasi perpanjangan minimal 1 hari.",
+            "error",
+          );
+          return;
+        }
+
+        const { newExpiryIso, safeDays } = getExtendPreviewData(
+          acc,
+          selectedExtendDays,
+        );
+        acc.expiresAt = newExpiryIso;
+        acc.isSuspended = false;
+        saveAdminAccounts();
+        closeModal();
+        renderAll();
+        showToast(
+          "Masa Aktif Diperpanjang",
+          `Akun ${acc.fullName} ditambah +${safeDays} hari (aktif hingga ${formatTanggalIndo(newExpiryIso)}).`,
+          "success",
+        );
+      }
+
+      // =========================================================================
+      // MODAL 3: EDIT DATA AKUN ADMIN
+      // =========================================================================
+      function openEditModal(id) {
+        const acc = adminAccounts.find((a) => a.id === id);
+        if (!acc) return;
+
+        const card = document.getElementById("custom-modal-card");
+        card.innerHTML = `
+          <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-[#0F172A] text-white flex items-center justify-center">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Edit Data Akun Admin</h3>
+                <p class="text-xs text-slate-500">Perbarui profil, password login, atau kuota unit tenda</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="closeModal()"
+              class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+            >
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+
+          <form onsubmit="handleEditAdminSubmit(event, '${acc.id}')" class="space-y-4 pt-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Admin</label>
+                <input type="text" id="edit-fullname" value="${escapeHTML(acc.fullName)}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Rental / Camp Tenda</label>
+                <input type="text" id="edit-campname" value="${escapeHTML(acc.campName)}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Lokasi / Area Camp</label>
+                <input type="text" id="edit-location" value="${escapeHTML(acc.location || "")}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">No. WhatsApp</label>
+                <input type="tel" id="edit-phone" value="${escapeHTML(acc.phone)}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Username Login</label>
+                <input type="text" id="edit-username" value="${escapeHTML(acc.username)}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Password Baru</label>
+                <input type="text" id="edit-password" value="${escapeHTML(acc.password)}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono font-bold" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Email Admin</label>
+                <input type="email" id="edit-email" value="${escapeHTML(acc.email)}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Kuota Maksimal Unit Tenda</label>
+                <input type="number" id="edit-maxtents" value="${Number(acc.maxTents)}" min="1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onclick="closeModal()"
+                class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs sm:text-sm font-semibold hover:bg-slate-50 cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold cursor-pointer"
+              >
+                Simpan Perubahan
+              </button>
+            </div>
+          </form>
+        `;
+        openModal();
+      }
+
+      function handleEditAdminSubmit(e, id) {
+        e.preventDefault();
+        const acc = adminAccounts.find((a) => a.id === id);
+        if (!acc) return;
+
+        acc.fullName = document.getElementById("edit-fullname").value.trim();
+        acc.campName = document.getElementById("edit-campname").value.trim();
+        acc.location = document.getElementById("edit-location").value.trim();
+        acc.phone = document.getElementById("edit-phone").value.trim();
+        acc.username = document.getElementById("edit-username").value.trim();
+        acc.password = document.getElementById("edit-password").value.trim();
+        acc.email = document.getElementById("edit-email").value.trim();
+        acc.maxTents = Number(
+          document.getElementById("edit-maxtents").value || 20,
+        );
+
+        saveAdminAccounts();
+        closeModal();
+        renderAll();
+        showToast(
+          "Perubahan Disimpan",
+          `Data akun ${acc.fullName} berhasil diperbarui.`,
+          "success",
+        );
+      }
+
+      // =========================================================================
+      // SUSPEND, HAPUS & KIRIM AKSES WHATSAPP
+      // =========================================================================
+      function toggleSuspendAccount(id) {
+        const acc = adminAccounts.find((a) => a.id === id);
+        if (!acc) return;
+        acc.isSuspended = !acc.isSuspended;
+        saveAdminAccounts();
+        renderAll();
+        showToast(
+          acc.isSuspended ? "Akun Ditangguhkan" : "Akun Diaktifkan Kembali",
+          `Status akses untuk ${acc.fullName} (${acc.campName}) diperbarui.`,
+          "success",
+        );
+      }
+
+      function openDeleteModal(id) {
+        const acc = adminAccounts.find((a) => a.id === id);
+        if (!acc) return;
+
+        const card = document.getElementById("custom-modal-card");
+        card.innerHTML = `
+          <div class="text-center space-y-3 py-2">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+              <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Hapus Akun Admin Ini?</h3>
+            <p class="text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+              Anda akan menghapus akun <strong>${escapeHTML(acc.fullName)}</strong> (<strong>${escapeHTML(acc.campName)}</strong>). Pengelola tersebut tidak akan bisa lagi login untuk menyewakan tenda di website Anda.
+            </p>
+            <div class="flex items-center justify-center gap-2.5 pt-3">
+              <button
+                type="button"
+                onclick="closeModal()"
+                class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onclick="confirmDeleteAccount('${acc.id}')"
+                class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-xs cursor-pointer"
+              >
+                Ya, Hapus Akun
+              </button>
+            </div>
+          </div>
+        `;
+        openModal();
+      }
+
+      function confirmDeleteAccount(id) {
+        const idx = adminAccounts.findIndex((a) => a.id === id);
+        if (idx === -1) return;
+        const removed = adminAccounts[idx];
+        adminAccounts.splice(idx, 1);
+        saveAdminAccounts();
+        closeModal();
+        renderAll();
+        showToast(
+          "Akun Admin Dihapus",
+          `Akun ${removed.fullName} (${removed.campName}) telah dihapus permanen.`,
+          "error",
+        );
+      }
+
+      function sendCredentialsToWA(id) {
+        const acc = adminAccounts.find((a) => a.id === id);
+        if (!acc) return;
+        const phone = sanitizePhoneForWA(acc.phone);
+        const text = [
+          `*AKSES AKUN ADMIN PENYEWA TENDA*`,
+          `Halo *${acc.fullName}*, akun admin untuk *${acc.campName}* telah aktif di website *Tenda Alahan*.`,
+          `----------------------------------------`,
+          `Link Login : https://tendaalahan.id/admin/login`,
+          `Username   : *${acc.username}*`,
+          `Password   : *${acc.password}*`,
+          `Kuota Unit : Maks. ${acc.maxTents} Unit Tenda`,
+          `Aktif s/d  : *${formatTanggalIndo(acc.expiresAt)}*`,
+          `----------------------------------------`,
+          `Silakan login menggunakan akun di atas untuk mengunggah katalog tenda, mengelola pesanan, dan mencetak struk bukti pelanggan.`,
+        ].join("\n");
+
+        window.open(
+          `https://wa.me/${phone}?text=${encodeURIComponent(text)}`,
+          "_blank",
+          "noopener,noreferrer",
+        );
+        showToast(
+          "Membuka WhatsApp",
+          `Mengirim detail akses ke ${acc.fullName} (${acc.phone}).`,
+          "success",
+        );
+      }
+
+      // =========================================================================
+      // NOTIFIKASI TOAST
+      // =========================================================================
+      function showToast(title, message, type = "success") {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+
+        const toast = document.createElement("div");
+        const borderClass =
+          type === "success" ? "border-emerald-200" : "border-rose-200";
+        const iconColor =
+          type === "success" ? "text-emerald-600" : "text-rose-600";
+        const iconName = type === "success" ? "check-circle-2" : "alert-circle";
+
+        toast.className = `pointer-events-auto bg-white border ${borderClass} rounded-2xl p-4 shadow-xl flex items-start gap-3 transition-all`;
+        toast.innerHTML = `
+          <div class="${iconColor} mt-0.5 shrink-0">
+            <i data-lucide="${iconName}" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-bold text-slate-900">${escapeHTML(title)}</p>
+            <p class="text-xs text-slate-500 mt-0.5">${escapeHTML(message)}</p>
+          </div>
+        `;
+        container.appendChild(toast);
+        refreshIcons();
+
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          setTimeout(() => toast.remove(), 300);
+        }, 3500);
+      }
+
+      // Jalankan render awal saat halaman siap
+      window.addEventListener("DOMContentLoaded", () => {
+        renderAll();
+      });
+    </script>
+  </body>
+</html>
