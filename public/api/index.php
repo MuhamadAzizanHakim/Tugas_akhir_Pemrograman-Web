@@ -131,8 +131,8 @@ try {
         respond(['ok'=>true]);
     }
     if ($method==='GET' && $path==='accounts') {
-        requireRole('super_admin'); $rows=db()->query('SELECT a.id_admin,a.kode_admin,a.nama_lengkap,a.nama_camp,a.lokasi_camp,a.username,a.email,a.no_whatsapp,a.kuota_maks_tenda,a.is_suspended,a.tanggal_dibuat,a.tanggal_kedaluwarsa,(SELECT COUNT(*) FROM tenda t WHERE t.id_admin=a.id_admin AND t.is_aktif=1) AS active_tents FROM akun_admin_mitra a WHERE a.is_deleted=0 ORDER BY a.id_admin DESC')->fetchAll();
-        respond(array_map(static fn($r)=>['id'=>(int)$r['id_admin'],'code'=>$r['kode_admin'],'fullName'=>$r['nama_lengkap'],'campName'=>$r['nama_camp'],'location'=>$r['lokasi_camp'],'username'=>$r['username'],'email'=>$r['email'],'phone'=>$r['no_whatsapp'],'maxTents'=>(int)$r['kuota_maks_tenda'],'activeTents'=>(int)$r['active_tents'],'createdAt'=>$r['tanggal_dibuat'],'expiresAt'=>$r['tanggal_kedaluwarsa'],'isSuspended'=>(bool)$r['is_suspended']],$rows));
+        requireRole('super_admin'); $rows=db()->query('SELECT a.id_admin,a.kode_admin,a.nama_lengkap,a.nama_camp,a.lokasi_camp,a.username,a.email,a.no_whatsapp,a.kuota_maks_tenda,a.is_suspended,a.is_deleted,a.tanggal_dibuat,a.tanggal_kedaluwarsa,(SELECT COUNT(*) FROM tenda t WHERE t.id_admin=a.id_admin AND t.is_aktif=1) AS active_tents FROM akun_admin_mitra a ORDER BY a.id_admin DESC')->fetchAll();
+        respond(array_map(static fn($r)=>['id'=>(int)$r['id_admin'],'code'=>$r['kode_admin'],'fullName'=>$r['nama_lengkap'],'campName'=>$r['nama_camp'],'location'=>$r['lokasi_camp'],'username'=>$r['username'],'email'=>$r['email'],'phone'=>$r['no_whatsapp'],'maxTents'=>(int)$r['kuota_maks_tenda'],'activeTents'=>(int)$r['active_tents'],'createdAt'=>$r['tanggal_dibuat'],'expiresAt'=>$r['tanggal_kedaluwarsa'],'isSuspended'=>(bool)$r['is_suspended'],'isDeleted'=>(bool)$r['is_deleted']],$rows));
     }
     if ($path==='accounts' && $method==='POST') {
         requireRole('super_admin');
@@ -140,24 +140,60 @@ try {
         if(strlen((string)$data['password'])<10)respond(['error'=>'Kata sandi minimal 10 karakter.'],422);
         $duration=max(1,(int)($data['duration']??30));$start=new DateTimeImmutable('today');$expiry=$start->modify("+$duration days");
         $code='ADM-'.strtoupper(bin2hex(random_bytes(3)));
-        $stmt=db()->prepare('INSERT INTO akun_admin_mitra (kode_admin,nama_lengkap,nama_camp,lokasi_camp,alamat_basecamp,username,email,password_hash,no_whatsapp,kuota_maks_tenda,tanggal_dibuat,tanggal_kedaluwarsa) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
-        $stmt->execute([$code,$data['fullName'],$data['campName'],$data['location']??'Alahan Panjang',$data['address']??($data['location']??'Alahan Panjang'),$data['username'],$data['email'],password_hash($data['password'],PASSWORD_DEFAULT),$data['phone'],max(1,(int)($data['maxTents']??20)),$start->format('Y-m-d'),$expiry->format('Y-m-d')]);
-        $newTenantId=(int)db()->lastInsertId();
-        $options=db()->prepare('INSERT INTO opsi_pengambilan (id_admin,kode_opsi,nama_opsi,biaya_tambahan) VALUES (?,?,?,?)');
-        $options->execute([$newTenantId,'basecamp','Ambil di Basecamp (Gratis)',0]);$options->execute([$newTenantId,'antar','Antar ke lokasi pilihan',20000]);
-        $addons=db()->prepare('INSERT INTO addon_perlengkapan (id_admin,kode_addon,nama_addon,harga_per_malam,stok_total) VALUES (?,?,?,?,20)');
-        $addons->execute([$newTenantId,'ADD-MAT','Matras Spons',10000]);$addons->execute([$newTenantId,'ADD-SB','Sleeping Bag',15000]);$addons->execute([$newTenantId,'ADD-KOM','Kompor Portable + Gas',25000]);
+        $pdo=db();$pdo->beginTransaction();
+        try {
+            $stmt=$pdo->prepare('INSERT INTO akun_admin_mitra (kode_admin,nama_lengkap,nama_camp,lokasi_camp,alamat_basecamp,username,email,password_hash,no_whatsapp,kuota_maks_tenda,tanggal_dibuat,tanggal_kedaluwarsa) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
+            $stmt->execute([$code,$data['fullName'],$data['campName'],$data['location']??'Alahan Panjang',$data['address']??($data['location']??'Alahan Panjang'),$data['username'],$data['email'],password_hash($data['password'],PASSWORD_DEFAULT),$data['phone'],max(1,(int)($data['maxTents']??20)),$start->format('Y-m-d'),$expiry->format('Y-m-d')]);
+            $newTenantId=(int)$pdo->lastInsertId();
+            $options=$pdo->prepare('INSERT INTO opsi_pengambilan (id_admin,kode_opsi,nama_opsi,biaya_tambahan) VALUES (?,?,?,?)');
+            $options->execute([$newTenantId,'basecamp','Ambil di Basecamp (Gratis)',0]);$options->execute([$newTenantId,'antar','Antar ke lokasi pilihan',20000]);
+            $addons=$pdo->prepare('INSERT INTO addon_perlengkapan (id_admin,kode_addon,nama_addon,harga_per_malam,stok_total) VALUES (?,?,?,?,20)');
+            $addons->execute([$newTenantId,'ADD-MAT','Matras Spons',10000]);$addons->execute([$newTenantId,'ADD-SB','Sleeping Bag',15000]);$addons->execute([$newTenantId,'ADD-KOM','Kompor Portable + Gas',25000]);
+            $pdo->commit();
+        } catch(Throwable $e) {
+            if($pdo->inTransaction()) $pdo->rollBack();
+            throw $e;
+        }
         respond(['id'=>$newTenantId,'code'=>$code],201);
     }
     if (preg_match('#^accounts/(\d+)(?:/(extend|suspend))?$#',$path,$m) && in_array($method,['PATCH','DELETE','POST'],true)) {
         requireRole('super_admin');$id=(int)$m[1];$action=$m[2]??'';
-        if($method==='DELETE'){$stmt=db()->prepare('UPDATE akun_admin_mitra SET is_deleted=1,is_suspended=1 WHERE id_admin=?');$stmt->execute([$id]);}
+        if($method==='DELETE'){
+            $pdo=db();
+            $pdo->beginTransaction();
+            try {
+                $account=$pdo->prepare('SELECT id_admin FROM akun_admin_mitra WHERE id_admin=? FOR UPDATE');
+                $account->execute([$id]);
+                if(!$account->fetchColumn()){
+                    $pdo->rollBack();
+                    respond(['error'=>'Akun tidak ditemukan.'],404);
+                }
+
+                $bookings=$pdo->prepare('SELECT COUNT(*) FROM pemesanan WHERE id_admin=?');
+                $bookings->execute([$id]);
+                if((int)$bookings->fetchColumn()>0){
+                    throw new DomainException('Akun memiliki riwayat pemesanan, sehingga tidak dapat dihapus permanen. Nonaktifkan akun agar riwayat transaksi tetap utuh.');
+                }
+
+                $pdo->prepare('DELETE FROM riwayat_perpanjangan_akun WHERE id_admin=?')->execute([$id]);
+                $pdo->prepare('DELETE FROM tenda WHERE id_admin=?')->execute([$id]);
+                $pdo->prepare('DELETE FROM addon_perlengkapan WHERE id_admin=?')->execute([$id]);
+                $pdo->prepare('DELETE FROM opsi_pengambilan WHERE id_admin=?')->execute([$id]);
+                $pdo->prepare('DELETE FROM akun_admin_mitra WHERE id_admin=?')->execute([$id]);
+                $pdo->commit();
+            } catch(Throwable $e) {
+                if($pdo->inTransaction()) $pdo->rollBack();
+                throw $e;
+            }
+        }
         elseif($action==='extend'){$duration=max(1,(int)($data['duration']??30));$pdo=db();$pdo->beginTransaction();try{$q=$pdo->prepare('SELECT tanggal_kedaluwarsa FROM akun_admin_mitra WHERE id_admin=? FOR UPDATE');$q->execute([$id]);$old=$q->fetchColumn();if(!$old)respond(['error'=>'Akun tidak ditemukan.'],404);$from=max(new DateTimeImmutable('today'),new DateTimeImmutable($old));$to=$from->modify("+$duration days");$pdo->prepare('UPDATE akun_admin_mitra SET tanggal_kedaluwarsa=?,is_suspended=0 WHERE id_admin=?')->execute([$to->format('Y-m-d'),$id]);$pdo->prepare("INSERT INTO riwayat_perpanjangan_akun (id_admin,id_super_admin,nilai_durasi,satuan_durasi,kedaluwarsa_sebelum,kedaluwarsa_sesudah) VALUES (?,(SELECT id_super_admin FROM super_admin WHERE username=?),?,'hari',?,?)")->execute([$id,$_SESSION['user']['username'],$duration,$old,$to->format('Y-m-d')]);$pdo->commit();}catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}}
         elseif($action==='suspend'){$stmt=db()->prepare('UPDATE akun_admin_mitra SET is_suspended=? WHERE id_admin=?');$stmt->execute([(int)!empty($data['isSuspended']),$id]);}
         else{$map=['fullName'=>'nama_lengkap','campName'=>'nama_camp','location'=>'lokasi_camp','username'=>'username','email'=>'email','phone'=>'no_whatsapp','maxTents'=>'kuota_maks_tenda'];$sets=[];$values=[];foreach($map as $key=>$col)if(array_key_exists($key,$data)){$sets[]="$col=?";$values[]=$data[$key];}if(!empty($data['password'])){$sets[]='password_hash=?';$values[]=password_hash($data['password'],PASSWORD_DEFAULT);}if(!$sets)respond(['error'=>'Tidak ada perubahan data.'],422);$values[]=$id;$stmt=db()->prepare('UPDATE akun_admin_mitra SET '.implode(',',$sets).' WHERE id_admin=?');$stmt->execute($values);}
         respond(['ok'=>true]);
     }
     respond(['error'=>'Endpoint tidak ditemukan.'],404);
+} catch (DomainException $e) {
+    respond(['error'=>$e->getMessage()],409);
 } catch (PDOException $e) {
     if (getenv('APP_ENV')==='development') error_log($e->__toString());
     $status=$e->getCode()==='23000'?409:500;
