@@ -1,10 +1,10 @@
 -- Skema untuk aplikasi penyewaan perlengkapan camping TeduhAlam.
--- Target: MySQL 8.0.16+ (CHECK constraint aktif), InnoDB, utf8mb4.
+-- Target: MySQL 8.0.16+ atau TiDB Cloud (aktifkan CHECK constraint), InnoDB, utf8mb4.
 -- Jalankan pada database baru. Harga pada tabel transaksi adalah snapshot.
 
-CREATE DATABASE IF NOT EXISTS db_tenda_alahan
+CREATE DATABASE IF NOT EXISTS db_tenda_alahan_expression
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE db_tenda_alahan;
+USE db_tenda_alahan_expression;
 
 -- 1. Akun dan masa aktif mitra
 CREATE TABLE super_admin (

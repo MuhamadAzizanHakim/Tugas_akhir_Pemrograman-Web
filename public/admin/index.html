@@ -1756,6 +1756,12 @@
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Unit Tenda *</label>
                 <input type="text" id="tent-name" required placeholder="Contoh: Tenda Quechua Arpenaz 3P" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
               </div>
+              <div>
+                <label for="tent-image" class="block text-xs font-semibold text-slate-700 mb-1">Foto Tenda *</label>
+                <input type="file" id="tent-image" required accept="image/jpeg,image/png,image/webp" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-emerald-700" />
+                <p class="mt-1 text-[11px] text-slate-500">Format JPG, PNG, atau WebP; maksimal 4 MB. Foto tampil otomatis pada katalog booking.</p>
+                <img id="tent-image-preview" alt="Pratinjau foto tenda" class="mt-3 hidden h-48 w-full rounded-xl border border-slate-200 object-cover" />
+              </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Kapasitas</label>
@@ -1787,12 +1793,32 @@
 
       async function handleAddTent(e) {
         e.preventDefault();
+        const imageFile = document.getElementById("tent-image").files[0];
+        if (!imageFile) {
+          showToast("Foto tenda wajib dipilih", "Pilih foto JPG, PNG, atau WebP sebelum menyimpan.", "error");
+          return;
+        }
+        if (!/^image\/(jpeg|png|webp)$/.test(imageFile.type) || imageFile.size > 4 * 1024 * 1024) {
+          showToast("Foto tidak valid", "Gunakan JPG, PNG, atau WebP dengan ukuran maksimal 4 MB.", "error");
+          return;
+        }
+        const imageDataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error("Foto gagal dibaca."));
+          reader.readAsDataURL(imageFile);
+        }).catch((error) => {
+          showToast("Foto gagal dibaca", error.message, "error");
+          return null;
+        });
+        if (!imageDataUrl) return;
         const payload = {
           name: document.getElementById("tent-name").value.trim(),
           capacity: document.getElementById("tent-cap").value.trim(),
           price: Number(document.getElementById("tent-price").value),
           stock: Number(document.getElementById("tent-stock").value),
           category: "Camping Tent",
+          image_data_url: imageDataUrl,
           description: document.getElementById("tent-desc").value.trim() || "Siap pakai dan bersih untuk camping di Alahan Panjang.",
         };
         try {
@@ -1802,6 +1828,26 @@
           navigate("katalog");
         } catch (error) { showToast("Tenda gagal disimpan", error.message, "error"); }
       }
+
+      document.addEventListener("change", (event) => {
+        if (event.target.id !== "tent-image") return;
+        const preview = document.getElementById("tent-image-preview");
+        const file = event.target.files[0];
+        if (!file) {
+          preview.removeAttribute("src");
+          preview.classList.add("hidden");
+          return;
+        }
+        if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 4 * 1024 * 1024) {
+          event.target.value = "";
+          preview.removeAttribute("src");
+          preview.classList.add("hidden");
+          showToast("Foto tidak valid", "Gunakan JPG, PNG, atau WebP dengan ukuran maksimal 4 MB.", "error");
+          return;
+        }
+        preview.src = URL.createObjectURL(file);
+        preview.classList.remove("hidden");
+      });
 
       function renderCatalogPage() {
         return `

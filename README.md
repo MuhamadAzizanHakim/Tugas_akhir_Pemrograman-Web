@@ -22,6 +22,10 @@ docs/prototypes/         Gambar prototipe visual lama
 
 `public/` menjadi document root. Konfigurasi dan kode server disimpan di luar web root. Kata sandi akun disimpan memakai hash PHP; rahasia koneksi disimpan di `.env` dan diabaikan Git.
 
+## Deploy produksi
+
+Gunakan hosting PHP yang menyediakan PHP-FPM/Apache, PDO MySQL, ekstensi `fileinfo`, dan direktori persisten yang dapat ditulis. Atur document root ke folder `public/`; jangan mengunggah `.env` ke Git. Ikuti [panduan deployment produksi](docs/DEPLOYMENT.md) untuk urutan konfigurasi domain, database, upload gambar, HTTPS, dan pemeriksaan sebelum go-live.
+
 ## Menjalankan lokal dengan MySQL Docker
 
 Persyaratan: Docker Desktop aktif dengan container MySQL yang meneruskan port ke Mac (contoh `3306:3306`), PHP 8.1+ dengan PDO MySQL, serta ekstensi `fileinfo` dan GD.
@@ -32,7 +36,7 @@ Persyaratan: Docker Desktop aktif dengan container MySQL yang meneruskan port ke
    docker ps --format 'table {{.Names}}\t{{.Ports}}'
    ```
 
-2. Salin `.env.example` menjadi `.env`. Sesuaikan `DB_PORT` dengan port host yang terlihat di Docker dan ganti `DB_PASSWORD` dengan kata sandi database lokal yang Anda pilih. Untuk PHP yang berjalan langsung di Mac, gunakan `DB_HOST=127.0.0.1`.
+2. Buat `.env` di akar proyek. Untuk MySQL Docker lokal yang diakses dari Mac, atur `DB_HOST=127.0.0.1`, nama database/user lokal, kata sandi lokal, dan `DB_SSL_REQUIRED=false`. Untuk MySQL/TiDB terkelola, gunakan host, port, nama database aplikasi, user, kata sandi, serta konfigurasi TLS dari penyedia.
 
 3. Salin skema ke container dan jalankan sebagai administrator database:
 
@@ -41,16 +45,15 @@ Persyaratan: Docker Desktop aktif dengan container MySQL yang meneruskan port ke
    docker exec -it <nama-container-mysql> mysql -u root -p
    ```
 
-   Di prompt MySQL, jalankan:
+   Di prompt MySQL, jalankan (khusus Docker lokal; sesuaikan kata sandi lokal):
 
    ```sql
    SOURCE /tmp/schema.sql;
-   CREATE USER IF NOT EXISTS 'teduhalam_app'@'%' IDENTIFIED BY 'kata-sandi-database-lokal';
-   ALTER USER 'teduhalam_app'@'%' IDENTIFIED BY 'kata-sandi-database-lokal';
-   GRANT ALL PRIVILEGES ON db_tenda_alahan.* TO 'teduhalam_app'@'%';
+   CREATE USER IF NOT EXISTS 'db_tenda_alahan_expression'@'%' IDENTIFIED BY 'kata-sandi-database-lokal';
+   GRANT ALL PRIVILEGES ON db_tenda_alahan_expression.* TO 'db_tenda_alahan_expression'@'%';
    ```
 
-   Gunakan kata sandi yang sama di `DB_PASSWORD` pada `.env`. Aplikasi terhubung memakai user `teduhalam_app`, bukan root.
+   Gunakan user dan kata sandi database aplikasi di `.env`. Jika penyedia hosting sudah membuat database dan user, isi host, port, nama database, user, dan kata sandi dari panel penyedia; jangan jalankan perintah `CREATE USER`/`GRANT` Docker.
 
 4. Buat akun super admin:
 
@@ -80,6 +83,6 @@ Persyaratan: Docker Desktop aktif dengan container MySQL yang meneruskan port ke
 - Pemesanan pelanggan membuat pelanggan, detail produk snapshot, dan pembayaran dalam satu transaksi database. Pemeriksaan stok memakai rentang tanggal dan mengunci unit saat transaksi.
 - Verifikasi pembayaran dan pelunasan tersimpan sebagai transaksi pembayaran.
 - Akun mitra, perpanjangan, penangguhan, perubahan profil, dan penghapusan dikelola lewat API. Penghapusan permanen ikut menghapus katalog dan riwayat perpanjangan, serta ditolak bila akun memiliki pesanan agar riwayat transaksi tetap utuh. Akun yang sebelumnya dinonaktifkan tetap tersedia pada filter `Terhapus` untuk pembersihan permanen.
-- Foto bukti pembayaran disimpan di `storage/uploads/`; database hanya menyimpan path berkas.
+- Foto bukti pembayaran dan foto katalog tenda disimpan di `storage/uploads/`; database menyimpan path berkas pada `pembayaran.bukti_transfer_url` dan `tenda.gambar_utama_url` serta galeri tenda. Pastikan folder `storage/uploads/` dapat ditulis PHP dan tetap tersedia di hosting.
 
 Endpoint inti berada di `/api/v1`: `auth`, `tents`, `addons`, `pickup-options`, `bookings`, dan `accounts`. Jangan membuka halaman lewat `file://`; gunakan server PHP agar API, sesi, dan cookies berjalan.

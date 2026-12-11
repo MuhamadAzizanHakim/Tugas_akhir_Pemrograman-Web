@@ -75,11 +75,23 @@ try {
         $limit=db()->prepare('SELECT kuota_maks_tenda,(SELECT COUNT(*) FROM tenda WHERE id_admin=? AND is_aktif=1) AS current_count FROM akun_admin_mitra WHERE id_admin=?');
         $limit->execute([$user['id'],$user['id']]);$quota=$limit->fetch();
         if(!$quota||(int)$quota['current_count'] >= (int)$quota['kuota_maks_tenda'])respond(['error'=>'Kuota unit tenda akun ini sudah penuh.'],409);
-        $image=storeImage($data['image_data_url']??null);
-        $stmt=db()->prepare('INSERT INTO tenda (id_admin,kode_tenda,nama_tenda,kategori,kapasitas,harga_per_malam,gambar_utama_url,stok_total,deskripsi) VALUES (?,?,?,?,?,?,?,?,?)');
+        if (empty($data['image_data_url'])) respond(['error'=>'Foto utama tenda wajib diunggah.'],422);
+        $image=storeImage($data['image_data_url']);
+        $pdo=db();
+        $pdo->beginTransaction();
+        $stmt=$pdo->prepare('INSERT INTO tenda (id_admin,kode_tenda,nama_tenda,kategori,kapasitas,harga_per_malam,gambar_utama_url,stok_total,deskripsi) VALUES (?,?,?,?,?,?,?,?,?)');
         $code='TND-'.strtoupper(bin2hex(random_bytes(3)));
-        $stmt->execute([(int)$user['id'],$code,$name,trim((string)($data['category']??'Camping')),trim((string)($data['capacity']??'4 Orang')),$price,$image,$stock,trim((string)($data['description']??''))]);
-        respond(['id'=>(int)db()->lastInsertId(),'code'=>$code],201);
+        try {
+            $stmt->execute([(int)$user['id'],$code,$name,trim((string)($data['category']??'Camping')),trim((string)($data['capacity']??'4 Orang')),$price,$image,$stock,trim((string)($data['description']??''))]);
+            $tentId=(int)$pdo->lastInsertId();
+            $gallery=$pdo->prepare('INSERT INTO galeri_tenda (id_tenda,urutan,label_slide,url_foto,is_utama) VALUES (?,1,?,?,1)');
+            $gallery->execute([$tentId,'Foto utama',$image]);
+            $pdo->commit();
+        } catch(Throwable $error) {
+            if($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
+        respond(['id'=>$tentId,'code'=>$code],201);
     }
     if (preg_match('#^tents/(\d+)$#',$path,$m) && in_array($method,['PATCH','DELETE'],true)) {
         $user=requireRole('mitra'); $id=(int)$m[1];
