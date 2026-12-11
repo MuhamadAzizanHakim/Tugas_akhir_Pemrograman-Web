@@ -93,6 +93,7 @@
         animation: fadeSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
       }
     </style>
+    <script src="/assets/js/api.js"></script>
   </head>
   <body
     class="bg-[#F8FAFC] text-slate-900 antialiased selection:bg-[#0D9468] selection:text-white"
@@ -131,11 +132,11 @@
               <div>
                 <span
                   class="block text-sm font-extrabold text-slate-900 leading-tight"
-                  >Teduh Alam</span
+                  id="store-name">Teduh Alam</span
                 >
                 <span
                   class="block text-[11px] font-medium text-slate-400 mt-0.5"
-                  >Alahan Panjang</span
+                  id="store-location">Alahan Panjang</span
                 >
               </div>
             </button>
@@ -190,7 +191,8 @@
 
           <!-- Row 1: Instagram -->
           <a
-            href="https://instagram.com/teduhalam.id"
+            id="store-instagram-link"
+            href="#"
             target="_blank"
             rel="noopener noreferrer"
             class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white border border-slate-200/90 hover:border-pink-200 hover:bg-pink-50/40 text-xs font-semibold text-slate-700 hover:text-pink-600 transition-all"
@@ -199,13 +201,14 @@
               data-lucide="instagram"
               class="w-4 h-4 text-pink-600 shrink-0"
             ></i>
-            <span class="truncate">@teduhalam.id</span>
+            <span id="store-instagram" class="truncate">Instagram pemilik</span>
           </a>
 
           <!-- Row 2: WhatsApp + 1-Click Copy Button -->
           <div class="flex items-center gap-1.5">
             <a
-              href="https://wa.me/6281275408890"
+              id="store-whatsapp-link"
+              href="#"
               target="_blank"
               rel="noopener noreferrer"
               class="flex-1 min-w-0 flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200/90 hover:border-[#0D9468]/40 hover:bg-[#ECFDF5]/60 text-xs font-semibold text-slate-700 hover:text-[#0D9468] transition-all"
@@ -214,12 +217,12 @@
                 data-lucide="message-circle"
                 class="w-4 h-4 text-[#0D9468] shrink-0"
               ></i>
-              <span class="truncate">0812-7540-8890</span>
+              <span id="store-phone" class="truncate">Nomor kontak belum diatur</span>
             </a>
 
             <button
               type="button"
-              onclick="copyToClipboard('081275408890', 'Nomor WhatsApp')"
+              onclick="copyOwnerPhone()"
               title="Salin Nomor WhatsApp"
               class="p-2 rounded-xl bg-white border border-slate-200/90 hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer shrink-0"
               aria-label="Salin Nomor WhatsApp"
@@ -392,7 +395,7 @@
                 <input
                   type="text"
                   id="cek-search-input"
-                  placeholder="Masukkan Kode Booking (misal: TDA-2026-8841) atau No. WhatsApp..."
+                  placeholder="Masukkan kode booking, misalnya TDA-261129-A1B2C3"
                   class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0D9468] transition-all"
                 />
               </div>
@@ -685,14 +688,14 @@
                 <label
                   for="form-email"
                   class="block text-xs font-bold text-slate-700 mb-1"
-                  >Email (@gmail.com)
+                  >Email
                   <span class="text-rose-500">*</span></label
                 >
                 <input
                   type="email"
                   id="form-email"
                   required
-                  placeholder="contoh@gmail.com"
+                  placeholder="nama@email.com"
                   class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#0D9468]"
                 />
               </div>
@@ -719,12 +722,7 @@
                   onchange="updateBookingSummary()"
                   class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:border-[#0D9468]"
                 >
-                  <option value="basecamp">
-                    Ambil di Basecamp Alahan Panjang (Gratis)
-                  </option>
-                  <option value="danau">
-                    Antar ke Spot Danau Diatas/Dibawah (+Rp 20.000)
-                  </option>
+                  <option value="">Memuat opsi pengambilan...</option>
                 </select>
               </div>
 
@@ -765,17 +763,15 @@
                     >
                     <span
                       class="block text-sm font-extrabold text-slate-900 mt-0.5"
-                      >BCA 1234567890</span
+                      id="store-bank-account">Belum diatur</span
                     >
-                    <span class="block text-xs text-slate-600"
-                      >a.n. Teduh Alam Outdoor</span
+                    <span id="store-bank-holder" class="block text-xs text-slate-600"
+                      >Hubungi pemilik untuk informasi rekening.</span
                     >
                   </div>
                   <button
                     type="button"
-                    onclick="
-                      copyToClipboard('1234567890', 'Nomor Rekening BCA')
-                    "
+                    onclick="copyStoreAccount()"
                     class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-[#0D9468]/30 text-xs font-bold text-[#0D9468] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                   >
                     <i data-lucide="copy" class="w-3.5 h-3.5"></i>
@@ -995,210 +991,13 @@
       // 1. MASTER TENT DATA & ADD-ONS
       // =========================================================================
 
-      const TENT_UNITS = [
-        {
-          id: "TND-01",
-          name: "Tenda Dome Borneo 4P Double Layer",
-          statusText: "Tersedia (4 Unit)",
-          statusTone: "green",
-          stock: 4,
-          capacity: "4 Orang",
-          photoLabel: "Favorit Alahan",
-          price: 65000,
-          description:
-            "Tenda dome lapisan ganda tahan hujan deras dan embun dingin Alahan Panjang dengan teras depan luas.",
-          checklist: [
-            "Double Layer Waterproof",
-            "Pasak & Tali Guyline",
-            "Footprint Alas",
-            "Lampu Tenda LED",
-          ],
-          gallery: [
-            {
-              label: "Tampak Depan",
-              url: "https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7?auto=format&fit=crop&w=1000&q=80",
-            },
-            {
-              label: "Interior / Ruang Dalam",
-              url: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=1000&q=80",
-            },
-            {
-              label: "Detail Jahitan & Pasak",
-              url: "https://images.unsplash.com/photo-1445308394109-4ec2920981b1?auto=format&fit=crop&w=1000&q=80",
-            },
-            {
-              label: "Suasana Malam / Camping",
-              url: "https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=1000&q=80",
-            },
-          ],
-        },
-        {
-          id: "TND-02",
-          name: "Tenda Guardian 2P Ultralight Pro",
-          statusText: "Tersedia (5 Unit)",
-          statusTone: "green",
-          stock: 5,
-          capacity: "2 Orang",
-          photoLabel: "Ringan & Praktis",
-          price: 45000,
-          description:
-            "Tenda ringkas berframe alloy ringan untuk 1-2 orang, praktis dipasang kurang dari 5 menit di area bukit.",
-          checklist: [
-            "Frame Alloy Kokoh",
-            "Waterproof 3000mm",
-            "Pasak & Tali Guyline",
-            "Ventilasi Anti-Embun",
-          ],
-          gallery: [
-            {
-              label: "Tampak Depan",
-              url: "https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=1000&q=80",
-            },
-            {
-              label: "Interior / Ruang Dalam",
-              url: "https://images.unsplash.com/photo-1496545672447-f699b503d270?auto=format&fit=crop&w=1000&q=80",
-            },
-            {
-              label: "Detail Jahitan & Pasak",
-              url: "https://images.unsplash.com/photo-1504851149312-7a075b496cc7?auto=format&fit=crop&w=1000&q=80",
-            },
-            {
-              label: "Suasana Malam / Camping",
-              url: "https://images.unsplash.com/photo-1517824806704-9040b037703b?auto=format&fit=crop&w=1000&q=80",
-            },
-          ],
-        },
-        {
-          id: "TND-03",
-          name: "Tenda Keluarga Arpenaz 6.3 XL",
-          statusText: "Sisa 2 Unit",
-          statusTone: "amber",
-          stock: 2,
-          capacity: "6-8 Orang",
-          photoLabel: "Sisa 2 Unit",
-          price: 135000,
-          description:
-            "Tenda kabin keluarga ekstra luas dengan tinggi 195 cm, dilengkapi 2 ruang tidur terpisah dan ruang tamu.",
-          checklist: [
-            "2 Kamar + Ruang Tamu",
-            "Tinggi Kabin 195 cm",
-            "Double Layer Waterproof",
-            "Lampu Tenda & Matras",
-          ],
-          gallery: [
-            {
-              label: "Tampak Depan",
-              url: "https://images.unsplash.com/photo-1537905569824-f89f14cceb68?auto=format&fit=crop&w=1000&q=80",
-            },
-            {
-              label: "Interior / Ruang Dalam",
-              url: "https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7?auto=format&fit=crop&w=1000&q=80",
-            },
-            {
-              label: "Detail Jahitan & Pasak",
-              url: "https://images.unsplash.com/photo-1445308394109-4ec2920981b1?auto=format&fit=crop&w=1000&q=80",
-            },
-            {
-              label: "Suasana Malam / Camping",
-              url: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=1000&q=80",
-            },
-          ],
-        },
-        {
-          id: "TND-04",
-          name: "Tenda Pleton Regu Camping 10P",
-          statusText: "Sisa 2 Unit",
-          statusTone: "amber",
-          stock: 2,
-          capacity: "8-10 Orang",
-          photoLabel: "Sisa 2 Unit",
-          price: 175000,
-          description:
-            "Tenda kapasitas rombongan besar dengan bahan terpal tebal anti-badai dan tiang besi galvanis kokoh.",
-          checklist: [
-            "Kapasitas Rombongan",
-            "Terpal Tebal Anti-Badai",
-            "Tiang Besi Galvanis",
-            "Free 4 Matras Spons",
-          ],
-          gallery: [
-            {
-              label: "Tampak Depan",
-              url: "https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=1000&q=80",
-            },
-            {
-              label: "Interior / Ruang Dalam",
-              url: "https://images.unsplash.com/photo-1517824806704-9040b037703b?auto=format&fit=crop&w=1000&q=80",
-            },
-            {
-              label: "Detail Jahitan & Pasak",
-              url: "https://images.unsplash.com/photo-1504851149312-7a075b496cc7?auto=format&fit=crop&w=1000&q=80",
-            },
-            {
-              label: "Suasana Malam / Camping",
-              url: "https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=1000&q=80",
-            },
-          ],
-        },
-      ];
-
-      const ADDON_ITEMS = [
-        { id: "matras", name: "Matras Spons", price: 10000 },
-        { id: "sb", name: "Sleeping Bag", price: 15000 },
-        { id: "kompor", name: "Kompor Portable + Gas", price: 25000 },
-      ];
-
-      const DEFAULT_ORDERS = [
-        {
-          code: "TDA-2026-8841",
-          customer: "Fajar Kurniawan",
-          phone: "0813-6390-1182",
-          email: "fajar.kurniawan@gmail.com",
-          tentName: "Tenda Dome Borneo 4P Double Layer",
-          qty: 2,
-          checkIn: "2026-11-18",
-          checkOut: "2026-11-20",
-          nights: 2,
-          addonsSummary: "2x Matras Spons",
-          pickup: "Ambil di Basecamp Alahan Panjang (Gratis)",
-          total: 300000,
-          paidAmount: 150000,
-          remainingAmount: 150000,
-          schemeLabel: "DP 50%",
-          statusLabel: "DP Terverifikasi",
-          stage: 2, // 0: Pesanan Masuk, 1: Verifikasi DP, 2: Unit Siap, 3: Selesai
-        },
-      ];
+      let ADDON_ITEMS = [];
+      let PICKUP_OPTIONS = [];
+      let STORE_PROFILE = null;
 
       // =========================================================================
-      // 2. STATE & LOCALSTORAGE PERSISTENCE
+      // 2. STATE (data bersumber dari API database)
       // =========================================================================
-
-      const STORAGE_ORDERS_KEY = "teduh_alam_orders_clean_v1";
-
-      function getInitialOrders() {
-        try {
-          const raw = localStorage.getItem(STORAGE_ORDERS_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-          }
-        } catch (e) {
-          // Ignore storage read errors
-        }
-        return JSON.parse(JSON.stringify(DEFAULT_ORDERS));
-      }
-
-      function saveOrdersToStorage() {
-        try {
-          localStorage.setItem(
-            STORAGE_ORDERS_KEY,
-            JSON.stringify(appState.orders),
-          );
-        } catch (e) {
-          // Ignore storage write errors
-        }
-      }
 
       let appState = {
         activePage: "pesan", // 'pesan' | 'cek'
@@ -1206,17 +1005,17 @@
         checkIn: "",
         checkOut: "",
         nights: 2,
-        tents: JSON.parse(JSON.stringify(TENT_UNITS)),
-        orders: getInitialOrders(),
+        tents: [],
+        orders: [],
 
         // Shopee Gallery State
-        galleryTentId: "TND-01",
+        galleryTentId: null,
         galleryIndex: 0,
 
         // Booking Form State
-        bookingTentId: "TND-01",
+        bookingTentId: null,
         bookingQty: 1,
-        addonCounts: { matras: 0, sb: 0, kompor: 0 },
+        addonCounts: {},
         paymentScheme: "dp", // 'dp' | 'full'
         receiptDataUrl: null,
         receiptFileName: "",
@@ -1230,6 +1029,20 @@
         return (
           "Rp " + new Intl.NumberFormat("id-ID").format(Number(value) || 0)
         );
+      }
+
+      function normalizePhone(phone) {
+        const digits = String(phone || "").replace(/\D/g, "");
+        if (digits.startsWith("0")) return "62" + digits.slice(1);
+        return digits.startsWith("62") ? digits : "62" + digits;
+      }
+
+      function copyOwnerPhone() {
+        if (STORE_PROFILE?.phone) copyToClipboard(STORE_PROFILE.phone, "Nomor WhatsApp");
+      }
+
+      function copyStoreAccount() {
+        if (STORE_PROFILE?.bank_account) copyToClipboard(STORE_PROFILE.bank_account, "Informasi rekening");
       }
 
       function escapeHTML(str) {
@@ -1968,6 +1781,12 @@
         const tent =
           appState.tents.find((t) => t.id === appState.bookingTentId) ||
           appState.tents[0];
+        if (!tent) {
+          document.getElementById("sum-tent-name").textContent = "Belum ada unit tersedia";
+          document.getElementById("sum-tent-rate").textContent = "";
+          document.getElementById("sum-tent-img").removeAttribute("src");
+          return;
+        }
         const nights = appState.nights;
         const qty = appState.bookingQty;
 
@@ -1991,9 +1810,8 @@
         });
         const totalAddonCost = addonCostPerNight * nights;
 
-        const pickupVal =
-          document.getElementById("form-pickup")?.value || "basecamp";
-        const pickupCost = pickupVal === "danau" ? 20000 : 0;
+        const pickupVal = Number(document.getElementById("form-pickup")?.value || 0);
+        const pickupCost = Number(PICKUP_OPTIONS.find((o) => Number(o.id_opsi) === pickupVal)?.biaya_tambahan || 0);
 
         const totalCost = baseCost + totalAddonCost + pickupCost;
         const payNow =
@@ -2034,6 +1852,10 @@
           showToast("Harap pilih file gambar (JPG/PNG)", true);
           return;
         }
+        if (file.size > 4 * 1024 * 1024) {
+          showToast("Ukuran gambar maksimal 4 MB", true);
+          return;
+        }
         const reader = new FileReader();
         reader.onload = (ev) => {
           appState.receiptDataUrl = ev.target.result;
@@ -2059,108 +1881,56 @@
       }
 
       // =========================================================================
-      // 9. SUBMIT ORDER -> LOCALSTORAGE + e-TIKET
+      // 9. SUBMIT ORDER -> API DATABASE + e-TIKET
       // =========================================================================
 
-      function submitBookingOrder(e) {
+      async function submitBookingOrder(e) {
         e.preventDefault();
-
         const name = document.getElementById("form-name").value.trim();
         const phone = document.getElementById("form-wa").value.trim();
-        const email = document
-          .getElementById("form-email")
-          .value.trim()
-          .toLowerCase();
-        const pickupVal = document.getElementById("form-pickup").value;
-
-        if (!email.endsWith("@gmail.com") || email.length < 11) {
-          showToast("Email wajib menggunakan @gmail.com", true);
-          document.getElementById("form-email").focus();
-          return;
-        }
-
-        if (!appState.receiptDataUrl) {
-          showToast("Harap unggah foto bukti transfer", true);
-          return;
-        }
-
-        const tent = appState.tents.find(
-          (t) => t.id === appState.bookingTentId,
-        );
-        if (!tent || tent.stock < appState.bookingQty) {
-          showToast("Stok unit tidak mencukupi", true);
-          return;
-        }
-
-        const nights = appState.nights;
-        const qty = appState.bookingQty;
-        const baseCost = tent.price * qty * nights;
-
-        const selectedAddonParts = [];
-        let addonPerNight = 0;
-        ADDON_ITEMS.forEach((item) => {
-          const cnt = appState.addonCounts[item.id] || 0;
-          if (cnt > 0) {
-            selectedAddonParts.push(`${cnt}x ${item.name}`);
-            addonPerNight += cnt * item.price;
-          }
-        });
-
-        const pickupCost = pickupVal === "danau" ? 20000 : 0;
-        const totalCost = baseCost + addonPerNight * nights + pickupCost;
-        const paidAmount =
-          appState.paymentScheme === "dp"
-            ? Math.ceil(totalCost * 0.5)
-            : totalCost;
-        const remainingAmount = totalCost - paidAmount;
-
-        // Deduct stock
-        tent.stock = Math.max(0, tent.stock - qty);
-
-        // Unique booking code TDA-2026-XXXX
-        const randDigits = Math.floor(1000 + Math.random() * 9000);
-        const bookingCode = `TDA-2026-${randDigits}`;
-
-        const newOrder = {
-          code: bookingCode,
-          customer: name,
-          phone: phone,
-          email: email,
-          tentName: tent.name,
-          qty: qty,
-          checkIn: appState.checkIn,
-          checkOut: appState.checkOut,
-          nights: nights,
-          addonsSummary: selectedAddonParts.length
-            ? selectedAddonParts.join(", ")
-            : "Tidak ada",
-          pickup:
-            pickupVal === "danau"
-              ? "Antar ke Spot Danau Diatas/Dibawah (+Rp 20.000)"
-              : "Ambil di Basecamp Alahan Panjang (Gratis)",
-          total: totalCost,
-          paidAmount: paidAmount,
-          remainingAmount: remainingAmount,
-          schemeLabel:
-            appState.paymentScheme === "dp" ? "DP 50%" : "Lunas 100%",
-          statusLabel: "Menunggu Verifikasi DP",
-          stage: 1, // 0: Pesanan Masuk, 1: Verifikasi DP
+        const email = document.getElementById("form-email").value.trim().toLowerCase();
+        const tent = appState.tents.find((t) => t.id === Number(appState.bookingTentId));
+        if (!tent) { showToast("Pilih unit tenda yang tersedia", true); return; }
+        if (!appState.receiptDataUrl) { showToast("Harap unggah foto bukti transfer", true); return; }
+        const optionId = Number(document.getElementById("form-pickup").value);
+        const addons = ADDON_ITEMS.map((item) => ({ id: Number(item.id), qty: Number(appState.addonCounts[item.id] || 0) })).filter((item) => item.qty > 0);
+        const payload = {
+          customer: { name, phone, email },
+          tent_id: tent.id,
+          qty: appState.bookingQty,
+          check_in: appState.checkIn,
+          check_out: appState.checkOut,
+          addons,
+          pickup_option_id: optionId,
+          payment_scheme: appState.paymentScheme === "dp" ? "dp_50" : "lunas",
+          payment_method_name: "Transfer Bank",
+          proof_data_url: appState.receiptDataUrl,
         };
-
-        appState.orders.unshift(newOrder);
-        saveOrdersToStorage();
-        updateOrderCountBadge();
-        renderTentCatalogGrid();
-
-        // Reset form state
-        document.getElementById("booking-form").reset();
-        clearReceiptFile();
-        appState.addonCounts = { matras: 0, sb: 0, kompor: 0 };
-        appState.bookingQty = 1;
-        closeBookingModal();
-
-        openETicketModal(newOrder);
-        showToast(`Pesanan dibuat (${bookingCode})`);
+        try {
+          const saved = await AppAPI.request("bookings", { method: "POST", body: payload });
+          const order = {
+            code: saved.code, customer: name, phone, email, tentName: tent.name,
+            qty: appState.bookingQty, checkIn: appState.checkIn, checkOut: appState.checkOut,
+            nights: appState.nights,
+            addonsSummary: addons.map((a) => `${a.qty}x ${ADDON_ITEMS.find((i) => Number(i.id) === a.id)?.name || "Add-on"}`).join(", ") || "Tidak ada",
+            pickup: PICKUP_OPTIONS.find((o) => Number(o.id_opsi) === optionId)?.nama_opsi || "Pengambilan",
+            total: Number(saved.total), paidAmount: Number(saved.amount_paid),
+            remainingAmount: Number(saved.total) - Number(saved.amount_paid),
+            schemeLabel: appState.paymentScheme === "dp" ? "DP 50%" : "Lunas 100%",
+            statusLabel: "Menunggu Verifikasi", stage: 1,
+          };
+          appState.orders = [order];
+          updateOrderCountBadge();
+          closeBookingModal();
+          openETicketModal(order);
+          showToast(`Pesanan tersimpan (${saved.code})`);
+          document.getElementById("booking-form").reset();
+          clearReceiptFile();
+          appState.addonCounts = {};
+          appState.bookingQty = 1;
+        } catch (error) {
+          showToast(error.message || "Pesanan gagal disimpan", true);
+        }
       }
 
       function openETicketModal(order) {
@@ -2216,7 +1986,7 @@
 
         <div class="mt-5 space-y-2">
           <a
-            href="https://wa.me/6281275408890?text=${waText}"
+            href="${STORE_PROFILE?.phone ? `https://wa.me/${normalizePhone(STORE_PROFILE.phone)}?text=${waText}` : "#"}"
             target="_blank"
             rel="noopener noreferrer"
             class="w-full py-2.5 px-4 rounded-xl bg-[#0D9468] hover:bg-[#0A7A55] text-white text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors"
@@ -2292,30 +2062,36 @@
         renderFilteredOrders(code);
       }
 
-      function handleSearchOrder(e) {
+      async function handleSearchOrder(e) {
         e.preventDefault();
-        const val = document.getElementById("cek-search-input").value;
-        renderFilteredOrders(val);
+        const code = document.getElementById("cek-search-input").value.trim();
+        const container = document.getElementById("cek-results-container");
+        if (!code) { container.innerHTML = ""; return; }
+        try {
+          const row = await AppAPI.request(`booking-status/${encodeURIComponent(code)}`);
+          appState.orders = [{
+            code: row.kode_booking, customer: row.nama_lengkap, phone: row.no_whatsapp,
+            checkIn: row.tanggal_checkin, checkOut: row.tanggal_checkout,
+            total: Number(row.total_tagihan), paidAmount: Number(row.jumlah_dibayar_valid),
+            remainingAmount: Number(row.sisa_pembayaran), statusLabel: row.nama_status,
+            tentName: "Detail pesanan", qty: 1, nights: 1,
+          }];
+          renderFilteredOrders(code);
+        } catch (error) {
+          container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center"><p class="text-sm font-bold text-slate-800">${escapeHTML(error.message)}</p><p class="text-xs text-slate-500 mt-1">Pastikan kode booking yang dimasukkan benar.</p></div>`;
+        }
       }
 
       function renderFilteredOrders(rawQuery) {
         const container = document.getElementById("cek-results-container");
         const q = (rawQuery || "").trim().toLowerCase();
-        const digits = q.replace(/\D/g, "");
-
-        const found = appState.orders.filter((o) => {
-          if (!q) return true;
-          const matchCode = o.code.toLowerCase().includes(q);
-          const orderDigits = o.phone.replace(/\D/g, "");
-          const matchPhone = digits.length >= 4 && orderDigits.includes(digits);
-          return matchCode || matchPhone;
-        });
+        const found = appState.orders.filter((o) => o.code.toLowerCase() === q);
 
         if (found.length === 0) {
           container.innerHTML = `
           <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
             <p class="text-sm font-bold text-slate-800">Pesanan tidak ditemukan</p>
-            <p class="text-xs text-slate-500 mt-1">Periksa kembali Kode Booking atau Nomor WhatsApp Anda.</p>
+            <p class="text-xs text-slate-500 mt-1">Periksa kembali kode booking yang tertera pada e-tiket.</p>
           </div>
         `;
           return;
@@ -2356,7 +2132,7 @@
               </div>
 
               <a
-                href="https://wa.me/6281275408890?text=${waConfirm}"
+                href="${STORE_PROFILE?.phone ? `https://wa.me/${normalizePhone(STORE_PROFILE.phone)}?text=${waConfirm}` : "#"}"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="px-3.5 py-2 rounded-xl bg-[#0D9468] hover:bg-[#0A7A55] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
@@ -2442,13 +2218,41 @@
       // 11. BOOTSTRAP ON DOM READY
       // =========================================================================
 
-      window.addEventListener("DOMContentLoaded", () => {
+      window.addEventListener("DOMContentLoaded", async () => {
         initializeDefaultDates();
-        renderCapacityPills();
-        renderTentCatalogGrid();
-        updateOrderCountBadge();
-        initCarouselSwipeGestures();
-        lucide.createIcons();
+        try {
+          const [tentRows, addonRows, pickupRows, store] = await Promise.all([
+            AppAPI.request("tents"), AppAPI.request("addons"), AppAPI.request("pickup-options"), AppAPI.request("store"),
+          ]);
+          STORE_PROFILE = store;
+          document.getElementById("store-name").textContent = store.name || "Tenda Alahan";
+          document.getElementById("store-location").textContent = store.location || "";
+          document.getElementById("store-phone").textContent = store.phone || "Nomor kontak belum diatur";
+          document.getElementById("store-whatsapp-link").href = store.phone ? `https://wa.me/${normalizePhone(store.phone)}` : "#";
+          document.getElementById("store-bank-account").textContent = store.bank_account || "Belum diatur";
+          document.getElementById("store-bank-holder").textContent = store.bank_account ? "Gunakan informasi transfer dari pemilik tenda." : "Hubungi pemilik untuk informasi rekening.";
+          if (store.instagram) {
+            document.getElementById("store-instagram").textContent = "@" + store.instagram.replace(/^@/, "");
+            document.getElementById("store-instagram-link").href = `https://instagram.com/${encodeURIComponent(store.instagram.replace(/^@/, ""))}`;
+          } else { document.getElementById("store-instagram-link").classList.add("hidden"); }
+          appState.tents = tentRows.map((t) => ({
+            id: Number(t.id), name: t.name, statusText: `Tersedia (${t.stock} Unit)`,
+            statusTone: "green", stock: Number(t.stock), capacity: t.capacity,
+            photoLabel: "Unit Tenda", price: Number(t.price), description: t.description,
+            checklist: t.checklist || [], gallery: t.gallery?.length ? t.gallery : [{ label: t.name, url: t.image || "https://placehold.co/800x600/0D9468/FFFFFF?text=Tenda" }],
+          }));
+          ADDON_ITEMS = addonRows.map((a) => ({ id: Number(a.id_addon), name: a.nama_addon, price: Number(a.harga_per_malam) }));
+          PICKUP_OPTIONS = pickupRows;
+          const pickupSelect = document.getElementById("form-pickup");
+          pickupSelect.innerHTML = PICKUP_OPTIONS.map((o) => `<option value="${o.id_opsi}">${escapeHTML(o.nama_opsi)} (${formatRupiah(o.biaya_tambahan)})</option>`).join("");
+          appState.bookingTentId = appState.tents[0]?.id ?? null;
+          appState.galleryTentId = appState.bookingTentId;
+          appState.addonCounts = Object.fromEntries(ADDON_ITEMS.map((a) => [a.id, 0]));
+          renderCapacityPills(); renderTentCatalogGrid(); renderBookingSelectAndAddons(); updateBookingSummary();
+        } catch (error) {
+          showToast("Katalog belum bisa dimuat: " + error.message, true);
+        }
+        updateOrderCountBadge(); initCarouselSwipeGestures(); lucide.createIcons();
       });
     </script>
   </body>

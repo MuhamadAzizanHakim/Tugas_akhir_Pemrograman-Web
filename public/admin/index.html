@@ -96,6 +96,7 @@
         }
       }
     </style>
+    <script src="/assets/js/api.js"></script>
   </head>
   <body
     class="bg-[#F8FAFC] text-slate-800 antialiased selection:bg-emerald-600 selection:text-white"
@@ -250,6 +251,7 @@
             </span>
             <span class="text-emerald-400 font-medium">Aktif</span>
           </div>
+          <button onclick="logoutAdmin()" class="mt-3 w-full rounded-xl border border-slate-700 px-3 py-2 text-left text-xs font-semibold text-slate-300 hover:bg-slate-700 hover:text-white">Keluar</button>
         </div>
       </aside>
 
@@ -357,124 +359,8 @@
       let orderFilterStatus = "all";
       let orderSearchQuery = "";
 
-      // Data Katalog Unit Tenda
-      let tents = [
-        {
-          id: "TND-01",
-          name: "Tenda Dome Borneo 4P Double Layer",
-          capacity: "4 Orang",
-          pricePerNight: 85000,
-          stock: 6,
-          category: "Dome Double Layer",
-          image:
-            "https://placehold.co/600x400/065f46/ffffff?text=Tenda+Borneo+4P",
-          description:
-            "Tahan angin kencang dan hujan lebat khas Alahan Panjang. Dilengkapi teras depan luas untuk memasak.",
-        },
-        {
-          id: "TND-02",
-          name: "Tenda Family Arpenaz 4.1 Ruang Tamu",
-          capacity: "4 - 6 Orang",
-          pricePerNight: 165000,
-          stock: 3,
-          category: "Family Camp",
-          image:
-            "https://placehold.co/600x400/047857/ffffff?text=Arpenaz+4.1+Family",
-          description:
-            "Tenda keluarga tinggi berdiri (190cm) dengan ruang tamu lega dan kamar tidur terpisah.",
-        },
-        {
-          id: "TND-03",
-          name: "Tenda Ultralight Tendaki Java 2 Pro",
-          capacity: "2 Orang",
-          pricePerNight: 65000,
-          stock: 8,
-          category: "Ultralight",
-          image:
-            "https://placehold.co/600x400/0f172a/ffffff?text=Tendaki+Java+2+Pro",
-          description:
-            "Ringan dibawa trekking, frame alloy kokoh, waterproof PU 3000mm ideal untuk cuaca dingin.",
-        },
-      ];
-
-      // Data Pesanan & Pembayaran Pelanggan (Sumber Data Struk Bukti Pemesanan)
-      let orders = [
-        {
-          id: "INV-ALH-261116-001",
-          createdAt: "16 Nov 2026, 09:15 WIB",
-          customerName: "Rizky Pratama",
-          customerPhone: "081267458890",
-          checkIn: "20 Nov 2026",
-          checkOut: "22 Nov 2026",
-          nights: 2,
-          items: [
-            {
-              name: "Tenda Family Arpenaz 4.1 Ruang Tamu",
-              qty: 1,
-              nights: 2,
-              price: 165000,
-            },
-            {
-              name: "Paket Matras Foil + Sleeping Bag",
-              qty: 2,
-              nights: 2,
-              price: 15000,
-            },
-          ],
-          amountPaid: 390000,
-          paymentMethod: "Transfer Bank Nagari",
-          status: "Lunas",
-          notes: "Ambil di basecamp Alahan Panjang jam 15.00 WIB.",
-        },
-        {
-          id: "INV-ALH-261116-002",
-          createdAt: "16 Nov 2026, 09:42 WIB",
-          customerName: "Nadia Putri",
-          customerPhone: "085274112233",
-          checkIn: "21 Nov 2026",
-          checkOut: "23 Nov 2026",
-          nights: 2,
-          items: [
-            {
-              name: "Tenda Dome Borneo 4P Double Layer",
-              qty: 2,
-              nights: 2,
-              price: 85000,
-            },
-          ],
-          amountPaid: 170000,
-          paymentMethod: "QRIS All Payment",
-          status: "DP Terverifikasi",
-          notes: "Pelunasan sisa saat pengambilan unit di lokasi.",
-        },
-        {
-          id: "INV-ALH-261116-003",
-          createdAt: "16 Nov 2026, 10:05 WIB",
-          customerName: "Fajar Ramadhan",
-          customerPhone: "082388901144",
-          checkIn: "21 Nov 2026",
-          checkOut: "24 Nov 2026",
-          nights: 3,
-          items: [
-            {
-              name: "Tenda Ultralight Tendaki Java 2 Pro",
-              qty: 1,
-              nights: 3,
-              price: 65000,
-            },
-            {
-              name: "Kompor Portable + Nesting Set",
-              qty: 1,
-              nights: 3,
-              price: 20000,
-            },
-          ],
-          amountPaid: 120000,
-          paymentMethod: "Transfer BRI",
-          status: "Menunggu Verifikasi",
-          notes: "Bukti transfer DP sudah dikirim via WA.",
-        },
-      ];
+      let tents = [];
+      let orders = [];
 
       // =========================================================================
       // HELPER KEUANGAN & FORMATTER
@@ -482,8 +368,12 @@
       function formatRupiah(num) {
         return "Rp " + Number(num || 0).toLocaleString("id-ID");
       }
+      function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[char]));
+      }
 
       function calculateOrderTotal(order) {
+        if (Number.isFinite(Number(order.total))) return Number(order.total);
         return order.items.reduce(
           (sum, item) => sum + item.qty * item.nights * item.price,
           0,
@@ -493,6 +383,11 @@
       function getRemainingBalance(order) {
         const total = calculateOrderTotal(order);
         return Math.max(0, total - Number(order.amountPaid || 0));
+      }
+      function getPaymentDisplayAmount(order) {
+        return order.status === "Menunggu Verifikasi"
+          ? Number(order.amountSubmitted || order.amountPaid || 0)
+          : Number(order.amountPaid || 0);
       }
 
       function sanitizePhoneForWA(phone) {
@@ -739,39 +634,41 @@
                         <div class="space-y-1">
                           <div class="flex flex-wrap items-center gap-2">
                             <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-900 text-white">
-                              ${order.id}
+                              ${escapeHTML(order.id)}
                             </span>
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeClass}">
-                              ${order.status}
+                              ${escapeHTML(order.status)}
                             </span>
                             <span class="text-xs text-slate-400 flex items-center gap-1">
                               <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-                              ${order.createdAt}
+                              ${escapeHTML(order.createdAt)}
                             </span>
                           </div>
                           <div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1">
                             <h3 class="text-base font-bold text-slate-900 flex items-center gap-1.5">
                               <i data-lucide="user" class="w-4 h-4 text-emerald-600"></i>
-                              ${order.customerName}
+                              ${escapeHTML(order.customerName)}
                             </h3>
                             <span class="text-xs font-medium text-slate-600 flex items-center gap-1">
                               <i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400"></i>
-                              ${order.customerPhone}
+                              ${escapeHTML(order.customerPhone)}
                             </span>
                             <span class="text-xs font-medium text-slate-600 flex items-center gap-1">
                               <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-slate-400"></i>
-                              ${order.checkIn} s/d ${order.checkOut} (${order.nights} Malam)
+                              ${escapeHTML(order.checkIn)} s/d ${escapeHTML(order.checkOut)} (${order.nights} Malam)
                             </span>
                           </div>
                         </div>
 
                         <!-- Tombol Aksi Utama: Lihat & Cetak Struk + Kirim WA -->
                         <div class="flex flex-wrap items-center gap-2 shrink-0">
+                          ${order.proofImage ? `<button onclick="openPaymentProof('${escapeHTML(order.id)}')" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200"><i data-lucide="image" class="h-4 w-4"></i>Lihat Bukti</button>` : ""}
+                          ${order.status === "Menunggu Verifikasi" ? `<button onclick="rejectOrderPayment('${escapeHTML(order.id)}')" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700 hover:bg-rose-100">Tolak &amp; Lepas Stok</button>` : ""}
                           ${
                             order.status === "Menunggu Verifikasi"
                               ? `
                             <button
-                              onclick="verifyOrderPayment('${order.id}')"
+                              onclick="verifyOrderPayment('${escapeHTML(order.id)}')"
                               class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition-all cursor-pointer"
                             >
                               <i data-lucide="check-circle-2" class="w-4 h-4"></i>
@@ -785,7 +682,7 @@
                             sisa > 0
                               ? `
                             <button
-                              onclick="markOrderAsPaid('${order.id}')"
+                              onclick="markOrderAsPaid('${escapeHTML(order.id)}')"
                               class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 hover:border-emerald-200 text-xs font-semibold transition-all cursor-pointer"
                             >
                               <i data-lucide="badge-dollar-sign" class="w-4 h-4"></i>
@@ -796,7 +693,7 @@
                           }
 
                           <button
-                            onclick="openReceiptModal('${order.id}')"
+                            onclick="openReceiptModal('${escapeHTML(order.id)}')"
                             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all cursor-pointer"
                           >
                             <i data-lucide="receipt" class="w-4 h-4"></i>
@@ -816,7 +713,7 @@
                               (item) => `
                             <div class="flex items-center justify-between text-sm bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
                               <div class="min-w-0 pr-2">
-                                <span class="font-semibold text-slate-800">${item.name}</span>
+                                <span class="font-semibold text-slate-800">${escapeHTML(item.name)}</span>
                                 <span class="text-xs text-slate-500 block sm:inline sm:ml-2">
                                   (${item.qty} unit × ${item.nights} malam @ ${formatRupiah(item.price)})
                                 </span>
@@ -836,8 +733,8 @@
                             <span class="font-bold text-slate-900">${formatRupiah(total)}</span>
                           </div>
                           <div class="flex justify-between text-xs text-emerald-700">
-                            <span>Sudah Dibayar (${order.paymentMethod})</span>
-                            <span class="font-bold">${formatRupiah(order.amountPaid)}</span>
+                            <span>${order.status === "Menunggu Verifikasi" ? "Bukti Transfer Menunggu Verifikasi" : `Sudah Dibayar (${escapeHTML(order.paymentMethod)})`}</span>
+                            <span class="font-bold">${formatRupiah(getPaymentDisplayAmount(order))}</span>
                           </div>
                           <div class="pt-1.5 border-t border-slate-200 flex justify-between text-xs">
                             <span class="font-semibold text-slate-700">Sisa Tagihan</span>
@@ -869,32 +766,39 @@
         renderCurrentPage();
       }
 
-      function verifyOrderPayment(orderId) {
+      async function verifyOrderPayment(orderId) {
         const order = orders.find((o) => o.id === orderId);
         if (!order) return;
-        const total = calculateOrderTotal(order);
-        order.status = order.amountPaid >= total ? "Lunas" : "DP Terverifikasi";
-        renderCurrentPage();
-        showToast(
-          "Pembayaran Diverifikasi",
-          `Status pesanan ${order.id} diperbarui menjadi ${order.status}. Struk siap dikirim!`,
-          "success",
-        );
-        openReceiptModal(order.id);
+        try {
+          await AppAPI.request(`bookings/${order.databaseId}/verify-payment`, { method: "POST", body: {} });
+          await loadDashboardData();
+          const updated = orders.find((o) => o.id === orderId);
+          showToast("Pembayaran Diverifikasi", `Pesanan ${escapeHTML(order.id)} tersimpan.`, "success");
+          if (updated) openReceiptModal(updated.id);
+        } catch (error) { showToast("Gagal memverifikasi", error.message, "error"); }
       }
 
-      function markOrderAsPaid(orderId) {
+      async function markOrderAsPaid(orderId) {
         const order = orders.find((o) => o.id === orderId);
         if (!order) return;
-        order.amountPaid = calculateOrderTotal(order);
-        order.status = "Lunas";
-        renderCurrentPage();
-        showToast(
-          "Pesanan Dilunasi",
-          `Tagihan ${order.id} a.n. ${order.customerName} kini LUNAS 100%.`,
-          "success",
-        );
-        openReceiptModal(order.id);
+        try {
+          await AppAPI.request(`bookings/${order.databaseId}/mark-paid`, { method: "POST", body: {} });
+          await loadDashboardData();
+          const updated = orders.find((o) => o.id === orderId);
+          showToast("Pesanan Dilunasi", `Tagihan ${escapeHTML(order.id)} disimpan ke database.`, "success");
+          if (updated) openReceiptModal(updated.id);
+        } catch (error) { showToast("Gagal menyimpan pelunasan", error.message, "error"); }
+      }
+
+      async function rejectOrderPayment(orderId) {
+        const order = orders.find((o) => o.id === orderId);
+        if (!order) return;
+        if (!window.confirm(`Tolak bukti transfer untuk ${order.id} dan lepaskan stok?`)) return;
+        try {
+          await AppAPI.request(`bookings/${order.databaseId}/reject-payment`, { method: "POST", body: {} });
+          await loadDashboardData();
+          showToast("Pembayaran Ditolak", `Pesanan ${order.id} dibatalkan dan stok dilepaskan.`, "success");
+        } catch (error) { showToast("Bukti tidak dapat ditolak", error.message, "error"); }
       }
 
       // =========================================================================
@@ -918,6 +822,21 @@
         const modal = document.getElementById("custom-modal");
         modal.classList.add("hidden");
         modal.classList.remove("flex");
+      }
+
+      function openPaymentProof(orderCode) {
+        const order = orders.find((item) => item.id === orderCode);
+        if (!order?.proofImage) return;
+        const card = document.getElementById("custom-modal-card");
+        card.innerHTML = `
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+            <div><h3 class="font-bold text-slate-900">Bukti transfer pelanggan</h3><p class="text-xs text-slate-500">${escapeHTML(order.id)} · ${escapeHTML(order.customerName)}</p></div>
+            <button onclick="closeCustomModal()" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Tutup">✕</button>
+          </div>
+          <img src="${escapeHTML(order.proofImage)}" alt="Bukti transfer ${escapeHTML(order.id)}" class="mx-auto mt-4 max-h-[65vh] max-w-full rounded-xl object-contain" />
+        `;
+        const modal = document.getElementById("custom-modal");
+        modal.classList.remove("hidden"); modal.classList.add("flex"); lucide.createIcons();
       }
 
       function switchReceiptFormat(fmt) {
@@ -959,23 +878,23 @@
               </div>
               <div class="flex justify-between">
                 <span class="text-slate-500">No. Struk</span>
-                <span class="font-bold text-slate-900">${order.id}</span>
+                <span class="font-bold text-slate-900">${escapeHTML(order.id)}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-slate-500">Tgl Cetak</span>
-                <span>${order.createdAt}</span>
+                <span>${escapeHTML(order.createdAt)}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-slate-500">Pelanggan</span>
-                <span class="font-bold text-slate-900">${order.customerName}</span>
+                <span class="font-bold text-slate-900">${escapeHTML(order.customerName)}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-slate-500">No. HP/WA</span>
-                <span>${order.customerPhone}</span>
+                <span>${escapeHTML(order.customerPhone)}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-slate-500">Jadwal Sewa</span>
-                <span class="font-semibold">${order.checkIn} - ${order.checkOut}</span>
+                <span class="font-semibold">${escapeHTML(order.checkIn)} - ${escapeHTML(order.checkOut)}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-slate-500">Durasi</span>
@@ -993,7 +912,7 @@
                   const sub = item.qty * item.nights * item.price;
                   return `
                     <div class="space-y-0.5">
-                      <div class="font-bold text-slate-900">${item.name}</div>
+                      <div class="font-bold text-slate-900">${escapeHTML(item.name)}</div>
                       <div class="flex justify-between text-[11px] text-slate-600">
                         <span>${item.qty} unit × ${item.nights} mlm × ${formatRupiah(item.price)}</span>
                         <span class="font-bold text-slate-900">${formatRupiah(sub)}</span>
@@ -1011,12 +930,12 @@
                 <span class="font-extrabold text-slate-900">${formatRupiah(total)}</span>
               </div>
               <div class="flex justify-between text-xs">
-                <span class="text-slate-600">SUDAH DIBAYAR</span>
-                <span class="font-bold text-emerald-700">${formatRupiah(order.amountPaid)}</span>
+                <span class="text-slate-600">${order.status === "Menunggu Verifikasi" ? "BUKTI TRANSFER (MENUNGGU VERIFIKASI)" : "SUDAH DIBAYAR"}</span>
+                <span class="font-bold text-emerald-700">${formatRupiah(getPaymentDisplayAmount(order))}</span>
               </div>
               <div class="flex justify-between text-[11px] text-slate-500">
                 <span>Metode Bayar</span>
-                <span>${order.paymentMethod}</span>
+                <span>${escapeHTML(order.paymentMethod)}</span>
               </div>
               <div class="pt-1.5 mt-1 border-t border-slate-200 flex justify-between text-sm font-extrabold">
                 <span>SISA BAYAR</span>
@@ -1041,7 +960,7 @@
             <div class="pt-3 text-center space-y-1.5 text-[10px] text-slate-500">
               ${
                 order.notes
-                  ? `<p class="text-slate-700 italic">"Catatan: ${order.notes}"</p>`
+                  ? `<p class="text-slate-700 italic">"Catatan: ${escapeHTML(order.notes)}"</p>`
                   : ""
               }
               <p>Harap tunjukkan struk bukti ini saat pengambilan unit tenda di Basecamp Alahan Panjang.</p>
@@ -1161,7 +1080,7 @@
         const itemLines = order.items
           .map(
             (item, idx) =>
-              `${idx + 1}. *${item.name}*\n   ${item.qty} unit × ${
+              `${idx + 1}. *${escapeHTML(item.name)}*\n   ${item.qty} unit × ${
                 item.nights
               } malam @ ${formatRupiah(item.price)} = *${formatRupiah(
                 item.qty * item.nights * item.price,
@@ -1173,24 +1092,22 @@
           `*STRUK BUKTI PEMESANAN - ${STORE_INFO.name}*`,
           `_${STORE_INFO.address}_`,
           `----------------------------------------`,
-          `No. Struk   : *${order.id}*`,
-          `Tanggal     : ${order.createdAt}`,
-          `Pelanggan   : *${order.customerName}* (${order.customerPhone})`,
-          `Jadwal Sewa : ${order.checkIn} s/d ${order.checkOut} (${order.nights} Malam)`,
+          `No. Struk   : *${escapeHTML(order.id)}*`,
+          `Tanggal     : ${escapeHTML(order.createdAt)}`,
+          `Pelanggan   : *${escapeHTML(order.customerName)}* (${escapeHTML(order.customerPhone)})`,
+          `Jadwal Sewa : ${escapeHTML(order.checkIn)} s/d ${escapeHTML(order.checkOut)} (${order.nights} Malam)`,
           `----------------------------------------`,
           `*RINCIAN SEWA TENDA:*`,
           itemLines,
           `----------------------------------------`,
           `Total Tagihan : *${formatRupiah(total)}*`,
-          `Sudah Dibayar : *${formatRupiah(order.amountPaid)}* (${
+          `${order.status === "Menunggu Verifikasi" ? "Bukti transfer menunggu verifikasi" : "Sudah dibayar"} : *${formatRupiah(getPaymentDisplayAmount(order))}* (${
             order.paymentMethod
           })`,
           `Sisa Tagihan  : *${isLunas ? "Rp 0 (LUNAS)" : formatRupiah(sisa)}*`,
-          `Status        : *${
-            isLunas ? "LUNAS TERVERIFIKASI" : "DP TERVERIFIKASI"
-          }*`,
+          `Status        : *${order.status === "Menunggu Verifikasi" ? "MENUNGGU VERIFIKASI" : isLunas ? "LUNAS TERVERIFIKASI" : "DP TERVERIFIKASI"}*`,
           `----------------------------------------`,
-          order.notes ? `Catatan: _${order.notes}_\n` : "",
+          order.notes ? `Catatan: _${escapeHTML(order.notes)}_\n` : "",
           `Harap tunjukkan struk bukti ini saat pengambilan unit tenda di Basecamp Alahan Panjang. Terima kasih!`,
         ]
           .filter(Boolean)
@@ -1308,7 +1225,7 @@
           ["Tgl Cetak", order.createdAt],
           ["Pelanggan", order.customerName],
           ["No. HP/WA", order.customerPhone],
-          ["Jadwal Sewa", `${order.checkIn} - ${order.checkOut}`],
+          ["Jadwal Sewa", `${escapeHTML(order.checkIn)} - ${escapeHTML(order.checkOut)}`],
           ["Durasi Sewa", `${order.nights} Malam`],
         ];
 
@@ -1376,11 +1293,11 @@
         ctx.textAlign = "left";
         ctx.fillStyle = "#475569";
         ctx.font = "17px monospace";
-        ctx.fillText("SUDAH DIBAYAR", leftX, y);
+        ctx.fillText(order.status === "Menunggu Verifikasi" ? "BUKTI TRANSFER" : "SUDAH DIBAYAR", leftX, y);
         ctx.textAlign = "right";
         ctx.fillStyle = "#059669";
         ctx.font = "bold 19px monospace";
-        ctx.fillText(formatRupiah(order.amountPaid), rightX, y);
+        ctx.fillText(formatRupiah(getPaymentDisplayAmount(order)), rightX, y);
 
         y += 26;
         ctx.textAlign = "left";
@@ -1429,13 +1346,13 @@
 
         // Trigger Download PNG
         const link = document.createElement("a");
-        link.download = `Struk-Tenda-Alahan-${order.id}.png`;
+        link.download = `Struk-Tenda-Alahan-${escapeHTML(order.id)}.png`;
         link.href = canvas.toDataURL("image/png");
         link.click();
 
         showToast(
           "Gambar Struk Diunduh",
-          `File Struk-Tenda-Alahan-${order.id}.png siap dikirim via WhatsApp.`,
+          `File Struk-Tenda-Alahan-${escapeHTML(order.id)}.png siap dikirim via WhatsApp.`,
           "success",
         );
       }
@@ -1510,9 +1427,8 @@
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Ambil / Check-In</label>
                 <input
-                  type="text"
                   id="new-checkin"
-                  value="21 Nov 2026"
+                  type="date"
                   required
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
                 />
@@ -1520,9 +1436,8 @@
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Kembali</label>
                 <input
-                  type="text"
                   id="new-checkout"
-                  value="23 Nov 2026"
+                  type="date"
                   required
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
                 />
@@ -1554,7 +1469,7 @@
                     ${tents
                       .map(
                         (t) =>
-                          `<option value="${t.id}" data-price="${t.pricePerNight}" data-name="${t.name}">${t.name} (${formatRupiah(t.pricePerNight)}/mlm)</option>`,
+                          `<option value="${t.id}" data-price="${t.pricePerNight}" data-name="${escapeHTML(t.name)}">${escapeHTML(t.name)} (${formatRupiah(t.pricePerNight)}/mlm)</option>`,
                       )
                       .join("")}
                   </select>
@@ -1706,83 +1621,38 @@
         if (display) display.textContent = formatRupiah(total);
       }
 
-      function submitNewReceiptOrder(e) {
+      async function submitNewReceiptOrder(e) {
         e.preventDefault();
-        const customerName = document
-          .getElementById("new-cust-name")
-          .value.trim();
-        const customerPhone = document
-          .getElementById("new-cust-phone")
-          .value.trim();
-        const checkIn = document.getElementById("new-checkin").value.trim();
-        const checkOut = document.getElementById("new-checkout").value.trim();
-        const nights = Math.max(
-          1,
-          Number(document.getElementById("new-nights").value || 1),
-        );
-
         const select = document.getElementById("new-tent-select");
-        const tentName =
-          select.options[select.selectedIndex].getAttribute("data-name") ||
-          "Unit Tenda";
-        const qty = Math.max(
-          1,
-          Number(document.getElementById("new-tent-qty").value || 1),
-        );
-        const price = Math.max(
-          0,
-          Number(document.getElementById("new-tent-price").value || 0),
-        );
-
-        const addonName = document
-          .getElementById("new-addon-name")
-          .value.trim();
-        const addonPrice = Math.max(
-          0,
-          Number(document.getElementById("new-addon-price").value || 0),
-        );
-
-        const items = [{ name: tentName, qty, nights, price }];
-        if (addonName && addonPrice > 0) {
-          items.push({ name: addonName, qty: 1, nights, price: addonPrice });
-        }
-
-        const total = items.reduce((s, i) => s + i.qty * i.nights * i.price, 0);
-        const amountPaid = Math.max(
-          0,
-          Number(document.getElementById("new-amount-paid").value || 0),
-        );
-        const paymentMethod =
-          document.getElementById("new-payment-method").value;
-        const notes = document.getElementById("new-notes").value.trim();
-
-        const nextNumber = String(orders.length + 1).padStart(3, "0");
-        const newOrder = {
-          id: `INV-ALH-261116-${nextNumber}`,
-          createdAt: "16 Nov 2026, Baru saja",
-          customerName,
-          customerPhone,
-          checkIn,
-          checkOut,
-          nights,
-          items,
-          amountPaid,
-          paymentMethod,
-          status: amountPaid >= total ? "Lunas" : "DP Terverifikasi",
-          notes,
+        const payload = {
+          customer: {
+            name: document.getElementById("new-cust-name").value.trim(),
+            phone: document.getElementById("new-cust-phone").value.trim(),
+          },
+          tent_id: Number(select.value),
+          qty: Number(document.getElementById("new-tent-qty").value || 1),
+          unit_price: Number(document.getElementById("new-tent-price").value || 0),
+          check_in: document.getElementById("new-checkin").value,
+          check_out: document.getElementById("new-checkout").value,
+          amount_paid: Number(document.getElementById("new-amount-paid").value || 0),
+          payment_method_name: document.getElementById("new-payment-method").value,
+          notes: document.getElementById("new-notes").value.trim(),
+          custom_addon: {
+            name: document.getElementById("new-addon-name").value.trim(),
+            price: Number(document.getElementById("new-addon-price").value || 0),
+          },
         };
-
-        orders.unshift(newOrder);
-        updateSidebarBadges();
-        if (currentPage === "pesanan" || currentPage === "laporan") {
-          renderCurrentPage();
+        if (!payload.check_in || !payload.check_out) {
+          showToast("Tanggal belum dipilih", "Isi tanggal ambil dan tanggal kembali.", "error"); return;
         }
-        showToast(
-          "Struk Berhasil Dibuat",
-          `Struk ${newOrder.id} a.n. ${customerName} siap dicetak atau dikirim.`,
-          "success",
-        );
-        openReceiptModal(newOrder.id);
+        try {
+          const saved = await AppAPI.request("bookings", { method: "POST", body: payload });
+          await loadDashboardData();
+          closeCustomModal();
+          const order = orders.find((o) => o.id === saved.code);
+          showToast("Struk Berhasil Dibuat", `Pesanan ${saved.code} tersimpan di database.`, "success");
+          if (order) openReceiptModal(order.id);
+        } catch (error) { showToast("Pesanan gagal disimpan", error.message, "error"); }
       }
 
       // =========================================================================
@@ -1841,23 +1711,23 @@
                         const tot = calculateOrderTotal(o);
                         return `
                         <tr class="hover:bg-slate-50/70">
-                          <td class="py-3.5 px-4 font-mono text-xs font-bold text-slate-900">${o.id}</td>
+                          <td class="py-3.5 px-4 font-mono text-xs font-bold text-slate-900">${escapeHTML(o.id)}</td>
                           <td class="py-3.5 px-4">
-                            <p class="font-semibold text-slate-800">${o.customerName}</p>
-                            <p class="text-xs text-slate-500">${o.paymentMethod}</p>
+                            <p class="font-semibold text-slate-800">${escapeHTML(o.customerName)}</p>
+                            <p class="text-xs text-slate-500">${escapeHTML(o.paymentMethod)}</p>
                           </td>
                           <td class="py-3.5 px-4 font-semibold">${formatRupiah(tot)}</td>
-                          <td class="py-3.5 px-4 font-bold text-emerald-600">${formatRupiah(o.amountPaid)}</td>
+                          <td class="py-3.5 px-4 font-bold text-emerald-600">${formatRupiah(getPaymentDisplayAmount(o))}</td>
                           <td class="py-3.5 px-4">
                             <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${
                               o.status === "Lunas"
                                 ? "bg-emerald-50 text-emerald-700"
                                 : "bg-amber-50 text-amber-700"
-                            }">${o.status}</span>
+                            }">${escapeHTML(o.status)}</span>
                           </td>
                           <td class="py-3.5 px-4 text-right">
                             <button
-                              onclick="openReceiptModal('${o.id}')"
+                              onclick="openReceiptModal('${escapeHTML(o.id)}')"
                               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-semibold transition-all cursor-pointer"
                             >
                               <i data-lucide="printer" class="w-3.5 h-3.5"></i>
@@ -1889,7 +1759,9 @@
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Kapasitas</label>
-                  <input type="text" id="tent-cap" value="3 - 4 Orang" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                  <select id="tent-cap" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    <option>2 Orang</option><option selected>4 Orang</option><option>4-6 Orang</option><option>6-8 Orang</option><option>8-10 Orang</option><option>Glamping</option>
+                  </select>
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Harga Sewa / Malam (Rp) *</label>
@@ -1913,38 +1785,22 @@
         `;
       }
 
-      function handleAddTent(e) {
+      async function handleAddTent(e) {
         e.preventDefault();
-        const name = document.getElementById("tent-name").value.trim();
-        const capacity = document.getElementById("tent-cap").value.trim();
-        const pricePerNight = Number(
-          document.getElementById("tent-price").value,
-        );
-        const stock = Number(document.getElementById("tent-stock").value);
-        const description =
-          document.getElementById("tent-desc").value.trim() ||
-          "Siap pakai dan bersih untuk camping di Alahan Panjang.";
-
-        tents.push({
-          id: "TND-0" + (tents.length + 1),
-          name,
-          capacity,
-          pricePerNight,
-          stock,
+        const payload = {
+          name: document.getElementById("tent-name").value.trim(),
+          capacity: document.getElementById("tent-cap").value.trim(),
+          price: Number(document.getElementById("tent-price").value),
+          stock: Number(document.getElementById("tent-stock").value),
           category: "Camping Tent",
-          image: `https://placehold.co/600x400/059669/ffffff?text=${encodeURIComponent(
-            name.slice(0, 18),
-          )}`,
-          description,
-        });
-
-        updateSidebarBadges();
-        showToast(
-          "Tenda Ditambahkan",
-          `${name} berhasil masuk ke katalog.`,
-          "success",
-        );
-        navigate("katalog");
+          description: document.getElementById("tent-desc").value.trim() || "Siap pakai dan bersih untuk camping di Alahan Panjang.",
+        };
+        try {
+          await AppAPI.request("tents", { method: "POST", body: payload });
+          await loadDashboardData();
+          showToast("Tenda Ditambahkan", `${payload.name} tersimpan di katalog database.`, "success");
+          navigate("katalog");
+        } catch (error) { showToast("Tenda gagal disimpan", error.message, "error"); }
       }
 
       function renderCatalogPage() {
@@ -1954,15 +1810,15 @@
               .map(
                 (t) => `
               <div class="bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden flex flex-col">
-                <img src="${t.image}" alt="${t.name}" class="w-full h-44 object-cover bg-slate-100" />
+                <img src="${escapeHTML(t.image)}" alt="${escapeHTML(t.name)}" class="w-full h-44 object-cover bg-slate-100" />
                 <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
                   <div>
                     <div class="flex items-center justify-between gap-2">
-                      <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">${t.capacity}</span>
+                      <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">${escapeHTML(t.capacity)}</span>
                       <span class="text-xs font-medium text-slate-500">Stok: ${t.stock} unit</span>
                     </div>
-                    <h3 class="text-base font-bold text-slate-900 mt-2">${t.name}</h3>
-                    <p class="text-xs text-slate-500 mt-1 line-clamp-2">${t.description}</p>
+                    <h3 class="text-base font-bold text-slate-900 mt-2">${escapeHTML(t.name)}</h3>
+                    <p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHTML(t.description)}</p>
                   </div>
                   <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
                     <div>
@@ -2037,9 +1893,43 @@
       }
 
       // Inisialisasi saat halaman dimuat
-      window.addEventListener("DOMContentLoaded", () => {
-        navigate("pesanan");
-      });
+      async function loadDashboardData() {
+        try {
+          const session = await AppAPI.me();
+          if (!session || session.user.role !== "mitra") {
+            window.location.replace("/admin/login.html");
+            return;
+          }
+          const [tentRows, orderRows] = await Promise.all([
+            AppAPI.request("tents"),
+            AppAPI.request("bookings"),
+          ]);
+          tents = tentRows.map((t) => ({
+            id: t.id, code: t.code, name: t.name, capacity: t.capacity,
+            pricePerNight: Number(t.price), stock: Number(t.stock),
+            category: t.category, image: t.image || "https://placehold.co/600x400/065f46/ffffff?text=Tenda",
+            description: t.description || "",
+          }));
+          orders = orderRows.map((o) => ({
+            id: o.kode_booking, databaseId: Number(o.id_pemesanan),
+            createdAt: o.created_at, customerName: o.nama_pelanggan,
+            customerPhone: o.no_whatsapp, checkIn: o.tanggal_checkin,
+            checkOut: o.tanggal_checkout, nights: Number(o.durasi_malam),
+            items: o.items.map((i) => ({ name: i.name, qty: Number(i.qty), nights: Number(i.nights), price: Number(i.price) })),
+            amountPaid: Number(o.jumlah_dibayar_valid), amountSubmitted: Number(o.amountPaid), total: Number(o.total_tagihan),
+            paymentMethod: o.paymentMethod, status: o.status, notes: o.catatan || "",
+            proofImage: o.proofImage,
+          }));
+          updateSidebarBadges();
+          navigate("pesanan");
+        } catch (error) {
+          showToast("Gagal memuat data", error.message, "error");
+        }
+      }
+      async function logoutAdmin() {
+        try { await AppAPI.logout(); } finally { window.location.replace("/admin/login.html"); }
+      }
+      window.addEventListener("DOMContentLoaded", loadDashboardData);
     </script>
   </body>
 </html>
