@@ -1,2302 +1,2605 @@
 <!doctype html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>teduhalam.id - Sewa Tenda & Peralatan Camping Modern</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Plus Jakarta Sans -->
+    <title>Teduh Alam — Pemesanan Tenda Alahan</title>
+
+    <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 
     <script>
       tailwind.config = {
         theme: {
           extend: {
             fontFamily: {
-              sans: ['"Plus Jakarta Sans"', "sans-serif"],
+              sans: ["Inter", "sans-serif"],
             },
             colors: {
-              "brand-green": "#1B4332",
-              "brand-dark": "#0C2118",
-              "brand-sand": "#F6F4EF",
-              "brand-orange": "#D96B27",
-              "brand-orange-hover": "#B85519",
+              emerald: {
+                50: "#ECFDF5",
+                100: "#D1FAE5",
+                500: "#10B981",
+                600: "#0D9468",
+                700: "#0A7A55",
+                800: "#065F46",
+                900: "#064E3B",
+              },
             },
           },
         },
       };
     </script>
+
     <style>
       body {
-        color: #0c2118;
-        /* Latar belakang pemandangan pegunungan langsung untuk seluruh halaman (Fixed Parallax) */
-        background-image:
-          linear-gradient(
-            to bottom,
-            rgba(247, 245, 240, 0.72),
-            rgba(242, 246, 243, 0.8)
-          ),
-          url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1920&q=85");
-        background-size: cover;
-        background-position: center top;
-        background-attachment: fixed;
-        background-repeat: no-repeat;
+        font-family: "Inter", sans-serif;
+        background-color: #f8fafc;
+        color: #0f172a;
       }
 
-      /* Efek Glossy / Glassmorphism Transparan agar Pemandangan Gunung Terlihat di Baliknya */
-      .glossy-panel {
-        background: linear-gradient(
-          135deg,
-          rgba(255, 255, 255, 0.72) 0%,
-          rgba(255, 255, 255, 0.45) 100%
-        );
-        backdrop-filter: blur(18px);
-        -webkit-backdrop-filter: blur(18px);
-        border: 1px solid rgba(255, 255, 255, 0.85);
-        box-shadow:
-          0 20px 40px -15px rgba(12, 33, 24, 0.16),
-          inset 0 1px 1px rgba(255, 255, 255, 0.95);
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f8fafc;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 9999px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
       }
 
-      .glossy-dark {
-        background: linear-gradient(
-          135deg,
-          rgba(255, 255, 255, 0.22) 0%,
-          rgba(255, 255, 255, 0.08) 100%
-        );
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        border: 1px solid rgba(255, 255, 255, 0.35);
-        box-shadow:
-          0 15px 35px -10px rgba(0, 0, 0, 0.35),
-          inset 0 1px 1px rgba(255, 255, 255, 0.4);
+      /* Shopee-Style Horizontal Carousel Track */
+      .shopee-track {
+        display: flex;
+        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: transform;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: pan-y;
+      }
+      .shopee-track.dragging {
+        transition: none;
       }
 
-      .glossy-pill {
-        background: linear-gradient(
-          145deg,
-          rgba(255, 255, 255, 0.82),
-          rgba(255, 255, 255, 0.5)
-        );
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        border: 1px solid rgba(255, 255, 255, 0.9);
-        box-shadow:
-          0 4px 15px -3px rgba(12, 33, 24, 0.09),
-          inset 0 1px 0 rgba(255, 255, 255, 0.95);
-        transition: all 0.25s ease;
+      /* Subtle Modal & Toast Animation */
+      @keyframes fadeSlideUp {
+        from {
+          opacity: 0;
+          transform: translateY(10px) scale(0.985);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
       }
-
-      .glossy-pill:hover {
-        transform: translateY(-2px);
-        background: linear-gradient(
-          145deg,
-          rgba(255, 255, 255, 0.95),
-          rgba(255, 255, 255, 0.75)
-        );
-        box-shadow:
-          0 8px 20px -4px rgba(27, 67, 50, 0.16),
-          inset 0 1px 0 rgba(255, 255, 255, 1);
-      }
-
-      .glossy-pill-active {
-        background: linear-gradient(
-          135deg,
-          #23533e 0%,
-          #143326 100%
-        ) !important;
-        color: #ffffff !important;
-        border: 1px solid rgba(255, 255, 255, 0.35) !important;
-        box-shadow:
-          0 8px 20px -4px rgba(27, 67, 50, 0.4),
-          inset 0 1px 1px rgba(255, 255, 255, 0.4) !important;
-      }
-
-      .glossy-card {
-        background: linear-gradient(
-          160deg,
-          rgba(255, 255, 255, 0.78) 0%,
-          rgba(255, 255, 255, 0.52) 100%
-        );
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        border: 1px solid rgba(255, 255, 255, 0.88);
-        box-shadow:
-          0 12px 32px -8px rgba(12, 33, 24, 0.1),
-          inset 0 1px 0 rgba(255, 255, 255, 0.95);
-      }
-
-      .btn-glossy-orange {
-        background: linear-gradient(135deg, #e87a35 0%, #c85b19 100%);
-        box-shadow:
-          0 8px 20px -4px rgba(217, 107, 39, 0.45),
-          inset 0 1px 1px rgba(255, 255, 255, 0.45);
-      }
-      .btn-glossy-orange:hover {
-        background: linear-gradient(135deg, #f08542 0%, #b85113 100%);
-        transform: translateY(-1px);
-      }
-
-      /* Susun semua kartu tenda (blok 1 - 6) berjejer ke samping dalam 1 baris */
-      div:has(> .product-card) {
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        overflow-x: auto !important;
-        gap: 1.5rem !important;
-        padding-top: 12px !important;
-        padding-bottom: 16px !important;
-        scroll-behavior: smooth;
-      }
-
-      /* Tampilan bilah geser (scrollbar) horizontal agar rapi */
-      div:has(> .product-card)::-webkit-scrollbar {
-        height: 8px;
-      }
-      div:has(> .product-card)::-webkit-scrollbar-track {
-        background: rgba(255, 255, 255, 0.45);
-        border-radius: 999px;
-      }
-      div:has(> .product-card)::-webkit-scrollbar-thumb {
-        background: rgba(27, 67, 50, 0.45);
-        border-radius: 999px;
-      }
-      div:has(> .product-card)::-webkit-scrollbar-thumb:hover {
-        background: rgba(27, 67, 50, 0.75);
-      }
-
-      /* Lebar tiap kartu tetap proporsional + efek timbul saat disentuh kursor */
-      .product-card {
-        min-width: 280px !important;
-        max-width: 285px !important;
-        flex-shrink: 0 !important;
-        transition:
-          transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-          box-shadow 0.3s ease !important;
-      }
-      .product-card:hover {
-        transform: translateY(-8px) !important;
-        box-shadow: 0 20px 35px -10px rgba(27, 67, 50, 0.22) !important;
-      }
-      .product-card img {
-        transition: transform 0.5s ease !important;
-      }
-      .product-card:hover img {
-        transform: scale(1.06) !important;
+      .animate-modal {
+        animation: fadeSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
       }
     </style>
+    <script src="/assets/js/api.js"></script>
   </head>
-  <body class="antialiased text-brand-dark flex flex-col min-h-screen">
-    <!-- NAVBAR CLEAN & GLOSSY -->
-    <header
-      class="sticky top-0 z-40 bg-white/75 backdrop-blur-xl border-b border-white/70 shadow-sm"
+  <body
+    class="bg-[#F8FAFC] text-slate-900 antialiased selection:bg-[#0D9468] selection:text-white flex flex-col min-h-screen"
+  >
+    <!-- =================================================================== -->
+    <!-- 1. TOP ANNOUNCEMENT BAR & STICKY NAVBAR (GAYA FORESTA ADVENTURE)    -->
+    <!-- =================================================================== -->
+    <div
+      class="bg-[#064E3B] text-emerald-50 text-[11px] sm:text-xs py-2 px-4 border-b border-emerald-800/60"
     >
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center h-20 gap-4">
-          <!-- Logo -->
-          <a href="#" class="flex items-center gap-2.5 shrink-0">
-            <div
-              class="w-10 h-10 bg-gradient-to-br from-brand-green to-brand-dark rounded-xl flex items-center justify-center text-white shadow-md ring-1 ring-white/30"
-            >
-              <svg
-                class="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2.2"
-                  d="M12 3L2 21h20L12 3zm0 5.5L17.5 19h-11L12 8.5z"
-                />
-              </svg>
-            </div>
-            <span
-              class="text-xl sm:text-2xl font-extrabold tracking-tight text-brand-green whitespace-nowrap"
-            >
-              teduhalam<span class="text-brand-orange">.id</span>
-            </span>
+      <div
+        class="max-w-[1360px] mx-auto flex flex-wrap items-center justify-between gap-2"
+      >
+        <div class="flex items-center gap-2 font-medium">
+          <span
+            class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"
+          ></span>
+          <span>Penyewaan Tenda & Perlengkapan Camping — Alahan Panjang</span>
+        </div>
+
+        <!-- Direct Owner Contact Links -->
+        <div class="flex items-center gap-3">
+          <a
+            id="store-instagram-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 text-emerald-100 hover:text-white transition-colors font-medium"
+          >
+            <i data-lucide="instagram" class="w-3.5 h-3.5 text-pink-300"></i>
+            <span id="store-instagram">Instagram pemilik</span>
           </a>
 
-          <!-- Menu Desktop -->
-          <nav
-            class="hidden lg:flex items-center gap-6 text-sm font-semibold text-gray-800 whitespace-nowrap"
-          >
-            <a href="#katalog" class="hover:text-brand-orange transition"
-              >Sewa Tenda</a
-            >
-            <a href="#cara-kerja" class="hover:text-brand-orange transition"
-              >Cara Sewa</a
-            >
-            <a href="#simulator" class="hover:text-brand-orange transition"
-              >Simulator Paket</a
-            >
-            <a href="#destinasi" class="hover:text-brand-orange transition"
-              >Spot Kemping</a
-            >
-            <a href="#faq" class="hover:text-brand-orange transition">FAQ</a>
-          </nav>
+          <span class="text-emerald-700">|</span>
 
-          <!-- Tombol Aksi Kanan -->
-          <div
-            class="flex items-center gap-2 sm:gap-2.5 shrink-0 whitespace-nowrap"
-          >
+          <div class="inline-flex items-center gap-1.5">
+            <a
+              id="store-whatsapp-link"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 text-emerald-100 hover:text-white transition-colors font-semibold"
+            >
+              <i
+                data-lucide="message-circle"
+                class="w-3.5 h-3.5 text-emerald-300"
+              ></i>
+              <span id="store-phone">Nomor kontak belum diatur</span>
+            </a>
             <button
-              onclick="bukaModalAdmin()"
-              class="glossy-pill flex items-center gap-1.5 text-xs sm:text-sm font-bold text-brand-green hover:text-brand-orange px-3.5 py-2.5 rounded-xl"
+              type="button"
+              onclick="copyOwnerPhone()"
+              title="Salin Nomor WhatsApp"
+              class="p-1 rounded-md hover:bg-emerald-800 text-emerald-200 hover:text-white transition-colors cursor-pointer"
+              aria-label="Salin Nomor WhatsApp"
             >
-              <svg
-                class="w-4 h-4 shrink-0"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                />
-              </svg>
-              <span>Login Admin</span>
+              <i data-lucide="copy" class="w-3 h-3"></i>
             </button>
-
-            <a
-              href="#mitra"
-              class="hidden sm:inline-flex glossy-pill text-sm font-bold text-brand-green px-4 py-2.5 rounded-xl hover:text-brand-orange"
-            >
-              Jadi Mitra
-            </a>
-
-            <a
-              href="#katalog"
-              class="btn-glossy-orange text-xs sm:text-sm font-bold text-white px-4 sm:px-5 py-2.5 rounded-xl transition"
-            >
-              Sewa Sekarang
-            </a>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Sticky Header -->
+    <header
+      class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-2xs"
+    >
+      <div
+        class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-4"
+      >
+        <!-- Brand Identity -->
+        <button
+          type="button"
+          onclick="switchPage('pesan')"
+          class="flex items-center gap-3 text-left cursor-pointer group shrink-0"
+        >
+          <div
+            class="w-10 h-10 rounded-2xl bg-[#0D9468] group-hover:bg-[#0A7A55] text-white font-extrabold text-sm flex items-center justify-center shadow-xs transition-colors"
+          >
+            TA
+          </div>
+          <div>
+            <span
+              class="block text-base sm:text-lg font-extrabold text-slate-900 tracking-tight leading-none"
+              id="store-name"
+              >Teduh Alam</span
+            >
+            <span
+              class="block text-[11px] font-semibold text-[#0D9468] mt-1"
+              id="store-location"
+              >Alahan Panjang</span
+            >
+          </div>
+        </button>
+
+        <!-- Center Navigation Menu (Desktop) -->
+        <nav
+          class="hidden md:flex items-center gap-2 bg-[#F8FAFC] p-1.5 rounded-2xl border border-slate-200/80"
+          aria-label="Menu Navigasi Utama"
+        >
+          <button
+            type="button"
+            id="nav-btn-pesan"
+            onclick="switchPage('pesan')"
+            class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#0D9468] text-white shadow-2xs transition-all cursor-pointer"
+          >
+            <i data-lucide="tent" class="w-4 h-4 shrink-0"></i>
+            <span>Katalog Tenda</span>
+          </button>
+
+          <button
+            type="button"
+            id="nav-btn-cek"
+            onclick="switchPage('cek')"
+            class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-white transition-all cursor-pointer"
+          >
+            <i data-lucide="clipboard-list" class="w-4 h-4 shrink-0"></i>
+            <span>Cek Pesanan</span>
+            <span
+              id="sidebar-order-badge"
+              class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-200/80 text-slate-700"
+            >
+              0
+            </span>
+          </button>
+        </nav>
+
+        <!-- Right Quick Action CTA & Mobile Toggle -->
+        <div class="flex items-center gap-2.5">
+          <button
+            type="button"
+            onclick="openBookingModal()"
+            class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
+          >
+            <i data-lucide="calendar-plus" class="w-4 h-4 text-emerald-400"></i>
+            <span>Booking Cepat</span>
+          </button>
+
+          <!-- Mobile Quick Page Switcher -->
+          <button
+            type="button"
+            onclick="
+              switchPage(appState.activePage === 'pesan' ? 'cek' : 'pesan')
+            "
+            class="md:hidden px-3 py-2 rounded-xl bg-[#ECFDF5] border border-[#0D9468]/20 text-[#0D9468] text-xs font-extrabold cursor-pointer"
+          >
+            <span id="mobile-quick-switch-label">Cek Pesanan</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="toggleMobileSidebar(true)"
+            class="md:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer"
+            aria-label="Buka Menu"
+          >
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
         </div>
       </div>
     </header>
 
-    <!-- HERO SECTION DENGAN LATAR PEMANDANGAN PEGUNUNGAN & TENDA -->
-    <section class="relative bg-brand-dark text-white overflow-hidden">
-      <div class="absolute inset-0">
-        <img
-          src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=1920&q=85"
-          alt="Pemandangan Alam Camping"
-          class="w-full h-full object-cover object-center scale-105"
-        />
+    <!-- Mobile Drawer Backdrop -->
+    <div
+      id="mobile-backdrop"
+      onclick="toggleMobileSidebar(false)"
+      class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden md:hidden transition-opacity"
+    ></div>
+
+    <!-- Mobile Slide-Over Menu Drawer -->
+    <aside
+      id="left-sidebar"
+      class="fixed top-0 right-0 z-50 h-screen w-[270px] bg-white border-l border-slate-200 flex flex-col justify-between transform translate-x-full transition-transform duration-300 ease-in-out md:hidden"
+    >
+      <div>
         <div
-          class="absolute inset-0 bg-gradient-to-b from-brand-dark/65 via-brand-dark/40 to-transparent"
+          class="px-5 py-4 border-b border-slate-100 flex items-center justify-between"
+        >
+          <span class="text-sm font-extrabold text-slate-900"
+            >Menu Navigasi</span
+          >
+          <button
+            type="button"
+            onclick="toggleMobileSidebar(false)"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+            aria-label="Tutup Menu"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="p-4 space-y-2">
+          <button
+            type="button"
+            onclick="switchPage('pesan')"
+            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-[#ECFDF5] text-[#0D9468] cursor-pointer"
+          >
+            <i data-lucide="tent" class="w-4 h-4"></i>
+            <span>Katalog Tenda</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="switchPage('cek')"
+            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+          >
+            <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+            <span>Cek Pesanan</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="
+              toggleMobileSidebar(false);
+              openBookingModal();
+            "
+            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white cursor-pointer mt-2"
+          >
+            <i data-lucide="calendar-plus" class="w-4 h-4 text-emerald-400"></i>
+            <span>Form Pemesanan</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-slate-100 bg-slate-50 text-xs space-y-2">
+        <span
+          class="block font-bold uppercase tracking-wider text-slate-400 text-[10px]"
+          >Bantuan &amp; Reservasi</span
+        >
+        <p class="text-slate-600 leading-relaxed">
+          Hubungi pemilik melalui WhatsApp di bilah atas untuk konfirmasi
+          ketersediaan mendadak.
+        </p>
+      </div>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- 2. PAGE 1: KATALOG TENDA (HERO + FILTER BAR + 4-COLUMN GRID)        -->
+    <!-- =================================================================== -->
+    <main id="page-pesan" class="flex-1 w-full">
+      <!-- Foresta-Inspired Compact Outdoor Hero Banner -->
+      <section
+        class="relative bg-gradient-to-br from-[#064E3B] via-[#065F46] to-[#0D9468] text-white overflow-hidden"
+      >
+        <div
+          class="absolute inset-0 opacity-15 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:20px_20px]"
         ></div>
-      </div>
 
-      <div
-        class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-36 sm:pt-28 sm:pb-44 text-center"
-      >
-        <span
-          class="glossy-dark inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold text-amber-100 mb-6"
-        >
-          <span>⛺</span> Platform Sewa Alat Outdoor Terpercaya di Indonesia
-        </span>
-        <h1
-          class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight max-w-3xl mx-auto leading-tight drop-shadow-md"
-        >
-          Jelajah Alam Tanpa Ribet Peralatan.
-        </h1>
-        <p
-          class="mt-5 text-base sm:text-lg text-white/95 max-w-2xl mx-auto font-medium drop-shadow"
-        >
-          Nikmati pengalaman berkemah dengan peralatan bersih, terawat, dan siap
-          pakai. Cek stok secara real-time dan ambil di basecamp mitra terdekat.
-        </p>
-      </div>
-    </section>
-
-    <!-- KOTAK PENCARIAN GLOSSY (GLASSMORPHISM) -->
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 -mt-24 relative z-30">
-      <div class="glossy-panel rounded-3xl p-5 sm:p-7">
-        <form
-          onsubmit="cariTenda(event)"
-          class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end"
-        >
-          <div>
-            <label
-              class="block text-[11px] font-extrabold text-brand-green uppercase tracking-wider mb-1.5"
-              >Lokasi / Gunung</label
-            >
-            <input
-              type="text"
-              id="inputLokasi"
-              placeholder="Contoh: Gunung Marapi, Padang"
-              class="w-full px-4 py-3 rounded-2xl bg-white/80 backdrop-blur-md border border-white text-sm font-medium shadow-inner focus:outline-none focus:ring-2 focus:ring-brand-green"
-            />
-          </div>
-          <div>
-            <label
-              class="block text-[11px] font-extrabold text-brand-green uppercase tracking-wider mb-1.5"
-              >Tanggal Mulai</label
-            >
-            <input
-              type="date"
-              id="inputTanggal"
-              class="w-full px-4 py-3 rounded-2xl bg-white/80 backdrop-blur-md border border-white text-sm font-medium shadow-inner focus:outline-none focus:ring-2 focus:ring-brand-green"
-            />
-          </div>
-          <div>
-            <label
-              class="block text-[11px] font-extrabold text-brand-green uppercase tracking-wider mb-1.5"
-              >Kapasitas Tenda</label
-            >
-            <select
-              id="inputKapasitas"
-              class="w-full px-4 py-3 rounded-2xl bg-white/80 backdrop-blur-md border border-white text-sm font-medium shadow-inner focus:outline-none focus:ring-2 focus:ring-brand-green"
-            >
-              <option value="all">Semua Kapasitas</option>
-              <option value="solo">1 - 2 Orang (Solo/Couple)</option>
-              <option value="keluarga">4 - 6 Orang (Keluarga/Grup)</option>
-              <option value="glamping">Paket Glamping Lengkap</option>
-            </select>
-          </div>
-          <button
-            type="submit"
-            class="btn-glossy-orange w-full py-3.5 px-6 text-white font-bold rounded-2xl transition flex items-center justify-center gap-2"
-          >
-            <svg
-              class="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2.2"
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              />
-            </svg>
-            Cari Tenda
-          </button>
-        </form>
-      </div>
-    </div>
-
-    <!-- STATISTIK SINGKAT DALAM KARTU GLOSSY -->
-    <section class="max-w-5xl mx-auto px-4 sm:px-6 pt-10 pb-4">
-      <div
-        class="glossy-card rounded-3xl py-6 px-4 grid grid-cols-3 gap-4 text-center divide-x divide-brand-green/15"
-      >
-        <div>
-          <p class="text-2xl sm:text-3xl font-extrabold text-brand-green">
-            120+
-          </p>
-          <p class="text-xs sm:text-sm text-gray-700 font-semibold mt-1">
-            Unit Tenda & Alat
-          </p>
-        </div>
-        <div>
-          <p class="text-2xl sm:text-3xl font-extrabold text-brand-green">
-            15+
-          </p>
-          <p class="text-xs sm:text-sm text-gray-700 font-semibold mt-1">
-            Mitra Persewaan Aktif
-          </p>
-        </div>
-        <div>
-          <p class="text-2xl sm:text-3xl font-extrabold text-brand-orange">
-            4.9 / 5
-          </p>
-          <p class="text-xs sm:text-sm text-gray-700 font-semibold mt-1">
-            Rating Kepuasan Penyewa
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- KATALOG PRODUK & TOMBOL PILIHAN KATEGORI GLOSSY -->
-    <section id="katalog" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div
-        class="flex flex-col lg:flex-row lg:items-end justify-between mb-6 gap-5"
-      >
-        <div>
-          <span
-            class="text-xs font-extrabold uppercase tracking-widest text-brand-orange"
-            >Katalog Terpopuler (7 Unit Pilihan)</span
-          >
-          <h2 class="text-3xl sm:text-4xl font-extrabold text-brand-dark mt-1">
-            Pilih Peralatan Kempingmu
-          </h2>
-        </div>
-
-        <!-- Kotak / Pill Pilihan Kategori Glossy -->
-        <div class="flex flex-wrap gap-2.5" id="filterButtons">
-          <button
-            onclick="filterKategori('all', this)"
-            class="filter-btn glossy-pill glossy-pill-active px-5 py-2.5 rounded-2xl text-sm font-bold"
-          >
-            Semua Tenda
-          </button>
-          <button
-            onclick="filterKategori('solo', this)"
-            class="filter-btn glossy-pill px-5 py-2.5 rounded-2xl text-sm font-semibold text-gray-800"
-          >
-            Tenda Solo (1-2p)
-          </button>
-          <button
-            onclick="filterKategori('keluarga', this)"
-            class="filter-btn glossy-pill px-5 py-2.5 rounded-2xl text-sm font-semibold text-gray-800"
-          >
-            Tenda Keluarga (4-6p)
-          </button>
-          <button
-            onclick="filterKategori('glamping', this)"
-            class="filter-btn glossy-pill px-5 py-2.5 rounded-2xl text-sm font-semibold text-gray-800"
-          >
-            Paket Glamping
-          </button>
-        </div>
-      </div>
-
-      <!-- Bar Kontrol Geser Kiri / Kanan Halus untuk Katalog Horizontal -->
-      <div class="flex items-center justify-between gap-3 mb-2">
-        <p
-          class="text-xs font-semibold text-brand-green/80 flex items-center gap-1.5"
-        >
-          <span
-            class="inline-block w-2 h-2 rounded-full bg-brand-orange"
-          ></span>
-          <span
-            >Geser ke samping untuk menjelajahi 7 pilihan tenda & paket
-            glamping</span
-          >
-        </p>
-        <div class="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onclick="geserKatalog(-1)"
-            aria-label="Geser katalog ke kiri"
-            class="glossy-pill p-2.5 rounded-xl text-brand-green hover:text-brand-orange active:scale-95"
-          >
-            <svg
-              class="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2.4"
-                d="M15 19l-7-7 7-7"
-              />
-            </svg>
-          </button>
-          <button
-            type="button"
-            onclick="geserKatalog(1)"
-            aria-label="Geser katalog ke kanan"
-            class="glossy-pill p-2.5 rounded-xl text-brand-green hover:text-brand-orange active:scale-95"
-          >
-            <svg
-              class="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2.4"
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Baris Produk Geser Horizontal (Target div:has(> .product-card)) -->
-      <div id="gridProduk" class="px-1">
-        <!-- Kartu Produk 1 -->
         <div
-          class="product-card glossy-card rounded-3xl overflow-hidden flex flex-col justify-between"
-          data-kategori="keluarga"
+          class="relative max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-12"
         >
-          <div>
-            <div class="relative h-52 bg-gray-100 overflow-hidden">
-              <img
-                src="https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7?auto=format&fit=crop&w=800&q=80"
-                onerror="
-                  this.onerror = null;
-                  this.src =
-                    'https://placehold.co/600x400/1B4332/ffffff?text=Tenda+Eiger+Guardian+4P';
-                "
-                alt="Tenda Borneo 4P"
-                class="w-full h-full object-cover"
-              />
-              <div class="absolute top-3 left-3 flex gap-1.5">
-                <span
-                  class="px-3 py-1 bg-brand-orange/90 backdrop-blur-md text-white text-xs font-bold rounded-xl shadow border border-white/25"
-                  >Terpopuler</span
-                >
-                <span
-                  class="px-3 py-1 bg-brand-green/90 backdrop-blur-md text-white text-xs font-bold rounded-xl shadow border border-white/25"
-                  >Anti Badai</span
-                >
-              </div>
-            </div>
-            <div class="p-5">
-              <div
-                class="flex items-center justify-between text-xs text-gray-600 font-semibold mb-1.5"
-              >
-                <span>👥 Kapasitas 4 Orang</span>
-                <span>💧 3000mm</span>
-              </div>
-              <h3 class="text-lg font-extrabold text-brand-dark">
-                Tenda Eiger Guardian 4P
-              </h3>
-              <p class="text-xs text-gray-700 mt-1.5 leading-relaxed">
-                Double layer, frame alloy kokoh, tahan angin kencang pegunungan.
-              </p>
-            </div>
-          </div>
-          <div
-            class="px-5 pb-5 pt-3 border-t border-brand-green/10 flex items-center justify-between"
-          >
-            <div>
-              <span class="text-lg font-extrabold text-brand-green"
-                >Rp 45.000</span
-              >
-              <span class="text-xs text-gray-600">/ hari</span>
-            </div>
-            <button
-              onclick="bukaModalSewa('Tenda Eiger Guardian 4P', 45000)"
-              class="btn-glossy-orange px-4 py-2 text-white text-xs font-bold rounded-xl transition"
-            >
-              Detail / Sewa
-            </button>
-          </div>
-        </div>
-
-        <!-- Kartu Produk 2 -->
-        <div
-          class="product-card glossy-card rounded-3xl overflow-hidden flex flex-col justify-between"
-          data-kategori="solo"
-        >
-          <div>
-            <div class="relative h-52 bg-gray-100 overflow-hidden">
-              <img
-                src="https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=800&q=80"
-                onerror="
-                  this.onerror = null;
-                  this.src =
-                    'https://placehold.co/600x400/1B4332/ffffff?text=Naturehike+Cloud+Up+2';
-                "
-                alt="Tenda Ultralight 2P"
-                class="w-full h-full object-cover"
-              />
-              <div class="absolute top-3 left-3 flex gap-1.5">
-                <span
-                  class="px-3 py-1 bg-brand-green/90 backdrop-blur-md text-white text-xs font-bold rounded-xl shadow border border-white/25"
-                  >Ultralight 1.8kg</span
-                >
-              </div>
-            </div>
-            <div class="p-5">
-              <div
-                class="flex items-center justify-between text-xs text-gray-600 font-semibold mb-1.5"
-              >
-                <span>👥 Kapasitas 2 Orang</span>
-                <span>💧 3000mm</span>
-              </div>
-              <h3 class="text-lg font-extrabold text-brand-dark">
-                Naturehike Cloud Up 2
-              </h3>
-              <p class="text-xs text-gray-700 mt-1.5 leading-relaxed">
-                Ringan dibawa mendaki tektok atau camping berdua, mudah
-                dipasang.
-              </p>
-            </div>
-          </div>
-          <div
-            class="px-5 pb-5 pt-3 border-t border-brand-green/10 flex items-center justify-between"
-          >
-            <div>
-              <span class="text-lg font-extrabold text-brand-green"
-                >Rp 35.000</span
-              >
-              <span class="text-xs text-gray-600">/ hari</span>
-            </div>
-            <button
-              onclick="bukaModalSewa('Naturehike Cloud Up 2', 35000)"
-              class="btn-glossy-orange px-4 py-2 text-white text-xs font-bold rounded-xl transition"
-            >
-              Detail / Sewa
-            </button>
-          </div>
-        </div>
-
-        <!-- Kartu Produk 3 -->
-        <div
-          class="product-card glossy-card rounded-3xl overflow-hidden flex flex-col justify-between"
-          data-kategori="glamping"
-        >
-          <div>
-            <div class="relative h-52 bg-gray-100 overflow-hidden">
-              <img
-                src="https://images.unsplash.com/photo-1537225228614-56cc3556d7ed?auto=format&fit=crop&w=800&q=80"
-                onerror="
-                  this.onerror = null;
-                  this.src =
-                    'https://placehold.co/600x400/1B4332/ffffff?text=Paket+Family+Glamping';
-                "
-                alt="Paket Glamping"
-                class="w-full h-full object-cover"
-              />
-              <div class="absolute top-3 left-3 flex gap-1.5">
-                <span
-                  class="px-3 py-1 bg-brand-orange/90 backdrop-blur-md text-white text-xs font-bold rounded-xl shadow border border-white/25"
-                  >Paket Lengkap</span
-                >
-              </div>
-            </div>
-            <div class="p-5">
-              <div
-                class="flex items-center justify-between text-xs text-gray-600 font-semibold mb-1.5"
-              >
-                <span>👥 4 - 6 Orang</span>
-                <span>✨ Full Set</span>
-              </div>
-              <h3 class="text-lg font-extrabold text-brand-dark">
-                Paket Family Glamping
-              </h3>
-              <p class="text-xs text-gray-700 mt-1.5 leading-relaxed">
-                Tenda besar + 4 kursi lipat + meja + lampu gantung + alat masak.
-              </p>
-            </div>
-          </div>
-          <div
-            class="px-5 pb-5 pt-3 border-t border-brand-green/10 flex items-center justify-between"
-          >
-            <div>
-              <span class="text-lg font-extrabold text-brand-green"
-                >Rp 120.000</span
-              >
-              <span class="text-xs text-gray-600">/ hari</span>
-            </div>
-            <button
-              onclick="bukaModalSewa('Paket Family Glamping', 120000)"
-              class="btn-glossy-orange px-4 py-2 text-white text-xs font-bold rounded-xl transition"
-            >
-              Detail / Sewa
-            </button>
-          </div>
-        </div>
-
-        <!-- Kartu Produk 4 -->
-        <div
-          class="product-card glossy-card rounded-3xl overflow-hidden flex flex-col justify-between"
-          data-kategori="keluarga"
-        >
-          <div>
-            <div class="relative h-52 bg-gray-100 overflow-hidden">
-              <img
-                src="https://images.unsplash.com/photo-1496545672447-f699b503d270?auto=format&fit=crop&w=800&q=80"
-                onerror="
-                  this.onerror = null;
-                  this.src =
-                    'https://placehold.co/600x400/1B4332/ffffff?text=Tenda+Consina+Magnum+6P';
-                "
-                alt="Tenda Consina Magnum 6P"
-                class="w-full h-full object-cover"
-              />
-              <div class="absolute top-3 left-3 flex gap-1.5">
-                <span
-                  class="px-3 py-1 bg-brand-orange/90 backdrop-blur-md text-white text-xs font-bold rounded-xl shadow border border-white/25"
-                  >Kapasitas Besar</span
-                >
-                <span
-                  class="px-3 py-1 bg-brand-green/90 backdrop-blur-md text-white text-xs font-bold rounded-xl shadow border border-white/25"
-                  >2 Kamar</span
-                >
-              </div>
-            </div>
-            <div class="p-5">
-              <div
-                class="flex items-center justify-between text-xs text-gray-600 font-semibold mb-1.5"
-              >
-                <span>👥 Kapasitas 6 Orang</span>
-                <span>💧 3000mm</span>
-              </div>
-              <h3 class="text-lg font-extrabold text-brand-dark">
-                Tenda Consina Magnum 6P
-              </h3>
-              <p class="text-xs text-gray-700 mt-1.5 leading-relaxed">
-                Kabin tinggi 190cm dengan sekat 2 ruang tidur dan teras luas
-                untuk rombongan.
-              </p>
-            </div>
-          </div>
-          <div
-            class="px-5 pb-5 pt-3 border-t border-brand-green/10 flex items-center justify-between"
-          >
-            <div>
-              <span class="text-lg font-extrabold text-brand-green"
-                >Rp 65.000</span
-              >
-              <span class="text-xs text-gray-600">/ hari</span>
-            </div>
-            <button
-              onclick="bukaModalSewa('Tenda Consina Magnum 6P', 65000)"
-              class="btn-glossy-orange px-4 py-2 text-white text-xs font-bold rounded-xl transition"
-            >
-              Detail / Sewa
-            </button>
-          </div>
-        </div>
-
-        <!-- Kartu Produk 5 -->
-        <div
-          class="product-card glossy-card rounded-3xl overflow-hidden flex flex-col justify-between"
-          data-kategori="solo"
-        >
-          <div>
-            <div class="relative h-52 bg-gray-100 overflow-hidden">
-              <img
-                src="https://images.unsplash.com/photo-1537905569824-f89f14cceb68?auto=format&fit=crop&w=800&q=80"
-                onerror="
-                  this.onerror = null;
-                  this.src =
-                    'https://placehold.co/600x400/1B4332/ffffff?text=Tenda+Great+Outdoor+Dome+2P';
-                "
-                alt="Tenda Great Outdoor Dome 2P"
-                class="w-full h-full object-cover"
-              />
-              <div class="absolute top-3 left-3 flex gap-1.5">
-                <span
-                  class="px-3 py-1 bg-brand-green/90 backdrop-blur-md text-white text-xs font-bold rounded-xl shadow border border-white/25"
-                  >Ekonomis</span
-                >
-              </div>
-            </div>
-            <div class="p-5">
-              <div
-                class="flex items-center justify-between text-xs text-gray-600 font-semibold mb-1.5"
-              >
-                <span>👥 Kapasitas 2 Orang</span>
-                <span>💧 2500mm</span>
-              </div>
-              <h3 class="text-lg font-extrabold text-brand-dark">
-                Tenda Great Outdoor Dome 2P
-              </h3>
-              <p class="text-xs text-gray-700 mt-1.5 leading-relaxed">
-                Praktis didirikan dalam 5 menit, pas untuk kemping santai akhir
-                pekan berdua.
-              </p>
-            </div>
-          </div>
-          <div
-            class="px-5 pb-5 pt-3 border-t border-brand-green/10 flex items-center justify-between"
-          >
-            <div>
-              <span class="text-lg font-extrabold text-brand-green"
-                >Rp 30.000</span
-              >
-              <span class="text-xs text-gray-600">/ hari</span>
-            </div>
-            <button
-              onclick="bukaModalSewa('Tenda Great Outdoor Dome 2P', 30000)"
-              class="btn-glossy-orange px-4 py-2 text-white text-xs font-bold rounded-xl transition"
-            >
-              Detail / Sewa
-            </button>
-          </div>
-        </div>
-
-        <!-- Kartu Produk 6 (Tambahan Baru 1) -->
-        <div
-          class="product-card glossy-card rounded-3xl overflow-hidden flex flex-col justify-between"
-          data-kategori="keluarga"
-        >
-          <div>
-            <div class="relative h-52 bg-gray-100 overflow-hidden">
-              <img
-                src="https://images.unsplash.com/photo-1517824806704-9040b037703b?auto=format&fit=crop&w=800&q=80"
-                onerror="
-                  this.onerror = null;
-                  this.src =
-                    'https://placehold.co/600x400/1B4332/ffffff?text=Tenda+Arei+Borobudur+4P';
-                "
-                alt="Tenda Arei Borobudur 4P"
-                class="w-full h-full object-cover"
-              />
-              <div class="absolute top-3 left-3 flex gap-1.5">
-                <span
-                  class="px-3 py-1 bg-brand-green/90 backdrop-blur-md text-white text-xs font-bold rounded-xl shadow border border-white/25"
-                  >Double Layer</span
-                >
-              </div>
-            </div>
-            <div class="p-5">
-              <div
-                class="flex items-center justify-between text-xs text-gray-600 font-semibold mb-1.5"
-              >
-                <span>👥 Kapasitas 4 Orang</span>
-                <span>💧 3000mm</span>
-              </div>
-              <h3 class="text-lg font-extrabold text-brand-dark">
-                Tenda Arei Borobudur 4P
-              </h3>
-              <p class="text-xs text-gray-700 mt-1.5 leading-relaxed">
-                Dilengkapi vestibule depan luas untuk memasak saat hujan ringan.
-              </p>
-            </div>
-          </div>
-          <div
-            class="px-5 pb-5 pt-3 border-t border-brand-green/10 flex items-center justify-between"
-          >
-            <div>
-              <span class="text-lg font-extrabold text-brand-green"
-                >Rp 50.000</span
-              >
-              <span class="text-xs text-gray-600">/ hari</span>
-            </div>
-            <button
-              onclick="bukaModalSewa('Tenda Arei Borobudur 4P', 50000)"
-              class="btn-glossy-orange px-4 py-2 text-white text-xs font-bold rounded-xl transition"
-            >
-              Detail / Sewa
-            </button>
-          </div>
-        </div>
-
-        <!-- Kartu Produk 7 (Tambahan Baru 2) -->
-        <div
-          class="product-card glossy-card rounded-3xl overflow-hidden flex flex-col justify-between"
-          data-kategori="glamping"
-        >
-          <div>
-            <div class="relative h-52 bg-gray-100 overflow-hidden">
-              <img
-                src="https://images.unsplash.com/photo-1526491109672-74740652b963?auto=format&fit=crop&w=800&q=80"
-                onerror="
-                  this.onerror = null;
-                  this.src =
-                    'https://placehold.co/600x400/1B4332/ffffff?text=Glamping+Bell+Tent+VIP';
-                "
-                alt="Paket Glamping Bell Tent VIP"
-                class="w-full h-full object-cover"
-              />
-              <div class="absolute top-3 left-3 flex gap-1.5">
-                <span
-                  class="px-3 py-1 bg-brand-orange/90 backdrop-blur-md text-white text-xs font-bold rounded-xl shadow border border-white/25"
-                  >VIP Estetik</span
-                >
-              </div>
-            </div>
-            <div class="p-5">
-              <div
-                class="flex items-center justify-between text-xs text-gray-600 font-semibold mb-1.5"
-              >
-                <span>👥 4 - 6 Orang</span>
-                <span>⛺ Canvas Bell</span>
-              </div>
-              <h3 class="text-lg font-extrabold text-brand-dark">
-                Paket Glamping Bell Tent VIP
-              </h3>
-              <p class="text-xs text-gray-700 mt-1.5 leading-relaxed">
-                Tenda bell kanvas estetik + kasur angin queen + lampu hangat &
-                karpet.
-              </p>
-            </div>
-          </div>
-          <div
-            class="px-5 pb-5 pt-3 border-t border-brand-green/10 flex items-center justify-between"
-          >
-            <div>
-              <span class="text-lg font-extrabold text-brand-green"
-                >Rp 165.000</span
-              >
-              <span class="text-xs text-gray-600">/ hari</span>
-            </div>
-            <button
-              onclick="bukaModalSewa('Paket Glamping Bell Tent VIP', 165000)"
-              class="btn-glossy-orange px-4 py-2 text-white text-xs font-bold rounded-xl transition"
-            >
-              Detail / Sewa
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CARA KERJA / ALUR PENYEWAAN -->
-    <section id="cara-kerja" class="py-16 relative">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-2xl mx-auto mb-12">
-          <span
-            class="text-xs font-extrabold uppercase tracking-widest text-brand-orange"
-            >Mudah & Transparan</span
-          >
-          <h2 class="text-3xl sm:text-4xl font-extrabold text-brand-dark mt-1">
-            4 Langkah Sewa di TeduhAlam
-          </h2>
-          <p class="text-sm text-gray-700 font-medium mt-2">
-            Tidak perlu repot tanya stok satu per satu via chat. Semua proses
-            tercatat otomatis.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div
-            class="glossy-card p-6 rounded-3xl transition hover:-translate-y-1"
-          >
-            <div
-              class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-green to-brand-dark text-white font-extrabold flex items-center justify-center text-lg mb-4 shadow"
-            >
-              1
-            </div>
-            <h3 class="font-bold text-lg text-brand-dark">
-              Pilih Tenda & Tanggal
-            </h3>
-            <p class="text-sm text-gray-700 mt-2">
-              Tentukan peralatan kemping dan durasi sewa sesuai jadwal
-              keberangkatanmu.
-            </p>
-          </div>
-          <div
-            class="glossy-card p-6 rounded-3xl transition hover:-translate-y-1"
-          >
-            <div
-              class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-green to-brand-dark text-white font-extrabold flex items-center justify-center text-lg mb-4 shadow"
-            >
-              2
-            </div>
-            <h3 class="font-bold text-lg text-brand-dark">
-              Booking & Konfirmasi
-            </h3>
-            <p class="text-sm text-gray-700 mt-2">
-              Isi data penyewa dan kunci jadwalmu agar tenda tidak diambil orang
-              lain.
-            </p>
-          </div>
-          <div
-            class="glossy-card p-6 rounded-3xl transition hover:-translate-y-1"
-          >
-            <div
-              class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-green to-brand-dark text-white font-extrabold flex items-center justify-center text-lg mb-4 shadow"
-            >
-              3
-            </div>
-            <h3 class="font-bold text-lg text-brand-dark">Ambil di Basecamp</h3>
-            <p class="text-sm text-gray-700 mt-2">
-              Ambil peralatan di lokasi mitra dengan meninggalkan kartu
-              identitas (E-KTP/KTM).
-            </p>
-          </div>
-          <div
-            class="glossy-card p-6 rounded-3xl transition hover:-translate-y-1"
-          >
-            <div
-              class="w-11 h-11 rounded-2xl btn-glossy-orange text-white font-extrabold flex items-center justify-center text-lg mb-4"
-            >
-              4
-            </div>
-            <h3 class="font-bold text-lg text-brand-dark">
-              Selesai & Kembalikan
-            </h3>
-            <p class="text-sm text-gray-700 mt-2">
-              Kembalikan peralatan setelah kemping selesai dan ambil kembali
-              identitas jaminanmu.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SIMULATOR / KALKULATOR PAKET CAMPING GLOSSY -->
-    <section
-      id="simulator"
-      class="py-16 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8"
-    >
-      <div class="glossy-panel rounded-3xl p-6 sm:p-10">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-          <div>
+          <div class="max-w-2xl space-y-3">
             <span
-              class="glossy-pill inline-block px-3.5 py-1 text-brand-green text-xs font-extrabold rounded-full"
-              >✨ Fitur Pintar</span
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs border border-white/20 text-emerald-100 text-xs font-bold"
             >
-            <h2
-              class="text-2xl sm:text-3xl font-extrabold text-brand-dark mt-3"
-            >
-              Bingung Butuh Alat Apa Saja?
-            </h2>
-            <p class="text-sm text-gray-700 mt-2">
-              Geser jumlah anggota rombongan dan lama kemping, sistem kami akan
-              menghitungkan estimasi paket paling hemat untukmu.
-            </p>
-
-            <div class="mt-6 space-y-5">
-              <div>
-                <div class="flex justify-between text-sm font-bold mb-1">
-                  <span>Jumlah Anggota Rombongan</span>
-                  <span class="text-brand-orange"
-                    ><span id="labelOrang">4</span> Orang</span
-                  >
-                </div>
-                <input
-                  type="range"
-                  id="sliderOrang"
-                  min="1"
-                  max="12"
-                  value="4"
-                  oninput="hitungPaket()"
-                  class="w-full accent-brand-orange cursor-pointer"
-                />
-              </div>
-              <div>
-                <div class="flex justify-between text-sm font-bold mb-1">
-                  <span>Durasi Kemping</span>
-                  <span class="text-brand-orange"
-                    ><span id="labelHari">2</span> Hari</span
-                  >
-                </div>
-                <input
-                  type="range"
-                  id="sliderHari"
-                  min="1"
-                  max="7"
-                  value="2"
-                  oninput="hitungPaket()"
-                  class="w-full accent-brand-orange cursor-pointer"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div
-            class="bg-white/75 backdrop-blur-md rounded-2xl p-6 border border-white shadow-sm"
-          >
-            <h3
-              class="text-xs font-extrabold uppercase tracking-wider text-gray-500"
-            >
-              Rekomendasi Sistem:
-            </h3>
-            <p
-              id="hasilRekomendasi"
-              class="text-base font-bold text-brand-dark mt-2"
-            >
-              1x Tenda Kapasitas 4P + 4x Matras + 1x Set Masak & Lampu Tenda
-            </p>
-            <div class="my-4 border-t border-gray-200/80"></div>
-            <div class="flex items-baseline justify-between">
-              <span class="text-sm text-gray-600 font-medium"
-                >Estimasi Total Biaya:</span
-              >
-              <span
-                id="hasilHargaTotal"
-                class="text-2xl sm:text-3xl font-extrabold text-brand-green"
-                >Rp 130.000</span
-              >
-            </div>
-            <p
-              id="hasilPatungan"
-              class="text-xs text-brand-orange font-bold mt-1 text-right"
-            >
-              Hanya Rp 32.500 / orang!
-            </p>
-            <button
-              onclick="sewaDariSimulator()"
-              class="mt-5 w-full py-3.5 bg-gradient-to-r from-brand-green to-brand-dark hover:opacity-95 text-white font-bold rounded-2xl shadow-lg transition"
-            >
-              Booking Paket Rekomendasi Ini
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- REKOMENDASI SPOT KEMPING POPULER -->
-    <section
-      id="destinasi"
-      class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
-    >
-      <div class="mb-10">
-        <span
-          class="text-xs font-extrabold uppercase tracking-widest text-brand-orange"
-          >Inspirasi Perjalanan</span
-        >
-        <h2 class="text-3xl sm:text-4xl font-extrabold text-brand-dark mt-1">
-          Spot Kemping Populer Sumatera Barat
-        </h2>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div
-          class="group relative rounded-3xl overflow-hidden h-80 shadow-xl border border-white/70"
-        >
-          <img
-            src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80"
-            alt="Gunung Marapi"
-            class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-          />
-          <div
-            class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"
-          ></div>
-          <div class="absolute bottom-5 left-5 right-5 text-white">
-            <span
-              class="glossy-dark px-3 py-1 text-xs font-semibold rounded-xl inline-block"
-              >🌡️ Suhu 12°C - 16°C</span
-            >
-            <h3 class="text-xl font-bold mt-2.5">Cadas Gunung Marapi</h3>
-            <p class="text-xs text-gray-200 mt-1">
-              Wajib tenda double-layer frame alloy & sleeping bag tebal.
-            </p>
-          </div>
-        </div>
-
-        <div
-          class="group relative rounded-3xl overflow-hidden h-80 shadow-xl border border-white/70"
-        >
-          <img
-            src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=80"
-            alt="Lembah Harau"
-            class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-          />
-          <div
-            class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"
-          ></div>
-          <div class="absolute bottom-5 left-5 right-5 text-white">
-            <span
-              class="glossy-dark px-3 py-1 text-xs font-semibold rounded-xl inline-block"
-              >🌡️ Suhu 20°C - 24°C</span
-            >
-            <h3 class="text-xl font-bold mt-2.5">Lembah Harau Camp Ground</h3>
-            <p class="text-xs text-gray-200 mt-1">
-              Cocok untuk Paket Family Glamping & kemping santai.
-            </p>
-          </div>
-        </div>
-
-        <div
-          class="group relative rounded-3xl overflow-hidden h-80 shadow-xl border border-white/70"
-        >
-          <img
-            src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80"
-            alt="Pantai Carocok & Pulau"
-            class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-          />
-          <div
-            class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"
-          ></div>
-          <div class="absolute bottom-5 left-5 right-5 text-white">
-            <span
-              class="glossy-dark px-3 py-1 text-xs font-semibold rounded-xl inline-block"
-              >🌡️ Suhu 25°C - 29°C</span
-            >
-            <h3 class="text-xl font-bold mt-2.5">Pantai Air Manis & Mandeh</h3>
-            <p class="text-xs text-gray-200 mt-1">
-              Rekomendasi tenda sirkulasi udara lebar + flysheet & kursi lipat.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION KHUSUS MITRA -->
-    <section id="mitra" class="py-16">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div
-          class="relative rounded-3xl overflow-hidden shadow-2xl border border-white/40"
-        >
-          <img
-            src="https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1600&q=80"
-            alt="Hutan Pinus"
-            class="absolute inset-0 w-full h-full object-cover"
-          />
-          <div
-            class="absolute inset-0 bg-gradient-to-r from-brand-dark/95 via-brand-green/90 to-brand-dark/80"
-          ></div>
-
-          <div
-            class="relative p-8 sm:p-12 text-white grid grid-cols-1 lg:grid-cols-3 gap-8 items-center"
-          >
-            <div class="lg:col-span-2">
-              <span
-                class="glossy-dark inline-block px-3.5 py-1.5 rounded-xl text-amber-300 text-xs font-bold mb-4"
-              >
-                Khusus Pengusaha Rental Alat Camping
-              </span>
-              <h2 class="text-3xl sm:text-4xl font-extrabold leading-tight">
-                Punya Usaha Sewa Alat Outdoor? Gabung Jadi Mitra TeduhAlam!
-              </h2>
-              <p class="text-gray-200 text-sm sm:text-base mt-3 max-w-2xl">
-                Digitalisasikan rental tendamu secara gratis! Dapatkan manajemen
-                stok otomatis, sistem booking online 24/7, dan jangkau ribuan
-                pendaki setiap bulannya.
-              </p>
-              <div
-                class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-7 text-sm font-semibold"
-              >
-                <div class="flex items-center gap-2">
-                  <span class="text-brand-orange font-bold">✓</span> Manajemen
-                  Stok 1-Klik
-                </div>
-                <div class="flex items-center gap-2">
-                  <span class="text-brand-orange font-bold">✓</span> Pencairan
-                  Otomatis
-                </div>
-                <div class="flex items-center gap-2">
-                  <span class="text-brand-orange font-bold">✓</span> Bebas
-                  Konsultasi
-                </div>
-              </div>
-            </div>
-
-            <div class="flex flex-col gap-3">
-              <button
-                onclick="bukaModalAdmin()"
-                class="btn-glossy-orange w-full py-4 px-6 rounded-2xl text-white font-bold text-center transition"
-              >
-                Masuk / Daftarkan Rental Saya
-              </button>
-              <a
-                href="#faq"
-                class="glossy-dark w-full py-3.5 px-6 rounded-2xl hover:bg-white/20 text-white font-semibold text-center text-sm transition"
-              >
-                Pelajari Skema Kemitraan
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- BAGIAN FAQ GLOSSY -->
-    <section id="faq" class="py-16 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-10">
-        <span
-          class="text-xs font-extrabold uppercase tracking-widest text-brand-orange"
-          >Pusat Bantuan</span
-        >
-        <h2 class="text-3xl sm:text-4xl font-extrabold text-brand-dark mt-1">
-          Pertanyaan yang Sering Diajukan
-        </h2>
-      </div>
-
-      <div class="space-y-3.5">
-        <details
-          class="group glossy-card rounded-2xl p-5 open:ring-2 open:ring-brand-green/30 transition"
-        >
-          <summary
-            class="flex justify-between items-center font-bold text-brand-dark cursor-pointer list-none"
-          >
-            <span>Apa syarat jaminan untuk menyewa tenda di teduhalam.id?</span>
-            <span
-              class="text-brand-orange font-bold text-lg group-open:rotate-45 transition"
-              >+</span
-            >
-          </summary>
-          <p class="text-sm text-gray-700 mt-3 leading-relaxed">
-            Penyewa wajib meninggalkan 1 kartu identitas asli yang masih berlaku
-            (E-KTP, SIM, atau Kartu Tanda Mahasiswa/KTM) saat pengambilan alat
-            di basecamp mitra. Identitas akan dikembalikan utuh saat alat
-            selesai dikembalikan.
-          </p>
-        </details>
-
-        <details
-          class="group glossy-card rounded-2xl p-5 open:ring-2 open:ring-brand-green/30 transition"
-        >
-          <summary
-            class="flex justify-between items-center font-bold text-brand-dark cursor-pointer list-none"
-          >
-            <span>Bagaimana perhitungan durasi sewa 1 hari?</span>
-            <span
-              class="text-brand-orange font-bold text-lg group-open:rotate-45 transition"
-              >+</span
-            >
-          </summary>
-          <p class="text-sm text-gray-700 mt-3 leading-relaxed">
-            Hitungan 1 hari sewa adalah 24 jam sejak waktu pengambilan barang
-            yang disepakati. Keterlambatan pengembalian di atas toleransi 2 jam
-            akan dikenakan biaya tambahan sesuai tarif harian.
-          </p>
-        </details>
-
-        <details
-          class="group glossy-card rounded-2xl p-5 open:ring-2 open:ring-brand-green/30 transition"
-        >
-          <summary
-            class="flex justify-between items-center font-bold text-brand-dark cursor-pointer list-none"
-          >
-            <span
-              >Bagaimana jika pemilik rental ingin mendaftarkan usahanya?</span
-            >
-            <span
-              class="text-brand-orange font-bold text-lg group-open:rotate-45 transition"
-              >+</span
-            >
-          </summary>
-          <p class="text-sm text-gray-700 mt-3 leading-relaxed">
-            Pemilik usaha rental tenda dapat mengakses Dashboard Mitra melalui
-            tombol <strong>Login Admin</strong> di bagian atas halaman untuk
-            mengelola daftar inventaris tenda, harga sewa, dan pesanan pelanggan
-            secara mandiri.
-          </p>
-        </details>
-      </div>
-    </section>
-
-    <!-- FOOTER -->
-    <footer
-      class="bg-brand-dark/95 backdrop-blur-lg text-white pt-16 pb-12 border-t border-white/15 mt-auto"
-    >
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div
-          class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-white/10"
-        >
-          <div class="md:col-span-2">
-            <span class="text-2xl font-extrabold tracking-tight text-white">
-              teduhalam<span class="text-brand-orange">.id</span>
+              <i
+                data-lucide="mountain"
+                class="w-3.5 h-3.5 text-emerald-300"
+              ></i>
+              <span>Outdoor Gear &amp; Tent Rental</span>
             </span>
-            <p class="text-sm text-gray-400 mt-3 max-w-md">
-              Platform digitalisasi persewaan tenda dan perlengkapan kegiatan
-              alam terbuka. Memudahkan pendaki, memajukan pengusaha rental
-              lokal.
+
+            <h1
+              class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight"
+            >
+              Perlengkapan Camping Siap Pakai untuk Petualanganmu
+            </h1>
+
+            <p class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
+              Pilih kapasitas tenda sesuai kebutuhan rombongan, atur jadwal
+              check-in dan check-out secara otomatis, serta pantau status
+              verifikasi pesanan dalam satu tempat.
             </p>
           </div>
-          <div>
-            <h4
-              class="font-bold text-sm uppercase tracking-wider text-gray-300 mb-3"
-            >
-              Navigasi
-            </h4>
-            <ul class="space-y-2 text-sm text-gray-400">
-              <li>
-                <a href="#katalog" class="hover:text-white transition"
-                  >Katalog Tenda</a
-                >
-              </li>
-              <li>
-                <a href="#cara-kerja" class="hover:text-white transition"
-                  >Cara Penyewaan</a
-                >
-              </li>
-              <li>
-                <a href="#simulator" class="hover:text-white transition"
-                  >Kalkulator Paket</a
-                >
-              </li>
-              <li>
-                <a href="#destinasi" class="hover:text-white transition"
-                  >Spot Kemping</a
-                >
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h4
-              class="font-bold text-sm uppercase tracking-wider text-gray-300 mb-3"
-            >
-              Akses Mitra & Admin
-            </h4>
-            <ul class="space-y-2 text-sm text-gray-400">
-              <li>
-                <button
-                  onclick="bukaModalAdmin()"
-                  class="hover:text-brand-orange transition font-semibold text-left"
-                >
-                  Login Dashboard Admin
-                </button>
-              </li>
-              <li>
-                <a href="#mitra" class="hover:text-white transition"
-                  >Daftar Jadi Mitra</a
-                >
-              </li>
-              <li>
-                <a href="#faq" class="hover:text-white transition"
-                  >Syarat & Ketentuan</a
-                >
-              </li>
-            </ul>
-          </div>
         </div>
+      </section>
+
+      <!-- Floating Date & Capacity Filter Bar -->
+      <section
+        class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-10"
+      >
         <div
-          class="pt-8 flex flex-col sm:flex-row justify-between items-center text-xs text-gray-400 gap-4"
+          class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 p-4 sm:p-5 shadow-md"
         >
-          <p>&copy; 2026 teduhalam.id — Proyek Pengembangan Web Informatika.</p>
-          <p>Padang, Sumatera Barat, Indonesia</p>
-        </div>
-      </div>
-    </footer>
-
-    <!-- TOMBOL FLOATING WHATSAPP CS (NOMOR SULTHAN) -->
-    <a
-      href="https://wa.me/6289637886470?text=Halo%20Admin%20TeduhAlam,%20saya%20ingin%20tanya%20ketersediaan%20tenda"
-      target="_blank"
-      class="fixed bottom-6 right-6 z-40 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white px-5 py-3 rounded-full shadow-2xl border border-white/35 flex items-center gap-2 text-sm font-bold transition hover:scale-105"
-    >
-      <span>💬 Tanya CS</span>
-    </a>
-
-    <!-- NOTIFIKASI TOAST KONFIRMASI BOOKING -->
-    <div
-      id="toastNotifikasi"
-      class="fixed bottom-20 right-6 z-50 hidden max-w-sm bg-brand-dark/95 backdrop-blur-xl text-white px-5 py-4 rounded-2xl shadow-2xl border border-white/20 flex items-start gap-3"
-    >
-      <span
-        class="w-6 h-6 rounded-full bg-brand-orange text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5"
-        >✓</span
-      >
-      <p
-        id="teksNotifikasi"
-        class="text-xs sm:text-sm font-medium leading-relaxed"
-      ></p>
-    </div>
-
-    <!-- MODAL BOOKING / SEWA PRODUK GLOSSY -->
-    <div
-      id="modalSewa"
-      class="fixed inset-0 z-50 hidden bg-black/55 backdrop-blur-md flex items-center justify-center p-4"
-    >
-      <div
-        class="glossy-panel bg-white/95 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative"
-      >
-        <button
-          onclick="tutupModalSewa()"
-          class="absolute top-5 right-5 text-gray-500 hover:text-gray-800 font-bold text-lg"
-        >
-          ✕
-        </button>
-        <span
-          class="inline-block px-3 py-1 bg-brand-orange/15 text-brand-orange text-xs font-bold rounded-full mb-2"
-          >Form Reservasi Cepat</span
-        >
-        <h3
-          id="judulProdukModal"
-          class="text-xl font-extrabold text-brand-dark"
-        >
-          Nama Produk
-        </h3>
-        <p
-          id="hargaProdukModal"
-          class="text-sm font-bold text-brand-green mt-1"
-        >
-          Rp 45.000 / hari
-        </p>
-
-        <form onsubmit="konfirmasiBooking(event)" class="mt-5 space-y-4">
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1"
-              >Nama Lengkap Penyewa</label
-            >
-            <input
-              type="text"
-              required
-              placeholder="Masukkan nama sesuai KTP/KTM"
-              class="w-full px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-sm focus:ring-2 focus:ring-brand-green focus:outline-none"
-            />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-gray-700 mb-1"
-                >Tanggal Ambil</label
-              >
-              <input
-                type="date"
-                required
-                class="w-full px-3 py-2.5 rounded-xl bg-white border border-gray-200 text-sm focus:ring-2 focus:ring-brand-green focus:outline-none"
-              />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-gray-700 mb-1"
-                >Lama Sewa (Hari)</label
-              >
-              <input
-                type="number"
-                id="durasiModal"
-                min="1"
-                value="2"
-                oninput="updateTotalModal()"
-                class="w-full px-3 py-2.5 rounded-xl bg-white border border-gray-200 text-sm focus:ring-2 focus:ring-brand-green focus:outline-none"
-              />
-            </div>
-          </div>
           <div
-            class="bg-brand-sand/80 p-3.5 rounded-xl flex justify-between items-center border border-brand-green/10"
+            class="flex flex-col xl:flex-row xl:items-center justify-between gap-4"
           >
-            <span class="text-xs font-semibold text-gray-600"
-              >Total Estimasi Bayar:</span
-            >
-            <span
-              id="totalBayarModal"
-              class="text-lg font-extrabold text-brand-green"
-              >Rp 90.000</span
-            >
-          </div>
-          <button
-            type="submit"
-            class="btn-glossy-orange w-full py-3 text-white font-bold rounded-xl transition"
-          >
-            Konfirmasi Booking Sekarang
-          </button>
-        </form>
-      </div>
-    </div>
-
-    <!-- MODAL LOGIN ADMIN / MITRA GLOSSY -->
-    <div
-      id="modalLoginAdmin"
-      class="fixed inset-0 z-50 hidden bg-black/55 backdrop-blur-md flex items-center justify-center p-4"
-    >
-      <div
-        class="glossy-panel bg-white/95 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative"
-      >
-        <button
-          onclick="tutupModalAdmin()"
-          class="absolute top-5 right-5 text-gray-500 hover:text-gray-800 font-bold text-lg"
-        >
-          ✕
-        </button>
-
-        <div class="text-center mb-6">
-          <span
-            class="inline-block px-3 py-1 bg-brand-green/10 text-brand-green text-xs font-bold rounded-full mb-2"
-          >
-            Portal Mitra & Pengelola
-          </span>
-          <h3 class="text-2xl font-extrabold text-brand-dark">
-            Login Dashboard Admin
-          </h3>
-          <p class="text-xs text-gray-500 mt-1">
-            Kelola stok tenda, pesanan masuk, dan laporan transaksi.
-          </p>
-        </div>
-
-        <form onsubmit="prosesLoginAdmin(event)" class="space-y-4">
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1"
-              >Username / Email Admin</label
-            >
-            <input
-              type="text"
-              id="adminUser"
-              required
-              placeholder="admin"
-              class="w-full px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-sm focus:ring-2 focus:ring-brand-green focus:outline-none"
-            />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1"
-              >Password</label
-            >
-            <input
-              type="password"
-              id="adminPass"
-              required
-              placeholder="•••••"
-              class="w-full px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-sm focus:ring-2 focus:ring-brand-green focus:outline-none"
-            />
-          </div>
-
-          <p
-            id="pesanErrorAdmin"
-            class="text-xs text-red-600 hidden font-semibold"
-          >
-            Nama pengguna atau kata sandi tidak cocok, atau akun tidak aktif.
-          </p>
-
-          <button
-            type="submit"
-            class="w-full py-3 bg-gradient-to-r from-brand-green to-brand-dark hover:opacity-95 text-white font-bold rounded-xl transition shadow-lg"
-          >
-            Masuk ke Dashboard Admin
-          </button>
-        </form>
-
-        <div
-          class="mt-4 p-3 rounded-xl bg-brand-sand/80 text-center text-xs text-gray-600 border border-brand-green/10"
-        >
-          Masuk menggunakan akun yang dibuat oleh administrator sistem.
-        </div>
-      </div>
-    </div>
-
-    <script src="/assets/js/api.js"></script>
-    <!-- JAVASCRIPT INTERAKTIF -->
-    <script>
-      let hargaSatuanAktif = 0;
-      let namaProdukAktif = "";
-
-      function geserKatalog(arah) {
-        const grid = document.getElementById("gridProduk");
-        grid.scrollBy({ left: arah * 304, behavior: "smooth" });
-      }
-
-      function filterKategori(kategori, btn) {
-        document.querySelectorAll(".filter-btn").forEach((b) => {
-          b.classList.remove("glossy-pill-active", "font-bold");
-          b.classList.add("text-gray-800", "font-semibold");
-        });
-        btn.classList.remove("text-gray-800", "font-semibold");
-        btn.classList.add("glossy-pill-active", "font-bold");
-
-        document.querySelectorAll(".product-card").forEach((card) => {
-          if (kategori === "all" || card.dataset.kategori === kategori) {
-            card.classList.remove("hidden");
-          } else {
-            card.classList.add("hidden");
-          }
-        });
-
-        const grid = document.getElementById("gridProduk");
-        if (grid) {
-          grid.scrollTo({ left: 0, behavior: "smooth" });
-        }
-      }
-
-      function cariTenda(e) {
-        e.preventDefault();
-        const kap = document.getElementById("inputKapasitas").value;
-        document
-          .getElementById("katalog")
-          .scrollIntoView({ behavior: "smooth" });
-        const targetBtn = document.querySelector(
-          `.filter-btn[onclick*="'${kap}'"]`,
-        );
-        if (targetBtn) filterKategori(kap, targetBtn);
-      }
-
-      function hitungPaket() {
-        const orang = parseInt(document.getElementById("sliderOrang").value);
-        const hari = parseInt(document.getElementById("sliderHari").value);
-        document.getElementById("labelOrang").innerText = orang;
-        document.getElementById("labelHari").innerText = hari;
-
-        let rekomendasi = "";
-        let hargaPerHari = 0;
-
-        if (orang <= 2) {
-          rekomendasi = `1x Tenda Ultralight 2P + ${orang}x Matras + 1x Set Kompor Mini`;
-          hargaPerHari = 45000;
-        } else if (orang <= 4) {
-          rekomendasi = `1x Tenda Guardian 4P + ${orang}x Matras + 1x Set Masak & Lampu Tenda`;
-          hargaPerHari = 65000;
-        } else if (orang <= 8) {
-          rekomendasi = `2x Tenda Guardian 4P + ${orang}x Matras + 2x Set Masak & Flysheet`;
-          hargaPerHari = 125000;
-        } else {
-          rekomendasi = `3x Tenda Kapasitas 4P + ${orang}x Matras + 2x Set Masak Besar & Lampu`;
-          hargaPerHari = 185000;
-        }
-
-        const total = hargaPerHari * hari;
-        const patungan = Math.round(total / orang);
-
-        document.getElementById("hasilRekomendasi").innerText = rekomendasi;
-        document.getElementById("hasilHargaTotal").innerText =
-          "Rp " + total.toLocaleString("id-ID");
-        document.getElementById("hasilPatungan").innerText =
-          `Hanya Rp ${patungan.toLocaleString("id-ID")} / orang!`;
-      }
-
-      function sewaDariSimulator() {
-        const totalText = document
-          .getElementById("hasilHargaTotal")
-          .innerText.replace(/[^0-9]/g, "");
-        const hari = parseInt(document.getElementById("sliderHari").value);
-        const hargaHarian = Math.round(parseInt(totalText) / hari);
-        bukaModalSewa("Paket Custom Simulator", hargaHarian);
-      }
-
-      function bukaModalSewa(nama, harga) {
-        namaProdukAktif = nama;
-        hargaSatuanAktif = harga;
-        document.getElementById("judulProdukModal").innerText = nama;
-        document.getElementById("hargaProdukModal").innerText =
-          "Rp " + harga.toLocaleString("id-ID") + " / hari";
-        document.getElementById("durasiModal").value = 2;
-        updateTotalModal();
-        document.getElementById("modalSewa").classList.remove("hidden");
-      }
-
-      function tutupModalSewa() {
-        document.getElementById("modalSewa").classList.add("hidden");
-      }
-
-      function updateTotalModal() {
-        const durasi =
-          parseInt(document.getElementById("durasiModal").value) || 1;
-        const total = hargaSatuanAktif * durasi;
-        document.getElementById("totalBayarModal").innerText =
-          "Rp " + total.toLocaleString("id-ID");
-      }
-
-      function konfirmasiBooking(e) {
-        e.preventDefault();
-        window.location.href = "/booking.html";
-      }
-
-      function bukaModalAdmin() {
-        document.getElementById("modalLoginAdmin").classList.remove("hidden");
-      }
-
-      function tutupModalAdmin() {
-        document.getElementById("modalLoginAdmin").classList.add("hidden");
-      }
-
-      async function prosesLoginAdmin(e) {
-        e.preventDefault();
-        const user = document.getElementById("adminUser").value.trim();
-        const pass = document.getElementById("adminPass").value;
-        const err = document.getElementById("pesanErrorAdmin");
-        try {
-          const result = await AppAPI.login(user, pass);
-          err.classList.add("hidden");
-          window.location.href = result.user.role === "super_admin" ? "/admin/accounts.html" : "/admin/";
-        } catch {
-          err.classList.remove("hidden");
-        }
-      }
-      function escapeCatalogText(value) {
-        return String(value || "").replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[char]));
-      }
-      window.addEventListener("DOMContentLoaded", async () => {
-        try {
-          const tents = await AppAPI.request("tents");
-          const grid = document.getElementById("gridProduk");
-          if (!grid) return;
-          grid.innerHTML = tents.map((tent) => `
-            <article class="product-card min-w-[260px] overflow-hidden rounded-2xl border border-brand-sand bg-white shadow-sm" data-kategori="${Number(tent.capacity.includes("2")) ? "solo" : "keluarga"}">
-              <img src="${escapeCatalogText(tent.image || "https://placehold.co/600x400/065f46/ffffff?text=Tenda")}" alt="${escapeCatalogText(tent.name)}" class="h-44 w-full object-cover" />
-              <div class="p-4">
-                <p class="text-xs font-semibold text-brand-green">${escapeCatalogText(tent.capacity)} · Stok ${Number(tent.stock)}</p>
-                <h3 class="mt-2 font-bold text-brand-dark">${escapeCatalogText(tent.name)}</h3>
-                <p class="mt-1 line-clamp-2 text-xs text-brand-muted">${escapeCatalogText(tent.description)}</p>
-                <p class="mt-3 font-extrabold text-brand-green">Rp ${Number(tent.price).toLocaleString("id-ID")} <span class="text-xs font-normal">/ malam</span></p>
-                <button type="button" onclick="window.location.href='/booking.html'" class="mt-3 rounded-xl bg-brand-green px-4 py-2 text-xs font-bold text-white">Pesan unit</button>
-              </div>
-            </article>`).join("") || '<p class="p-6 text-sm text-slate-500">Belum ada unit tersedia. Silakan cek kembali nanti.</p>';
-        } catch (error) {
-          const grid = document.getElementById("gridProduk");
-          if (grid) grid.innerHTML = '<p class="p-6 text-sm text-slate-500">Katalog belum dapat dimuat. Pastikan server dan database aktif.</p>';
-        }
-      });
-    </script>
-    <!-- === MODAL PENDAFTARAN MITRA 2 LANGKAH - HIJAU GELAP (TEDUHALAM.ID) === -->
-    <style>
-      @keyframes modalPop {
-        from {
-          opacity: 0;
-          transform: scale(0.95) translateY(10px);
-        }
-        to {
-          opacity: 1;
-          transform: scale(1) translateY(0);
-        }
-      }
-      .mitra-modal-box {
-        animation: modalPop 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        border: 1px solid rgba(27, 67, 50, 0.2) !important;
-      }
-      .mitra-badge-dark {
-        background-color: #1b4332 !important;
-        color: #f0fdf4 !important;
-      }
-      .mitra-dark-btn {
-        background-color: #1b4332 !important;
-        color: #ffffff !important;
-        transition:
-          background-color 0.2s ease,
-          transform 0.15s ease;
-      }
-      .mitra-dark-btn:hover {
-        background-color: #122e22 !important;
-      }
-      .mitra-soft-btn {
-        background-color: #e4ece7 !important;
-        color: #1b4332 !important;
-        transition: background-color 0.2s ease;
-      }
-      .mitra-soft-btn:hover {
-        background-color: #d3e0d8 !important;
-      }
-      .mitra-receipt-box {
-        background-color: #edf2ef !important;
-        border: 1px solid rgba(27, 67, 50, 0.22) !important;
-      }
-      .mitra-input {
-        border: 1px solid rgba(27, 67, 50, 0.22) !important;
-      }
-      .mitra-input:focus {
-        border-color: #1b4332 !important;
-        box-shadow: 0 0 0 3px rgba(27, 67, 50, 0.14) !important;
-        outline: none !important;
-      }
-    </style>
-
-    <div
-      id="modalDaftarMitra"
-      class="fixed inset-0 z-50 hidden items-start sm:items-center justify-center bg-black/65 backdrop-blur-sm p-4 overflow-y-auto"
-    >
-      <div
-        class="mitra-modal-box bg-white w-full max-w-md rounded-3xl shadow-2xl p-5 sm:p-7 relative my-auto"
-      >
-        <!-- Tombol Tutup (X) -->
-        <button
-          type="button"
-          onclick="tutupModalDaftarMitra()"
-          aria-label="Tutup"
-          class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center transition"
-        >
-          ✕
-        </button>
-
-        <!-- LANGKAH 1: FORMULIR PENDAFTARAN MITRA -->
-        <div id="stepFormMitra">
-          <div
-            class="mitra-badge-dark inline-block px-3 py-1 rounded-full text-xs font-bold mb-2"
-          >
-            Portal Kemitraan TeduhAlam.id
-          </div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-[#132A1E]">
-            Daftarkan Rentalmu
-          </h2>
-          <p class="text-xs text-gray-600 mt-0.5">
-            Lengkapi detail usaha & durasi sewa lapak — proses kurang dari 1
-            menit.
-          </p>
-
-          <!-- Peringatan Validasi Inline -->
-          <div
-            id="alertFormMitra"
-            class="hidden mt-2.5 p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium"
-          >
-            Mohon lengkapi Nama Pemilik, Nama Usaha Rental, dan Nomor WhatsApp
-            terlebih dahulu.
-          </div>
-
-          <form
-            id="formPendaftaranMitra"
-            class="mt-3.5 space-y-3"
-            onsubmit="prosesRingkasanMitra(event)"
-          >
-            <div>
-              <label class="block text-xs font-bold text-[#132A1E] mb-1"
-                >Nama Pemilik / Penanggung Jawab</label
+            <!-- Date Picker Controls -->
+            <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <!-- Check-in -->
+              <div
+                class="flex items-center gap-2 bg-[#F8FAFC] px-3.5 py-2 rounded-xl border border-slate-200 focus-within:border-[#0D9468]"
               >
-              <input
-                type="text"
-                id="mitraNama"
-                placeholder="Contoh: Sulthan Alfarisi"
-                class="mitra-input w-full px-3.5 py-2 rounded-xl text-sm transition"
-              />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-[#132A1E] mb-1"
-                >Nama Usaha Rental & Kota</label
-              >
-              <input
-                type="text"
-                id="mitraUsaha"
-                placeholder="Contoh: Puncak Camp Gear - Padang"
-                class="mitra-input w-full px-3.5 py-2 rounded-xl text-sm transition"
-              />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-[#132A1E] mb-1"
-                >Pilih Skema Kemitraan</label
-              >
-              <select
-                id="mitraSkema"
-                class="mitra-input w-full px-3.5 py-2 rounded-xl text-sm bg-white transition"
-              >
-                <option value="Mitra Reguler (1–10 Unit Tenda)">
-                  Mitra Reguler (1–10 Unit Tenda)
-                </option>
-                <option value="Mitra Pro (11–30 Unit + Alat Masak)">
-                  Mitra Pro (11–30 Unit + Alat Masak)
-                </option>
-                <option value="Mitra Glamping & Ekspedisi (> 30 Unit)">
-                  Mitra Glamping & Ekspedisi (> 30 Unit)
-                </option>
-              </select>
-            </div>
-
-            <!-- Pilihan Baru: Jangka Waktu Sewa Lapak -->
-            <div>
-              <label class="block text-xs font-bold text-[#132A1E] mb-1"
-                >Jangka Waktu Sewa Lapak (Rp 500.000 / bulan)</label
-              >
-              <select
-                id="mitraDurasi"
-                class="mitra-input w-full px-3.5 py-2 rounded-xl text-sm bg-white font-medium text-[#132A1E] transition"
-              >
-                <option value="1" data-label="1 Bulan">
-                  1 Bulan — Rp 500.000
-                </option>
-                <option value="3" data-label="3 Bulan">
-                  3 Bulan — Rp 1.500.000
-                </option>
-                <option value="6" data-label="6 Bulan">
-                  6 Bulan — Rp 3.000.000
-                </option>
-                <option value="9" data-label="9 Bulan">
-                  9 Bulan — Rp 4.500.000
-                </option>
-                <option value="12" data-label="1 Tahun (12 Bulan)">
-                  1 Tahun (12 Bulan) — Rp 6.000.000
-                </option>
-              </select>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-[#132A1E] mb-1"
-                  >Tanggal Mulai</label
+                <i
+                  data-lucide="calendar"
+                  class="w-3.5 h-3.5 text-[#0D9468] shrink-0"
+                ></i>
+                <label
+                  for="filter-checkin"
+                  class="text-[11px] font-bold text-slate-400 uppercase"
+                  >Check-in</label
                 >
                 <input
                   type="date"
-                  id="mitraTanggal"
-                  class="mitra-input w-full px-3 py-2 rounded-xl text-sm text-gray-700 transition"
+                  id="filter-checkin"
+                  onchange="syncDatesFromFilter()"
+                  class="bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer"
                 />
               </div>
-              <div>
-                <label class="block text-xs font-bold text-[#132A1E] mb-1"
-                  >Jumlah Unit Tenda</label
+
+              <!-- Check-out -->
+              <div
+                class="flex items-center gap-2 bg-[#F8FAFC] px-3.5 py-2 rounded-xl border border-slate-200 focus-within:border-[#0D9468]"
+              >
+                <i
+                  data-lucide="calendar-check"
+                  class="w-3.5 h-3.5 text-[#0D9468] shrink-0"
+                ></i>
+                <label
+                  for="filter-checkout"
+                  class="text-[11px] font-bold text-slate-400 uppercase"
+                  >Check-out</label
                 >
                 <input
-                  type="number"
-                  id="mitraUnit"
-                  min="1"
-                  value="5"
-                  class="mitra-input w-full px-3 py-2 rounded-xl text-sm text-gray-700 transition"
+                  type="date"
+                  id="filter-checkout"
+                  onchange="syncDatesFromFilter()"
+                  class="bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer"
                 />
               </div>
-            </div>
 
-            <div>
-              <label class="block text-xs font-bold text-[#132A1E] mb-1"
-                >Nomor WhatsApp Aktif</label
+              <!-- Auto Nights Pill -->
+              <span
+                id="filter-nights-pill"
+                class="px-3.5 py-2 rounded-xl bg-[#ECFDF5] border border-[#0D9468]/25 text-xs font-extrabold text-[#0D9468]"
               >
-              <input
-                type="tel"
-                id="mitraWa"
-                placeholder="Contoh: 0812-3456-7890"
-                class="mitra-input w-full px-3.5 py-2 rounded-xl text-sm transition"
-              />
+                2 Malam
+              </span>
             </div>
 
-            <button
-              type="submit"
-              class="mitra-dark-btn w-full py-2.5 rounded-xl font-bold text-sm shadow-lg flex items-center justify-center gap-2 mt-1"
+            <!-- Category / Capacity Pill Tabs -->
+            <div class="flex flex-wrap items-center gap-2">
+              <span
+                class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1 hidden sm:inline"
+                >Kapasitas:</span
+              >
+              <div
+                id="capacity-pills-container"
+                class="flex flex-wrap items-center gap-1.5"
+              >
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Catalog Section -->
+      <section class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12">
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <h2
+              class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight"
             >
-              <span>Buat Ringkasan Pendaftaran</span>
-              <span>→</span>
-            </button>
-          </form>
-
-          <div class="mt-3 pt-2.5 border-t border-gray-100 text-center">
-            <p class="text-xs text-gray-500">
-              Sudah punya akun mitra?
-              <button
-                type="button"
-                onclick="alihKeLoginAdmin()"
-                class="font-bold text-[#1B4332] hover:underline"
-              >
-                Masuk Dashboard Admin
-              </button>
+              Pilihan Unit Tenda
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Klik foto unit untuk melihat galeri detail 4 sisi sebelum memesan.
             </p>
           </div>
         </div>
 
-        <!-- LANGKAH 2: RINGKASAN PENDAFTARAN MITRA -->
-        <div id="stepRingkasanMitra" class="hidden text-center">
-          <div
-            class="mitra-badge-dark w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-2.5 text-xl shadow-md"
-          >
-            ⛺
-          </div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-[#132A1E]">
-            Ringkasan Pendaftaran
-          </h2>
-          <p class="text-xs font-mono font-bold text-[#1B4332] mt-0.5">
-            Kode Mitra: <span id="outKodeMitra">MTR-2026-000000</span>
-          </p>
+        <!-- 4-Column Tent Catalog Grid -->
+        <div
+          id="catalog-grid"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6"
+        >
+          <!-- Rendered via JS -->
+        </div>
+      </section>
 
-          <!-- Kotak Rincian Bergaya Struk Digital -->
-          <div
-            class="mitra-receipt-box mt-4 rounded-2xl p-4 text-left space-y-2 text-xs sm:text-sm"
-          >
-            <div
-              class="flex justify-between items-center pb-1.5 border-b border-dashed border-[#1B4332]/20"
+      <!-- Foresta-Style Rental Workflow & Trust Section -->
+      <section class="bg-white border-t border-slate-200/80 py-10 sm:py-12">
+        <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-xl mx-auto mb-8">
+            <span
+              class="text-[11px] font-bold uppercase tracking-widest text-[#0D9468]"
+              >Alur Penyewaan</span
             >
-              <span class="text-gray-600">Nama Pemilik</span>
-              <span
-                id="outNamaMitra"
-                class="font-bold text-[#132A1E] text-right"
-                >-</span
-              >
-            </div>
-            <div
-              class="flex justify-between items-center pb-1.5 border-b border-dashed border-[#1B4332]/20"
-            >
-              <span class="text-gray-600">Nama Rental</span>
-              <span
-                id="outUsahaMitra"
-                class="font-bold text-[#132A1E] text-right"
-                >-</span
-              >
-            </div>
-            <div
-              class="flex justify-between items-center pb-1.5 border-b border-dashed border-[#1B4332]/20"
-            >
-              <span class="text-gray-600">No. WhatsApp</span>
-              <span id="outWaMitra" class="font-bold text-[#132A1E] text-right"
-                >-</span
-              >
-            </div>
-            <div
-              class="flex justify-between items-center pb-1.5 border-b border-dashed border-[#1B4332]/20"
-            >
-              <span class="text-gray-600">Skema Kemitraan</span>
-              <span
-                id="outSkemaMitra"
-                class="font-bold text-[#132A1E] text-right"
-                >-</span
-              >
-            </div>
-            <div
-              class="flex justify-between items-center pb-1.5 border-b border-dashed border-[#1B4332]/20"
-            >
-              <span class="text-gray-600">Tanggal Mulai</span>
-              <span
-                id="outTanggalMitra"
-                class="font-bold text-[#132A1E] text-right"
-                >-</span
-              >
-            </div>
-            <div
-              class="flex justify-between items-center pb-1.5 border-b border-dashed border-[#1B4332]/20"
-            >
-              <span class="text-gray-600">Jumlah Armada</span>
-              <span
-                id="outUnitMitra"
-                class="font-bold text-[#132A1E] text-right"
-                >-</span
-              >
-            </div>
-            <div
-              class="flex justify-between items-center pb-1.5 border-b border-dashed border-[#1B4332]/20"
-            >
-              <span class="text-gray-600">Durasi Sewa Lapak</span>
-              <span
-                id="outDurasiMitra"
-                class="font-bold text-[#132A1E] text-right"
-                >-</span
-              >
-            </div>
-            <div
-              class="flex justify-between items-center pb-1.5 border-b border-[#1B4332]/30"
-            >
-              <span class="text-gray-600">Tarif Lapak Web</span>
-              <span class="font-semibold text-[#1B4332]"
-                >Rp 500.000 / bulan</span
-              >
-            </div>
-            <div class="flex justify-between items-center pt-1">
-              <span class="font-extrabold text-[#132A1E]"
-                >Total Biaya Sewa</span
-              >
-              <span
-                id="outTotalMitra"
-                class="font-extrabold text-base text-brand-orange"
-                >Rp 500.000</span
-              >
-            </div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">
+              Cara Mudah Sewa Perlengkapan
+            </h3>
           </div>
 
-          <p class="text-[11px] text-gray-500 mt-3 leading-relaxed">
-            Kirim ringkasan pendaftaran dan durasi sewa lapak ini via WhatsApp
-            ke Admin TeduhAlam.id untuk aktivasi akun & verifikasi pembayaran.
-          </p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div
+              class="p-5 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 flex items-start gap-4"
+            >
+              <div
+                class="w-10 h-10 rounded-xl bg-[#ECFDF5] text-[#0D9468] font-extrabold text-sm flex items-center justify-center shrink-0"
+              >
+                1
+              </div>
+              <div>
+                <h4 class="text-sm font-extrabold text-slate-900">
+                  Pilih Unit &amp; Jadwal
+                </h4>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                  Tentukan tanggal check-in, check-out, kapasitas tenda, serta
+                  add-ons tambahan sesuai kebutuhan camping.
+                </p>
+              </div>
+            </div>
 
-          <!-- Tombol Aksi Langkah 2 -->
-          <div class="mt-3.5 space-y-2">
-            <a
-              id="btnKonfirmasiWaMitra"
-              href="#"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="mitra-dark-btn w-full py-2.5 rounded-xl font-bold text-sm shadow-md flex items-center justify-center gap-2"
+            <div
+              class="p-5 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 flex items-start gap-4"
             >
-              <span>💬</span>
-              <span>Konfirmasi via WhatsApp</span>
-            </a>
-            <button
-              type="button"
-              onclick="tutupModalDaftarMitra()"
-              class="mitra-soft-btn w-full py-2 rounded-xl font-bold text-xs"
+              <div
+                class="w-10 h-10 rounded-xl bg-[#ECFDF5] text-[#0D9468] font-extrabold text-sm flex items-center justify-center shrink-0"
+              >
+                2
+              </div>
+              <div>
+                <h4 class="text-sm font-extrabold text-slate-900">
+                  Transfer DP / Lunas
+                </h4>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                  Pilih pembayaran DP 50% atau Lunas 100%, unggah bukti
+                  transfer, dan dapatkan Kode Booking e-Tiket secara instan.
+                </p>
+              </div>
+            </div>
+
+            <div
+              class="p-5 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 flex items-start gap-4"
             >
-              Kembali ke Halaman Utama
-            </button>
+              <div
+                class="w-10 h-10 rounded-xl bg-[#ECFDF5] text-[#0D9468] font-extrabold text-sm flex items-center justify-center shrink-0"
+              >
+                3
+              </div>
+              <div>
+                <h4 class="text-sm font-extrabold text-slate-900">
+                  Cek Status &amp; Ambil Unit
+                </h4>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                  Pantau verifikasi pesanan pada menu Cek Pesanan menggunakan
+                  Kode Booking dan ambil perlengkapan sesuai jadwal.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- 3. PAGE 2: CEK PESANAN                                              -->
+    <!-- =================================================================== -->
+    <main
+      id="page-cek"
+      class="hidden flex-1 py-8 sm:py-10 px-4 sm:px-6 lg:px-8 max-w-4xl w-full mx-auto"
+    >
+      <div class="mb-6">
+        <span
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[#0D9468] text-[11px] font-bold mb-2"
+        >
+          <i data-lucide="search-check" class="w-3.5 h-3.5"></i>
+          <span>Pelacakan Real-Time</span>
+        </span>
+        <h1
+          class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight"
+        >
+          Cek Status Pesanan
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+          Lacak status verifikasi DP dan kesiapan unit tenda menggunakan Kode
+          Booking dari e-Tiket.
+        </p>
+      </div>
+
+      <!-- Search Box -->
+      <div
+        class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs mb-6"
+      >
+        <form
+          onsubmit="handleSearchOrder(event)"
+          class="flex flex-col sm:flex-row gap-2.5"
+        >
+          <div class="relative flex-1">
+            <i
+              data-lucide="search"
+              class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"
+            ></i>
+            <input
+              type="text"
+              id="cek-search-input"
+              placeholder="Masukkan kode booking, misalnya TDA-261129-A1B2C3"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0D9468] transition-all"
+            />
+          </div>
+          <button
+            type="submit"
+            class="px-5 py-2.5 rounded-xl bg-[#0D9468] hover:bg-[#0A7A55] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
+          >
+            <span>Cari Pesanan</span>
+          </button>
+        </form>
+
+        <!-- Quick Sample Code Shortcuts -->
+        <div
+          id="cek-quick-codes"
+          class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs"
+        >
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+
+      <!-- Order Results List -->
+      <div id="cek-results-container" class="space-y-4">
+        <!-- Rendered via JS -->
+      </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- FOOTER                                                              -->
+    <!-- =================================================================== -->
+    <footer class="bg-slate-900 text-slate-400 text-xs py-6 px-4 mt-auto">
+      <div
+        class="max-w-[1360px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3"
+      >
+        <div class="flex items-center gap-2.5">
+          <span
+            class="w-6 h-6 rounded-lg bg-[#0D9468] text-white font-extrabold text-[11px] flex items-center justify-center"
+            >TA</span
+          >
+          <span class="font-bold text-slate-200">Teduh Alam Outdoor</span>
+          <span>— Alahan Panjang</span>
+        </div>
+        <p class="text-slate-500">
+          Sistem Reservasi &amp; Katalog Penyewaan Tenda
+        </p>
+      </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- 4. MODAL ETALASE GALERI FOTO GESER ALA SHOPEE                         -->
+    <!-- ===================================================================== -->
+    <div
+      id="gallery-modal"
+      onclick="if (event.target === this) closeGalleryModal();"
+      class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-900/70 backdrop-blur-xs overflow-y-auto"
+    >
+      <div
+        class="animate-modal bg-white rounded-3xl max-w-4xl w-full my-auto shadow-2xl border border-slate-200 overflow-hidden"
+      >
+        <!-- Top Modal Bar -->
+        <div
+          class="px-5 py-3 border-b border-slate-100 flex items-center justify-between"
+        >
+          <div class="flex items-center gap-2">
+            <span
+              class="px-2.5 py-0.5 rounded-md bg-[#ECFDF5] text-[#0D9468] text-xs font-bold"
+              >Galeri Unit</span
+            >
+            <span class="text-xs text-slate-400"
+              >Geser foto ke kanan / kiri</span
+            >
+          </div>
+          <button
+            type="button"
+            onclick="closeGalleryModal()"
+            class="p-1.5 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+            aria-label="Tutup Galeri"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Content Grid: Left Carousel + Right Product Detail -->
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <!-- Left Carousel & Thumbnails (6 cols) -->
+          <div
+            class="lg:col-span-6 p-4 sm:p-5 bg-[#F8FAFC] border-b lg:border-b-0 lg:border-r border-slate-100 flex flex-col justify-between"
+          >
+            <!-- Swipeable Viewport -->
+            <div
+              id="shopee-viewport"
+              class="relative rounded-2xl overflow-hidden bg-slate-900 aspect-[4/3] shadow-xs cursor-grab active:cursor-grabbing"
+            >
+              <div id="shopee-track" class="shopee-track h-full w-full">
+                <!-- Slides injected via JS -->
+              </div>
+
+              <!-- Left Arrow -->
+              <button
+                type="button"
+                onclick="stepGallery(-1)"
+                class="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-slate-900 shadow-md flex items-center justify-center transition-all cursor-pointer z-10"
+                aria-label="Foto Sebelumnya"
+              >
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+
+              <!-- Right Arrow -->
+              <button
+                type="button"
+                onclick="stepGallery(1)"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-slate-900 shadow-md flex items-center justify-center transition-all cursor-pointer z-10"
+                aria-label="Foto Berikutnya"
+              >
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+
+              <!-- Caption & '1 / 4' Badge -->
+              <div
+                class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none"
+              >
+                <span
+                  id="shopee-caption"
+                  class="px-2.5 py-1 rounded-lg bg-slate-900/75 text-white text-[11px] font-semibold backdrop-blur-xs"
+                >
+                  Tampak Depan
+                </span>
+                <span
+                  id="shopee-counter"
+                  class="px-2.5 py-1 rounded-full bg-white/95 text-slate-900 text-xs font-extrabold shadow-xs"
+                >
+                  1 / 4
+                </span>
+              </div>
+            </div>
+
+            <!-- 4 Clickable Thumbnails -->
+            <div id="shopee-thumbs" class="grid grid-cols-4 gap-2 mt-3">
+              <!-- Thumbnails injected via JS -->
+            </div>
+          </div>
+
+          <!-- Right Unit Specs & CTA (6 cols) -->
+          <div
+            id="shopee-detail-pane"
+            class="lg:col-span-6 p-5 sm:p-6 flex flex-col justify-between space-y-5"
+          >
+            <!-- Injected via JS -->
           </div>
         </div>
       </div>
     </div>
 
+    <!-- ===================================================================== -->
+    <!-- 5. MODAL FORMULIR PEMESANAN & e-TIKET                                 -->
+    <!-- ===================================================================== -->
+    <div
+      id="booking-modal"
+      onclick="if (event.target === this) closeBookingModal();"
+      class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-900/70 backdrop-blur-xs overflow-y-auto"
+    >
+      <div
+        class="animate-modal bg-white rounded-3xl max-w-4xl w-full my-auto shadow-2xl border border-slate-200 overflow-hidden"
+      >
+        <!-- Header -->
+        <div
+          class="px-6 py-4 border-b border-slate-100 flex items-center justify-between"
+        >
+          <div class="flex items-center gap-2.5">
+            <div
+              class="w-8 h-8 rounded-xl bg-[#ECFDF5] text-[#0D9468] flex items-center justify-center"
+            >
+              <i data-lucide="calendar-check" class="w-4 h-4"></i>
+            </div>
+            <h3 class="text-base font-extrabold text-slate-900">
+              Formulir Pemesanan Tenda
+            </h3>
+          </div>
+          <button
+            type="button"
+            onclick="closeBookingModal()"
+            class="p-1.5 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+            aria-label="Tutup Form Pemesanan"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Form -->
+        <form
+          id="booking-form"
+          onsubmit="submitBookingOrder(event)"
+          class="p-5 sm:p-6 max-h-[85vh] overflow-y-auto"
+        >
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left Form Inputs (7 Cols) -->
+            <div class="lg:col-span-7 space-y-4">
+              <!-- Unit & Quantity Selector -->
+              <div
+                class="p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-200/90 space-y-2.5"
+              >
+                <label
+                  for="form-tent-select"
+                  class="block text-xs font-bold text-slate-600"
+                  >Unit Tenda &amp; Jumlah</label
+                >
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                  <select
+                    id="form-tent-select"
+                    onchange="onBookingTentChange(this.value)"
+                    class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-[#0D9468]"
+                  >
+                    <!-- Options injected via JS -->
+                  </select>
+
+                  <div
+                    class="flex items-center justify-between sm:justify-start gap-2 bg-white px-3 py-1.5 rounded-xl border border-slate-200"
+                  >
+                    <span class="text-xs font-medium text-slate-500"
+                      >Unit:</span
+                    >
+                    <button
+                      type="button"
+                      onclick="changeBookingQty(-1)"
+                      class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 flex items-center justify-center cursor-pointer"
+                    >
+                      -
+                    </button>
+                    <span
+                      id="form-qty-text"
+                      class="w-5 text-center text-xs font-extrabold text-slate-900"
+                      >1</span
+                    >
+                    <button
+                      type="button"
+                      onclick="changeBookingQty(1)"
+                      class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 flex items-center justify-center cursor-pointer"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Synchronized Check-in & Check-out -->
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label
+                    for="form-checkin"
+                    class="block text-xs font-bold text-slate-700 mb-1"
+                    >Tanggal Check-in</label
+                  >
+                  <input
+                    type="date"
+                    id="form-checkin"
+                    required
+                    onchange="syncDatesFromModal()"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#0D9468]"
+                  />
+                </div>
+                <div>
+                  <label
+                    for="form-checkout"
+                    class="block text-xs font-bold text-slate-700 mb-1"
+                    >Tanggal Check-out</label
+                  >
+                  <input
+                    type="date"
+                    id="form-checkout"
+                    required
+                    onchange="syncDatesFromModal()"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#0D9468]"
+                  />
+                </div>
+              </div>
+
+              <!-- Customer Identity -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label
+                    for="form-name"
+                    class="block text-xs font-bold text-slate-700 mb-1"
+                    >Nama Lengkap <span class="text-rose-500">*</span></label
+                  >
+                  <input
+                    type="text"
+                    id="form-name"
+                    required
+                    placeholder="Nama lengkap penyewa"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#0D9468]"
+                  />
+                </div>
+                <div>
+                  <label
+                    for="form-wa"
+                    class="block text-xs font-bold text-slate-700 mb-1"
+                    >Nomor WhatsApp <span class="text-rose-500">*</span></label
+                  >
+                  <input
+                    type="tel"
+                    id="form-wa"
+                    required
+                    placeholder="0812-xxxx-xxxx"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#0D9468]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  for="form-email"
+                  class="block text-xs font-bold text-slate-700 mb-1"
+                  >Email <span class="text-rose-500">*</span></label
+                >
+                <input
+                  type="email"
+                  id="form-email"
+                  required
+                  placeholder="nama@email.com"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#0D9468]"
+                />
+              </div>
+
+              <!-- Optional Add-ons with (+/-) Counters -->
+              <div>
+                <span class="block text-xs font-bold text-slate-700 mb-2"
+                  >Add-ons Opsional (per Malam)</span
+                >
+                <div id="form-addons-list" class="space-y-2">
+                  <!-- Rendered via JS -->
+                </div>
+              </div>
+
+              <!-- Pickup / Delivery Method -->
+              <div>
+                <label
+                  for="form-pickup"
+                  class="block text-xs font-bold text-slate-700 mb-1"
+                  >Metode Pengambilan</label
+                >
+                <select
+                  id="form-pickup"
+                  onchange="updateBookingSummary()"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:border-[#0D9468]"
+                >
+                  <option value="">Memuat opsi pengambilan...</option>
+                </select>
+              </div>
+
+              <!-- Payment Scheme + Bank Account + Upload Receipt -->
+              <div class="pt-3 border-t border-slate-100 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-700"
+                    >Skema Pembayaran</span
+                  >
+                  <div class="inline-flex rounded-xl bg-slate-100 p-1">
+                    <button
+                      type="button"
+                      id="btn-scheme-dp"
+                      onclick="setPaymentScheme('dp')"
+                      class="px-3 py-1 rounded-lg text-xs font-bold bg-[#0D9468] text-white transition-all cursor-pointer"
+                    >
+                      DP 50%
+                    </button>
+                    <button
+                      type="button"
+                      id="btn-scheme-full"
+                      onclick="setPaymentScheme('full')"
+                      class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer"
+                    >
+                      Lunas 100%
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Bank Account Box -->
+                <div
+                  class="p-3 rounded-2xl bg-[#ECFDF5] border border-[#0D9468]/20 flex items-center justify-between gap-3"
+                >
+                  <div>
+                    <span
+                      class="block text-[10px] font-bold uppercase tracking-wider text-[#0A7A55]"
+                      >Transfer ke Rekening</span
+                    >
+                    <span
+                      class="block text-sm font-extrabold text-slate-900 mt-0.5"
+                      id="store-bank-account"
+                      >Belum diatur</span
+                    >
+                    <span
+                      id="store-bank-holder"
+                      class="block text-xs text-slate-600"
+                      >Hubungi pemilik untuk informasi rekening.</span
+                    >
+                  </div>
+                  <button
+                    type="button"
+                    onclick="copyStoreAccount()"
+                    class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-[#0D9468]/30 text-xs font-bold text-[#0D9468] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                  >
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    <span>Salin</span>
+                  </button>
+                </div>
+
+                <!-- Upload Transfer Receipt with Preview -->
+                <div>
+                  <label
+                    class="flex items-center justify-between gap-3 p-3 rounded-2xl border border-dashed border-slate-300 hover:border-[#0D9468] bg-[#F8FAFC] cursor-pointer transition-colors"
+                  >
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <i
+                        data-lucide="upload"
+                        class="w-4 h-4 text-[#0D9468] shrink-0"
+                      ></i>
+                      <span
+                        id="form-proof-label"
+                        class="text-xs font-semibold text-slate-700 truncate"
+                      >
+                        Upload Foto Bukti Transfer
+                      </span>
+                    </div>
+                    <span
+                      class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700 shrink-0"
+                    >
+                      Pilih File
+                    </span>
+                    <input
+                      type="file"
+                      id="form-proof-file"
+                      accept="image/*"
+                      onchange="handleReceiptFile(event)"
+                      class="hidden"
+                    />
+                  </label>
+
+                  <div
+                    id="form-proof-preview"
+                    class="hidden mt-2.5 flex items-center gap-3 p-2 rounded-xl bg-slate-50 border border-slate-200"
+                  >
+                    <img
+                      id="form-proof-img"
+                      src=""
+                      alt="Bukti Transfer"
+                      class="w-11 h-11 rounded-lg object-cover border border-slate-200"
+                    />
+                    <div class="flex-1 min-w-0">
+                      <span
+                        id="form-proof-name"
+                        class="block text-xs font-bold text-slate-800 truncate"
+                        >bukti.jpg</span
+                      >
+                      <span class="text-[11px] text-[#0D9468] font-medium"
+                        >Siap dikirim</span
+                      >
+                    </div>
+                    <button
+                      type="button"
+                      onclick="clearReceiptFile()"
+                      class="text-xs font-bold text-rose-600 px-2 cursor-pointer"
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Real-Time Cost Summary (5 Cols) -->
+            <div class="lg:col-span-5">
+              <div
+                class="bg-[#F8FAFC] border border-slate-200/90 rounded-2xl p-4 sm:p-5 space-y-4"
+              >
+                <div
+                  class="flex items-center justify-between pb-3 border-b border-slate-200/80"
+                >
+                  <span
+                    class="text-xs font-bold uppercase tracking-wider text-slate-400"
+                    >Ringkasan Biaya</span
+                  >
+                  <span
+                    id="sum-nights-badge"
+                    class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-[#ECFDF5] text-[#0D9468]"
+                  >
+                    2 Malam
+                  </span>
+                </div>
+
+                <!-- Selected Tent Preview -->
+                <div
+                  class="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-slate-200/80"
+                >
+                  <img
+                    id="sum-tent-img"
+                    src=""
+                    alt="Tenda"
+                    class="w-14 h-14 rounded-lg object-cover shrink-0 bg-slate-100"
+                  />
+                  <div class="min-w-0">
+                    <span
+                      id="sum-tent-cap"
+                      class="text-[11px] font-bold text-[#0D9468]"
+                      >4 Orang</span
+                    >
+                    <h4
+                      id="sum-tent-name"
+                      class="text-xs sm:text-sm font-extrabold text-slate-900 line-clamp-1"
+                    >
+                      Tenda
+                    </h4>
+                    <span id="sum-tent-rate" class="text-[11px] text-slate-500"
+                      >Rp 65.000 / malam</span
+                    >
+                  </div>
+                </div>
+
+                <!-- Cost Breakdown -->
+                <div class="space-y-2 text-xs">
+                  <div class="flex justify-between text-slate-600">
+                    <span id="sum-base-label">Sewa Tenda (1 × 2 malam)</span>
+                    <span id="sum-base-val" class="font-bold text-slate-900"
+                      >Rp 130.000</span
+                    >
+                  </div>
+                  <div class="flex justify-between text-slate-600">
+                    <span id="sum-addons-label">Add-ons (0 item)</span>
+                    <span id="sum-addons-val" class="font-bold text-slate-900"
+                      >Rp 0</span
+                    >
+                  </div>
+                  <div class="flex justify-between text-slate-600">
+                    <span>Pengambilan / Antar</span>
+                    <span id="sum-pickup-val" class="font-bold text-slate-900"
+                      >Gratis</span
+                    >
+                  </div>
+                </div>
+
+                <!-- Total & Pay Now -->
+                <div class="pt-3 border-t border-slate-200/80 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-600"
+                      >Total Biaya</span
+                    >
+                    <span
+                      id="sum-total-val"
+                      class="text-base font-extrabold text-slate-900"
+                      >Rp 130.000</span
+                    >
+                  </div>
+
+                  <div class="p-3.5 rounded-xl bg-[#0D9468] text-white">
+                    <div class="flex items-center justify-between">
+                      <span
+                        id="sum-now-label"
+                        class="text-xs font-medium text-emerald-100"
+                        >Bayar Sekarang (DP 50%)</span
+                      >
+                      <span id="sum-now-val" class="text-lg font-extrabold"
+                        >Rp 65.000</span
+                      >
+                    </div>
+                    <div
+                      class="mt-1.5 pt-1.5 border-t border-white/20 flex items-center justify-between text-[11px] text-emerald-100"
+                    >
+                      <span>Sisa Pelunasan</span>
+                      <span id="sum-rest-val" class="font-bold text-white"
+                        >Rp 65.000</span
+                      >
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                >
+                  <i
+                    data-lucide="check-circle-2"
+                    class="w-4 h-4 text-emerald-400"
+                  ></i>
+                  <span>Konfirmasi Pesanan</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 5B. MODAL KARTU e-TIKET RINGKAS                                       -->
+    <!-- ===================================================================== -->
+    <div
+      id="eticket-modal"
+      onclick="if (event.target === this) closeETicketModal();"
+      class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs overflow-y-auto"
+    >
+      <div
+        id="eticket-card"
+        class="animate-modal bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 my-auto"
+      >
+        <!-- Populated via JS -->
+      </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div
+      id="toast-container"
+      class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"
+    ></div>
+
     <script>
-      (function () {
-        const modalMitra = document.getElementById("modalDaftarMitra");
-        const stepForm = document.getElementById("stepFormMitra");
-        const stepRingkasan = document.getElementById("stepRingkasanMitra");
-        const inputTanggal = document.getElementById("mitraTanggal");
+      // =========================================================================
+      // 1. MASTER TENT DATA & ADD-ONS
+      // =========================================================================
 
-        if (inputTanggal) {
-          inputTanggal.valueAsDate = new Date();
-        }
+      let ADDON_ITEMS = [];
+      let PICKUP_OPTIONS = [];
+      let STORE_PROFILE = null;
 
-        window.bukaModalDaftarMitra = function () {
-          stepForm.classList.remove("hidden");
-          stepRingkasan.classList.add("hidden");
-          document.getElementById("alertFormMitra").classList.add("hidden");
-          modalMitra.classList.remove("hidden");
-          modalMitra.classList.add("flex");
-        };
+      // =========================================================================
+      // 2. STATE (data bersumber dari API database)
+      // =========================================================================
 
-        window.tutupModalDaftarMitra = function () {
-          modalMitra.classList.add("hidden");
-          modalMitra.classList.remove("flex");
-        };
+      let appState = {
+        activePage: "pesan", // 'pesan' | 'cek'
+        capacityFilter: "Semua",
+        checkIn: "",
+        checkOut: "",
+        nights: 2,
+        tents: [],
+        orders: [],
 
-        window.alihKeLoginAdmin = function () {
-          tutupModalDaftarMitra();
-          const semuaTombol = document.querySelectorAll("button, a");
-          for (const el of semuaTombol) {
-            if (
-              el.textContent &&
-              el.textContent.trim().includes("Login Admin")
-            ) {
-              el.click();
-              break;
-            }
-          }
-        };
+        // Shopee Gallery State
+        galleryTentId: null,
+        galleryIndex: 0,
 
-        function formatTanggalIndo(dateStr) {
-          if (!dateStr) return "-";
-          const bulan = [
-            "Januari",
-            "Februari",
-            "Maret",
-            "April",
-            "Mei",
-            "Juni",
-            "Juli",
-            "Agustus",
-            "September",
-            "Oktober",
-            "November",
-            "Desember",
-          ];
-          const parts = dateStr.split("-");
-          if (parts.length !== 3) return dateStr;
-          return `${parseInt(parts[2], 10)} ${bulan[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
-        }
+        // Booking Form State
+        bookingTentId: null,
+        bookingQty: 1,
+        addonCounts: {},
+        paymentScheme: "dp", // 'dp' | 'full'
+        receiptDataUrl: null,
+        receiptFileName: "",
+      };
 
-        function formatRupiah(angka) {
-          return "Rp " + angka.toLocaleString("id-ID");
-        }
+      // =========================================================================
+      // 3. UTILITIES (FORMATTERS, CLIPBOARD, TOASTS)
+      // =========================================================================
 
-        window.prosesRingkasanMitra = function (e) {
-          e.preventDefault();
-
-          const nama = document.getElementById("mitraNama").value.trim();
-          const usaha = document.getElementById("mitraUsaha").value.trim();
-          const skema = document.getElementById("mitraSkema").value;
-          const durasiEl = document.getElementById("mitraDurasi");
-          const jumlahBulan = parseInt(durasiEl.value, 10) || 1;
-          const labelDurasi =
-            durasiEl.options[durasiEl.selectedIndex].getAttribute("data-label");
-          const tanggal = document.getElementById("mitraTanggal").value;
-          const unit = document.getElementById("mitraUnit").value || "1";
-          const wa = document.getElementById("mitraWa").value.trim();
-          const alertBox = document.getElementById("alertFormMitra");
-
-          if (!nama || !usaha || !wa) {
-            alertBox.classList.remove("hidden");
-            return;
-          }
-          alertBox.classList.add("hidden");
-
-          const tarifPerBulan = 500000;
-          const totalBiaya = jumlahBulan * tarifPerBulan;
-          const totalRupiah = formatRupiah(totalBiaya);
-          const kodeUnik =
-            "MTR-2026-" + Math.floor(100000 + Math.random() * 900000);
-          const tanggalIndo = formatTanggalIndo(tanggal);
-
-          document.getElementById("outKodeMitra").textContent = kodeUnik;
-          document.getElementById("outNamaMitra").textContent = nama;
-          document.getElementById("outUsahaMitra").textContent = usaha;
-          document.getElementById("outWaMitra").textContent = wa;
-          document.getElementById("outSkemaMitra").textContent = skema;
-          document.getElementById("outTanggalMitra").textContent = tanggalIndo;
-          document.getElementById("outUnitMitra").textContent =
-            `${unit} Unit Tenda`;
-          document.getElementById("outDurasiMitra").textContent = labelDurasi;
-          document.getElementById("outTotalMitra").textContent = totalRupiah;
-
-          const pesanWa =
-            `Halo Admin TeduhAlam.id, saya ingin mendaftarkan usaha rental sebagai Mitra dengan detail berikut:\n\n` +
-            `- Kode Mitra       : ${kodeUnik}\n` +
-            `- Nama Pemilik     : ${nama}\n` +
-            `- Nama Rental      : ${usaha}\n` +
-            `- No. WhatsApp     : ${wa}\n` +
-            `- Skema Kemitraan  : ${skema}\n` +
-            `- Jumlah Unit    : ${unit} Unit Tenda\n` +
-            `- Tanggal Mulai    : ${tanggalIndo}\n` +
-            `- Durasi Sewa Web  : ${labelDurasi}\n` +
-            `- Total Biaya Sewa : ${totalRupiah} (Rp 500.000/bulan)\n\n` +
-            `Mohon bantuan untuk proses aktivasi lapak mitra. Terima kasih.`;
-
-          document.getElementById("btnKonfirmasiWaMitra").href =
-            `https://wa.me/6289637886470?text=${encodeURIComponent(pesanWa)}`;
-
-          stepForm.classList.add("hidden");
-          stepRingkasan.classList.remove("hidden");
-        };
-
-        document.addEventListener(
-          "click",
-          function (e) {
-            const btn = e.target.closest("button, a");
-            if (
-              btn &&
-              btn.textContent &&
-              btn.textContent.includes("Daftarkan Rental Saya")
-            ) {
-              e.preventDefault();
-              e.stopImmediatePropagation();
-              bukaModalDaftarMitra();
-            }
-            if (e.target === modalMitra) {
-              tutupModalDaftarMitra();
-            }
-          },
-          true,
+      function formatRupiah(value) {
+        return (
+          "Rp " + new Intl.NumberFormat("id-ID").format(Number(value) || 0)
         );
-      })();
+      }
+
+      function normalizePhone(phone) {
+        const digits = String(phone || "").replace(/\D/g, "");
+        if (digits.startsWith("0")) return "62" + digits.slice(1);
+        return digits.startsWith("62") ? digits : "62" + digits;
+      }
+
+      function copyOwnerPhone() {
+        if (STORE_PROFILE?.phone)
+          copyToClipboard(STORE_PROFILE.phone, "Nomor WhatsApp");
+      }
+
+      function copyStoreAccount() {
+        if (STORE_PROFILE?.bank_account)
+          copyToClipboard(STORE_PROFILE.bank_account, "Informasi rekening");
+      }
+
+      function escapeHTML(str) {
+        if (!str) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function formatDateShort(iso) {
+        if (!iso) return "-";
+        const [y, m, d] = iso.split("-");
+        const months = [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "Mei",
+          "Jun",
+          "Jul",
+          "Agu",
+          "Sep",
+          "Okt",
+          "Nov",
+          "Des",
+        ];
+        return `${d} ${months[parseInt(m, 10) - 1]} ${y}`;
+      }
+
+      function computeNights(startStr, endStr) {
+        if (!startStr || !endStr) return 1;
+        const start = new Date(startStr);
+        const end = new Date(endStr);
+        const diff = Math.ceil(
+          (end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24),
+        );
+        return diff >= 1 ? diff : 1;
+      }
+
+      function copyToClipboard(text, label = "Teks") {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.left = "-9999px";
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand("copy");
+          showToast(`${label} berhasil disalin`);
+        } catch (err) {
+          showToast("Gagal menyalin teks", true);
+        }
+        document.body.removeChild(textarea);
+      }
+
+      function showToast(message, isWarning = false) {
+        const container = document.getElementById("toast-container");
+        const toast = document.createElement("div");
+        toast.className = `animate-modal pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl shadow-lg text-xs font-semibold ${
+          isWarning
+            ? "bg-slate-900 text-amber-300 border border-amber-500/30"
+            : "bg-slate-900 text-white border border-[#0D9468]/40"
+        }`;
+        toast.innerHTML = `
+        <i data-lucide="${isWarning ? "alert-circle" : "check-circle-2"}" class="w-4 h-4 ${isWarning ? "text-amber-400" : "text-emerald-400"} shrink-0"></i>
+        <span>${escapeHTML(message)}</span>
+      `;
+        container.appendChild(toast);
+        lucide.createIcons();
+
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transition = "opacity 0.2s ease";
+          setTimeout(() => toast.remove(), 200);
+        }, 3000);
+      }
+
+      // =========================================================================
+      // 4. TOP NAVIGATION & MOBILE DRAWER SWITCHING
+      // =========================================================================
+
+      function toggleMobileSidebar(open) {
+        const sidebar = document.getElementById("left-sidebar");
+        const backdrop = document.getElementById("mobile-backdrop");
+        if (open) {
+          sidebar.classList.remove("translate-x-full");
+          backdrop.classList.remove("hidden");
+        } else {
+          sidebar.classList.add("translate-x-full");
+          backdrop.classList.add("hidden");
+        }
+      }
+
+      function updateOrderCountBadge() {
+        const badge = document.getElementById("sidebar-order-badge");
+        if (badge) {
+          badge.textContent = appState.orders.length;
+        }
+      }
+
+      function switchPage(page) {
+        appState.activePage = page;
+        toggleMobileSidebar(false);
+
+        const pagePesan = document.getElementById("page-pesan");
+        const pageCek = document.getElementById("page-cek");
+        const btnPesan = document.getElementById("nav-btn-pesan");
+        const btnCek = document.getElementById("nav-btn-cek");
+        const badge = document.getElementById("sidebar-order-badge");
+        const mobileSwitch = document.getElementById(
+          "mobile-quick-switch-label",
+        );
+
+        if (page === "pesan") {
+          pagePesan.classList.remove("hidden");
+          pageCek.classList.add("hidden");
+          btnPesan.className =
+            "flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#0D9468] text-white shadow-2xs transition-all cursor-pointer";
+          btnCek.className =
+            "flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-white transition-all cursor-pointer";
+          badge.className =
+            "px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-200/80 text-slate-700";
+          if (mobileSwitch) mobileSwitch.textContent = "Cek Pesanan";
+        } else {
+          pagePesan.classList.add("hidden");
+          pageCek.classList.remove("hidden");
+          btnCek.className =
+            "flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#0D9468] text-white shadow-2xs transition-all cursor-pointer";
+          btnPesan.className =
+            "flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-white transition-all cursor-pointer";
+          badge.className =
+            "px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-white text-[#0D9468]";
+          if (mobileSwitch) mobileSwitch.textContent = "Katalog Tenda";
+          renderCekPesananPage();
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        lucide.createIcons();
+      }
+
+      // =========================================================================
+      // 5. DATE SYNCHRONIZATION & COMPACT FILTER BAR
+      // =========================================================================
+
+      function initializeDefaultDates() {
+        const now = new Date();
+        const tomorrow = new Date(now);
+        tomorrow.setDate(now.getDate() + 1);
+        const dayAfter = new Date(now);
+        dayAfter.setDate(now.getDate() + 3);
+
+        const toISO = (d) => d.toISOString().split("T")[0];
+        appState.checkIn = toISO(tomorrow);
+        appState.checkOut = toISO(dayAfter);
+        appState.nights = computeNights(appState.checkIn, appState.checkOut);
+
+        document.getElementById("filter-checkin").value = appState.checkIn;
+        document.getElementById("filter-checkout").value = appState.checkOut;
+        document.getElementById("form-checkin").value = appState.checkIn;
+        document.getElementById("form-checkout").value = appState.checkOut;
+        document.getElementById("filter-nights-pill").textContent =
+          `${appState.nights} Malam`;
+      }
+
+      function syncDatesFromFilter() {
+        const inEl = document.getElementById("filter-checkin");
+        const outEl = document.getElementById("filter-checkout");
+        if (inEl.value && outEl.value && outEl.value <= inEl.value) {
+          const next = new Date(inEl.value);
+          next.setDate(next.getDate() + 1);
+          outEl.value = next.toISOString().split("T")[0];
+        }
+        appState.checkIn = inEl.value;
+        appState.checkOut = outEl.value;
+        appState.nights = computeNights(appState.checkIn, appState.checkOut);
+
+        document.getElementById("form-checkin").value = appState.checkIn;
+        document.getElementById("form-checkout").value = appState.checkOut;
+        document.getElementById("filter-nights-pill").textContent =
+          `${appState.nights} Malam`;
+        updateBookingSummary();
+      }
+
+      function syncDatesFromModal() {
+        const inEl = document.getElementById("form-checkin");
+        const outEl = document.getElementById("form-checkout");
+        if (inEl.value && outEl.value && outEl.value <= inEl.value) {
+          const next = new Date(inEl.value);
+          next.setDate(next.getDate() + 1);
+          outEl.value = next.toISOString().split("T")[0];
+        }
+        appState.checkIn = inEl.value;
+        appState.checkOut = outEl.value;
+        appState.nights = computeNights(appState.checkIn, appState.checkOut);
+
+        document.getElementById("filter-checkin").value = appState.checkIn;
+        document.getElementById("filter-checkout").value = appState.checkOut;
+        document.getElementById("filter-nights-pill").textContent =
+          `${appState.nights} Malam`;
+        updateBookingSummary();
+      }
+
+      function renderCapacityPills() {
+        const capacities = [
+          "Semua",
+          "2 Orang",
+          "4 Orang",
+          "6-8 Orang",
+          "8-10 Orang",
+        ];
+        const container = document.getElementById("capacity-pills-container");
+        container.innerHTML = capacities
+          .map((cap) => {
+            const active = appState.capacityFilter === cap;
+            return `
+          <button
+            type="button"
+            onclick="selectCapacityFilter('${cap}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              active
+                ? "bg-[#0D9468] text-white shadow-2xs"
+                : "bg-[#F8FAFC] text-slate-600 border border-slate-200 hover:bg-slate-100"
+            }"
+          >
+            ${cap}
+          </button>
+        `;
+          })
+          .join("");
+      }
+
+      function selectCapacityFilter(cap) {
+        appState.capacityFilter = cap;
+        renderCapacityPills();
+        renderTentCatalogGrid();
+      }
+
+      // =========================================================================
+      // 6. 4-COLUMN TENT CATALOG GRID
+      // =========================================================================
+
+      function renderTentCatalogGrid() {
+        const grid = document.getElementById("catalog-grid");
+        const list = appState.tents.filter((t) =>
+          appState.capacityFilter === "Semua"
+            ? true
+            : t.capacity === appState.capacityFilter,
+        );
+
+        if (list.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full bg-white rounded-3xl border border-slate-200 p-10 text-center">
+              <p class="text-sm font-bold text-slate-800">Tidak ada unit tenda untuk kapasitas ini</p>
+              <p class="text-xs text-slate-500 mt-1">Pilih kategori kapasitas lain di bilah filter atas.</p>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = list
+          .map((tent) => {
+            const isOut = tent.stock <= 0;
+            const isAmber =
+              tent.statusTone === "amber" ||
+              (tent.stock > 0 && tent.stock <= 2);
+
+            const topBadgeStyle = isOut
+              ? "bg-slate-800 text-slate-200"
+              : isAmber
+                ? "bg-amber-500 text-white"
+                : "bg-[#0D9468] text-white";
+
+            const topBadgeText = isOut
+              ? "Habis"
+              : isAmber
+                ? `Sisa ${tent.stock} Unit`
+                : `Tersedia (${tent.stock} Unit)`;
+
+            const bottomPhotoBadge = isOut
+              ? "Habis"
+              : isAmber
+                ? `Sisa ${tent.stock} Unit`
+                : tent.photoLabel;
+
+            return `
+          <article class="group bg-white rounded-3xl border border-slate-200/90 shadow-2xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden">
+            <!-- Clickable Photo Area (Opens Shopee-Style Swipeable Gallery) -->
+            <div
+              onclick="openGalleryModal(${tent.id})"
+              role="button"
+              tabindex="0"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGalleryModal(${tent.id});}"
+              aria-label="Buka galeri ${escapeHTML(tent.name)}"
+              class="relative h-52 w-full overflow-hidden bg-slate-100 cursor-pointer"
+            >
+              <img
+                src="${tent.gallery[0].url}"
+                onerror="this.src='https://placehold.co/800x600/0D9468/FFFFFF?text=${encodeURIComponent(tent.name)}'"
+                alt="${escapeHTML(tent.name)}"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-900/65 via-transparent to-slate-900/15"></div>
+
+              <!-- Top Badges: Availability & Capacity -->
+              <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-1.5">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold shadow-xs ${topBadgeStyle}">
+                  <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                  ${topBadgeText}
+                </span>
+
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/95 text-slate-800 shadow-xs">
+                  <i data-lucide="users" class="w-3 h-3 text-[#0D9468]"></i>
+                  ${escapeHTML(tent.capacity)}
+                </span>
+              </div>
+
+              <!-- Bottom Photo Label & Gallery Indicator -->
+              <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-900/80 text-emerald-300 text-[11px] font-semibold backdrop-blur-xs">
+                  ${escapeHTML(bottomPhotoBadge)}
+                </span>
+
+                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/90 group-hover:bg-[#0D9468] text-slate-800 group-hover:text-white text-[11px] font-bold shadow-xs transition-colors">
+                  <i data-lucide="images" class="w-3 h-3"></i>
+                  <span>1/${tent.gallery.length}</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-4 sm:p-5 flex-1 flex flex-col">
+              <h3 class="text-[15px] font-extrabold text-slate-900 leading-snug group-hover:text-[#0D9468] transition-colors">
+                ${escapeHTML(tent.name)}
+              </h3>
+
+              <p class="text-xs text-slate-500 mt-1.5 line-clamp-2 leading-relaxed">
+                ${escapeHTML(tent.description)}
+              </p>
+
+              <!-- Equipment Checklists -->
+              <div class="mt-3 flex flex-wrap gap-1.5">
+                ${tent.checklist
+                  .map(
+                    (item) => `
+                  <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#F8FAFC] border border-slate-200/70 text-slate-700 text-[11px] font-medium">
+                    <i data-lucide="check" class="w-3 h-3 text-[#0D9468] shrink-0"></i>
+                    ${escapeHTML(item)}
+                  </span>
+                `,
+                  )
+                  .join("")}
+              </div>
+
+              <!-- Price & Action Button -->
+              <div class="mt-auto pt-4">
+                <div class="pt-3.5 border-t border-slate-100 flex items-end justify-between gap-2">
+                  <div>
+                    <span class="block text-[10px] font-medium text-slate-400">Tarif Sewa</span>
+                    <div class="flex items-baseline gap-1">
+                      <span class="text-base sm:text-lg font-extrabold text-[#0D9468]">${formatRupiah(tent.price)}</span>
+                      <span class="text-[11px] text-slate-500">/ malam</span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    ${isOut ? "disabled" : `onclick="openBookingModal(${tent.id})"`}
+                    class="px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-all ${
+                      isOut
+                        ? "bg-slate-200 text-slate-400 cursor-not-allowed"
+                        : "bg-[#0D9468] hover:bg-[#0A7A55] active:scale-[0.98] text-white shadow-xs cursor-pointer"
+                    }"
+                  >
+                    <span>${isOut ? "Habis" : "Sewa"}</span>
+                    ${isOut ? "" : '<i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+          })
+          .join("");
+
+        lucide.createIcons();
+      }
+
+      // =========================================================================
+      // 7. SHOPEE-STYLE SWIPEABLE GALLERY MODAL
+      // =========================================================================
+
+      function openGalleryModal(tentId) {
+        const tent = appState.tents.find(
+          (t) => Number(t.id) === Number(tentId),
+        );
+        if (!tent) return;
+
+        appState.galleryTentId = tent.id;
+        appState.galleryIndex = 0;
+
+        // Render slides
+        const track = document.getElementById("shopee-track");
+        track.innerHTML = tent.gallery
+          .map(
+            (photo) => `
+        <div class="w-full h-full shrink-0 relative select-none">
+          <img
+            src="${photo.url}"
+            onerror="this.src='https://placehold.co/900x675/0D9468/FFFFFF?text=${encodeURIComponent(photo.label)}'"
+            alt="${escapeHTML(photo.label)}"
+            draggable="false"
+            class="w-full h-full object-cover pointer-events-none"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-900/45 via-transparent to-transparent pointer-events-none"></div>
+        </div>
+      `,
+          )
+          .join("");
+
+        // Render thumbnails
+        const thumbs = document.getElementById("shopee-thumbs");
+        thumbs.innerHTML = tent.gallery
+          .map(
+            (photo, idx) => `
+        <button
+          type="button"
+          onclick="goToGallerySlide(${idx})"
+          class="gallery-thumb relative rounded-xl overflow-hidden aspect-[4/3] border-2 transition-all cursor-pointer ${
+            idx === 0
+              ? "border-[#0D9468] ring-2 ring-[#0D9468]/25 opacity-100"
+              : "border-transparent opacity-65 hover:opacity-100"
+          }"
+        >
+          <img
+            src="${photo.url}"
+            onerror="this.src='https://placehold.co/240x180/0D9468/FFFFFF?text=Foto+${idx + 1}'"
+            alt="${escapeHTML(photo.label)}"
+            class="w-full h-full object-cover"
+          />
+          <span class="absolute bottom-0 inset-x-0 bg-slate-900/75 text-white text-[10px] font-semibold px-1 py-0.5 truncate">
+            ${escapeHTML(photo.label)}
+          </span>
+        </button>
+      `,
+          )
+          .join("");
+
+        // Render right side specs
+        const isOut = tent.stock <= 0;
+        const detailPane = document.getElementById("shopee-detail-pane");
+        detailPane.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${
+              isOut
+                ? "bg-slate-200 text-slate-600"
+                : "bg-[#ECFDF5] text-[#0D9468]"
+            }">
+              ${isOut ? "Stok Habis" : `Tersedia (${tent.stock} Unit)`}
+            </span>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 inline-flex items-center gap-1">
+              <i data-lucide="users" class="w-3.5 h-3.5 text-[#0D9468]"></i>
+              ${escapeHTML(tent.capacity)}
+            </span>
+          </div>
+
+          <div>
+            <h3 class="text-xl font-extrabold text-slate-900 leading-snug">${escapeHTML(tent.name)}</h3>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span class="text-2xl font-extrabold text-[#0D9468]">${formatRupiah(tent.price)}</span>
+              <span class="text-xs font-medium text-slate-500">/ malam</span>
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            ${escapeHTML(tent.description)}
+          </p>
+
+          <div>
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+              Kelengkapan Unit
+            </span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${tent.checklist
+                .map(
+                  (item) => `
+                <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F8FAFC] border border-slate-200/80 text-xs font-semibold text-slate-800">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 text-[#0D9468] shrink-0"></i>
+                  <span>${escapeHTML(item)}</span>
+                </div>
+              `,
+                )
+                .join("")}
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100">
+          <button
+            type="button"
+            ${isOut ? "disabled" : `onclick="closeGalleryModal(); openBookingModal(${tent.id})"`}
+            class="w-full py-3.5 px-5 rounded-2xl text-sm font-bold inline-flex items-center justify-center gap-2 transition-all ${
+              isOut
+                ? "bg-slate-200 text-slate-400 cursor-not-allowed"
+                : "bg-[#0D9468] hover:bg-[#0A7A55] text-white shadow-sm cursor-pointer"
+            }"
+          >
+            <i data-lucide="tent" class="w-4 h-4"></i>
+            <span>${isOut ? "Unit Sedang Habis" : "Pesan Tenda Ini"}</span>
+          </button>
+        </div>
+      `;
+
+        syncGalleryCarouselUI();
+
+        const modal = document.getElementById("gallery-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        lucide.createIcons();
+      }
+
+      function closeGalleryModal() {
+        const modal = document.getElementById("gallery-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      function goToGallerySlide(index) {
+        const tent = appState.tents.find(
+          (t) => Number(t.id) === Number(appState.galleryTentId),
+        );
+        if (!tent) return;
+        const len = tent.gallery.length;
+        appState.galleryIndex = ((index % len) + len) % len;
+        syncGalleryCarouselUI();
+      }
+
+      function stepGallery(delta) {
+        goToGallerySlide(appState.galleryIndex + delta);
+      }
+
+      function syncGalleryCarouselUI() {
+        const tent = appState.tents.find(
+          (t) => Number(t.id) === Number(appState.galleryTentId),
+        );
+        if (!tent) return;
+        const idx = appState.galleryIndex;
+
+        const track = document.getElementById("shopee-track");
+        if (track) track.style.transform = `translateX(-${idx * 100}%)`;
+
+        const counter = document.getElementById("shopee-counter");
+        if (counter)
+          counter.textContent = `${idx + 1} / ${tent.gallery.length}`;
+
+        const caption = document.getElementById("shopee-caption");
+        if (caption && tent.gallery[idx])
+          caption.textContent = tent.gallery[idx].label;
+
+        document.querySelectorAll(".gallery-thumb").forEach((btn, i) => {
+          if (i === idx) {
+            btn.className =
+              "gallery-thumb relative rounded-xl overflow-hidden aspect-[4/3] border-2 transition-all cursor-pointer border-[#0D9468] ring-2 ring-[#0D9468]/25 opacity-100";
+          } else {
+            btn.className =
+              "gallery-thumb relative rounded-xl overflow-hidden aspect-[4/3] border-2 transition-all cursor-pointer border-transparent opacity-65 hover:opacity-100";
+          }
+        });
+      }
+
+      function initCarouselSwipeGestures() {
+        const viewport = document.getElementById("shopee-viewport");
+        const track = document.getElementById("shopee-track");
+        if (!viewport || !track) return;
+
+        let dragging = false;
+        let startX = 0;
+        let deltaX = 0;
+
+        const getX = (e) =>
+          e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+
+        const handleStart = (e) => {
+          if (e.target.closest("button")) return;
+          dragging = true;
+          startX = getX(e);
+          deltaX = 0;
+          track.classList.add("dragging");
+        };
+
+        const handleMove = (e) => {
+          if (!dragging) return;
+          deltaX = getX(e) - startX;
+          const w = viewport.offsetWidth || 1;
+          const base = -appState.galleryIndex * 100;
+          const shift = (deltaX / w) * 100;
+          track.style.transform = `translateX(${base + shift}%)`;
+        };
+
+        const handleEnd = () => {
+          if (!dragging) return;
+          dragging = false;
+          track.classList.remove("dragging");
+          if (deltaX < -40) stepGallery(1);
+          else if (deltaX > 40) stepGallery(-1);
+          else syncGalleryCarouselUI();
+        };
+
+        viewport.addEventListener("touchstart", handleStart, { passive: true });
+        viewport.addEventListener("touchmove", handleMove, { passive: true });
+        viewport.addEventListener("touchend", handleEnd);
+
+        viewport.addEventListener("mousedown", handleStart);
+        window.addEventListener("mousemove", handleMove);
+        window.addEventListener("mouseup", handleEnd);
+      }
+
+      // =========================================================================
+      // 8. BOOKING MODAL, ADD-ONS (+/- COUNTERS) & REAL-TIME COST SUMMARY
+      // =========================================================================
+
+      function openBookingModal(tentId) {
+        const selected =
+          appState.tents.find((t) => Number(t.id) === Number(tentId)) ||
+          appState.tents.find((t) => t.stock > 0) ||
+          appState.tents[0];
+        if (!selected) {
+          showToast("Katalog tenda belum tersedia", true);
+          return;
+        }
+        appState.bookingTentId = selected.id;
+        appState.bookingQty = 1;
+
+        renderBookingSelectAndAddons();
+        document.getElementById("form-tent-select").value =
+          appState.bookingTentId;
+        updateBookingSummary();
+
+        const modal = document.getElementById("booking-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        lucide.createIcons();
+      }
+
+      function closeBookingModal() {
+        const modal = document.getElementById("booking-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      function renderBookingSelectAndAddons() {
+        const select = document.getElementById("form-tent-select");
+        select.innerHTML = appState.tents
+          .map(
+            (t) => `
+        <option value="${t.id}" ${t.stock <= 0 ? "disabled" : ""}>
+          ${escapeHTML(t.name)} — ${formatRupiah(t.price)}/mlm (${t.stock > 0 ? `Sisa ${t.stock}` : "Habis"})
+        </option>
+      `,
+          )
+          .join("");
+
+        const addonsContainer = document.getElementById("form-addons-list");
+        addonsContainer.innerHTML = ADDON_ITEMS.map((addon) => {
+          const count = appState.addonCounts[addon.id] || 0;
+          return `
+          <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border ${
+            count > 0
+              ? "bg-[#ECFDF5]/60 border-[#0D9468]/30"
+              : "bg-[#F8FAFC] border-slate-200/90"
+          }">
+            <div>
+              <span class="block text-xs font-bold text-slate-800">${escapeHTML(addon.name)}</span>
+              <span class="block text-[11px] font-semibold text-[#0D9468]">${formatRupiah(addon.price)} / malam</span>
+            </div>
+
+            <div class="flex items-center gap-2 bg-white px-2 py-1 rounded-lg border border-slate-200">
+              <button
+                type="button"
+                onclick="adjustAddonCount(${addon.id}, -1)"
+                class="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 flex items-center justify-center cursor-pointer"
+              >
+                -
+              </button>
+              <span class="w-5 text-center text-xs font-extrabold text-slate-900">${count}</span>
+              <button
+                type="button"
+                onclick="adjustAddonCount(${addon.id}, 1)"
+                class="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 flex items-center justify-center cursor-pointer"
+              >
+                +
+              </button>
+            </div>
+          </div>
+        `;
+        }).join("");
+      }
+
+      function onBookingTentChange(tentId) {
+        appState.bookingTentId = Number(tentId);
+        const tent = appState.tents.find(
+          (t) => Number(t.id) === Number(tentId),
+        );
+        if (tent && appState.bookingQty > tent.stock) {
+          appState.bookingQty = Math.max(1, tent.stock);
+        }
+        updateBookingSummary();
+      }
+
+      function changeBookingQty(delta) {
+        const tent = appState.tents.find(
+          (t) => Number(t.id) === Number(appState.bookingTentId),
+        );
+        if (!tent) return;
+        const next = appState.bookingQty + delta;
+        if (next < 1) return;
+        if (next > tent.stock) {
+          showToast(`Maksimal ${tent.stock} unit tersedia`, true);
+          return;
+        }
+        appState.bookingQty = next;
+        updateBookingSummary();
+      }
+
+      function adjustAddonCount(addonId, delta) {
+        const current = appState.addonCounts[addonId] || 0;
+        const next = Math.max(0, Math.min(20, current + delta));
+        appState.addonCounts[addonId] = next;
+        renderBookingSelectAndAddons();
+        updateBookingSummary();
+      }
+
+      function setPaymentScheme(scheme) {
+        appState.paymentScheme = scheme;
+        const btnDp = document.getElementById("btn-scheme-dp");
+        const btnFull = document.getElementById("btn-scheme-full");
+
+        if (scheme === "dp") {
+          btnDp.className =
+            "px-3 py-1 rounded-lg text-xs font-bold bg-[#0D9468] text-white transition-all cursor-pointer";
+          btnFull.className =
+            "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer";
+        } else {
+          btnFull.className =
+            "px-3 py-1 rounded-lg text-xs font-bold bg-[#0D9468] text-white transition-all cursor-pointer";
+          btnDp.className =
+            "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer";
+        }
+        updateBookingSummary();
+      }
+
+      function updateBookingSummary() {
+        const tent =
+          appState.tents.find(
+            (t) => Number(t.id) === Number(appState.bookingTentId),
+          ) || appState.tents[0];
+        if (!tent) {
+          document.getElementById("sum-tent-name").textContent =
+            "Belum ada unit tersedia";
+          document.getElementById("sum-tent-rate").textContent = "";
+          document.getElementById("sum-tent-img").removeAttribute("src");
+          return;
+        }
+        const nights = appState.nights;
+        const qty = appState.bookingQty;
+
+        document.getElementById("form-qty-text").textContent = qty;
+        document.getElementById("sum-nights-badge").textContent =
+          `${nights} Malam`;
+        document.getElementById("sum-tent-img").src = tent.gallery[0].url;
+        document.getElementById("sum-tent-cap").textContent = tent.capacity;
+        document.getElementById("sum-tent-name").textContent = tent.name;
+        document.getElementById("sum-tent-rate").textContent =
+          `${formatRupiah(tent.price)} / malam`;
+
+        const baseCost = tent.price * qty * nights;
+
+        let totalAddonUnits = 0;
+        let addonCostPerNight = 0;
+        ADDON_ITEMS.forEach((item) => {
+          const cnt = appState.addonCounts[item.id] || 0;
+          totalAddonUnits += cnt;
+          addonCostPerNight += cnt * item.price;
+        });
+        const totalAddonCost = addonCostPerNight * nights;
+
+        const pickupVal = Number(
+          document.getElementById("form-pickup")?.value || 0,
+        );
+        const pickupCost = Number(
+          PICKUP_OPTIONS.find((o) => Number(o.id_opsi) === pickupVal)
+            ?.biaya_tambahan || 0,
+        );
+
+        const totalCost = baseCost + totalAddonCost + pickupCost;
+        const payNow =
+          appState.paymentScheme === "dp"
+            ? Math.ceil(totalCost * 0.5)
+            : totalCost;
+        const remaining = totalCost - payNow;
+
+        document.getElementById("sum-base-label").textContent =
+          `Sewa Tenda (${qty} × ${nights} malam)`;
+        document.getElementById("sum-base-val").textContent =
+          formatRupiah(baseCost);
+
+        document.getElementById("sum-addons-label").textContent =
+          `Add-ons (${totalAddonUnits} item × ${nights} mlm)`;
+        document.getElementById("sum-addons-val").textContent =
+          formatRupiah(totalAddonCost);
+
+        document.getElementById("sum-pickup-val").textContent =
+          pickupCost > 0 ? formatRupiah(pickupCost) : "Gratis";
+        document.getElementById("sum-total-val").textContent =
+          formatRupiah(totalCost);
+
+        document.getElementById("sum-now-label").textContent =
+          appState.paymentScheme === "dp"
+            ? "Bayar Sekarang (DP 50%)"
+            : "Bayar Sekarang (Lunas 100%)";
+        document.getElementById("sum-now-val").textContent =
+          formatRupiah(payNow);
+        document.getElementById("sum-rest-val").textContent =
+          formatRupiah(remaining);
+      }
+
+      function handleReceiptFile(e) {
+        const file = e.target?.files?.[0];
+        if (!file) return;
+        if (!file.type.startsWith("image/")) {
+          showToast("Harap pilih file gambar (JPG/PNG)", true);
+          return;
+        }
+        if (file.size > 4 * 1024 * 1024) {
+          showToast("Ukuran gambar maksimal 4 MB", true);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          appState.receiptDataUrl = ev.target.result;
+          appState.receiptFileName = file.name;
+          document.getElementById("form-proof-label").textContent = file.name;
+          document.getElementById("form-proof-img").src =
+            appState.receiptDataUrl;
+          document.getElementById("form-proof-name").textContent = file.name;
+          document
+            .getElementById("form-proof-preview")
+            .classList.remove("hidden");
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function clearReceiptFile() {
+        appState.receiptDataUrl = null;
+        appState.receiptFileName = "";
+        document.getElementById("form-proof-file").value = "";
+        document.getElementById("form-proof-label").textContent =
+          "Upload Foto Bukti Transfer";
+        document.getElementById("form-proof-preview").classList.add("hidden");
+      }
+
+      // =========================================================================
+      // 9. SUBMIT ORDER -> API DATABASE + e-TIKET
+      // =========================================================================
+
+      async function submitBookingOrder(e) {
+        e.preventDefault();
+        const name = document.getElementById("form-name").value.trim();
+        const phone = document.getElementById("form-wa").value.trim();
+        const email = document
+          .getElementById("form-email")
+          .value.trim()
+          .toLowerCase();
+        const tent = appState.tents.find(
+          (t) => Number(t.id) === Number(appState.bookingTentId),
+        );
+        if (!tent) {
+          showToast("Pilih unit tenda yang tersedia", true);
+          return;
+        }
+        if (!appState.receiptDataUrl) {
+          showToast("Harap unggah foto bukti transfer", true);
+          return;
+        }
+        const optionId = Number(document.getElementById("form-pickup").value);
+        const addons = ADDON_ITEMS.map((item) => ({
+          id: Number(item.id),
+          qty: Number(appState.addonCounts[item.id] || 0),
+        })).filter((item) => item.qty > 0);
+        const payload = {
+          customer: { name, phone, email },
+          tent_id: tent.id,
+          qty: appState.bookingQty,
+          check_in: appState.checkIn,
+          check_out: appState.checkOut,
+          addons,
+          pickup_option_id: optionId,
+          payment_scheme: appState.paymentScheme === "dp" ? "dp_50" : "lunas",
+          payment_method_name: "Transfer Bank",
+          proof_data_url: appState.receiptDataUrl,
+        };
+        try {
+          const saved = await AppAPI.request("bookings", {
+            method: "POST",
+            body: payload,
+          });
+          const order = {
+            code: saved.code,
+            customer: name,
+            phone,
+            email,
+            tentName: tent.name,
+            qty: appState.bookingQty,
+            checkIn: appState.checkIn,
+            checkOut: appState.checkOut,
+            nights: appState.nights,
+            addonsSummary:
+              addons
+                .map(
+                  (a) =>
+                    `${a.qty}x ${ADDON_ITEMS.find((i) => Number(i.id) === a.id)?.name || "Add-on"}`,
+                )
+                .join(", ") || "Tidak ada",
+            pickup:
+              PICKUP_OPTIONS.find((o) => Number(o.id_opsi) === optionId)
+                ?.nama_opsi || "Pengambilan",
+            total: Number(saved.total),
+            paidAmount: Number(saved.amount_paid),
+            remainingAmount: Number(saved.total) - Number(saved.amount_paid),
+            schemeLabel:
+              appState.paymentScheme === "dp" ? "DP 50%" : "Lunas 100%",
+            statusLabel: "Menunggu Verifikasi",
+            stage: 1,
+          };
+          appState.orders = [order];
+          updateOrderCountBadge();
+          closeBookingModal();
+          openETicketModal(order);
+          showToast(`Pesanan tersimpan (${saved.code})`);
+          document.getElementById("booking-form").reset();
+          clearReceiptFile();
+          appState.addonCounts = {};
+          appState.bookingQty = 1;
+        } catch (error) {
+          showToast(error.message || "Pesanan gagal disimpan", true);
+        }
+      }
+
+      function openETicketModal(order) {
+        const card = document.getElementById("eticket-card");
+        const waText = encodeURIComponent(
+          `Halo Teduh Alam, konfirmasi pesanan tenda:\nKode Booking: ${order.code}\nNama: ${order.customer}\nUnit: ${order.tentName} (${order.qty}x)\nJadwal: ${formatDateShort(order.checkIn)} - ${formatDateShort(order.checkOut)} (${order.nights} Malam)\nPembayaran: ${order.schemeLabel} (${formatRupiah(order.paidAmount)})`,
+        );
+
+        card.innerHTML = `
+        <div class="text-center">
+          <div class="w-12 h-12 rounded-2xl bg-[#ECFDF5] text-[#0D9468] flex items-center justify-center mx-auto mb-2.5">
+            <i data-lucide="ticket-check" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-extrabold text-slate-900">e-Tiket Pemesanan</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Simpan kode booking untuk mengecek status pesanan.</p>
+        </div>
+
+        <div class="mt-4 p-3.5 rounded-2xl bg-slate-900 text-center">
+          <span class="block text-[10px] uppercase tracking-widest text-slate-400">Kode Booking</span>
+          <span class="block text-xl font-mono font-extrabold text-emerald-400 mt-0.5">${escapeHTML(order.code)}</span>
+          <button
+            type="button"
+            onclick="copyToClipboard('${order.code}', 'Kode Booking')"
+            class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 cursor-pointer"
+          >
+            <i data-lucide="copy" class="w-3 h-3"></i>
+            <span>Salin Kode</span>
+          </button>
+        </div>
+
+        <div class="mt-4 p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-200/90 space-y-2 text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-500">Penyewa</span>
+            <span class="font-bold text-slate-900">${escapeHTML(order.customer)}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Unit Tenda</span>
+            <span class="font-bold text-slate-900 text-right">${escapeHTML(order.tentName)} (${order.qty}x)</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Jadwal</span>
+            <span class="font-semibold text-slate-800">${formatDateShort(order.checkIn)} – ${formatDateShort(order.checkOut)}</span>
+          </div>
+          <div class="flex justify-between pt-2 border-t border-slate-200/80">
+            <span class="text-slate-500">Dibayar (${escapeHTML(order.schemeLabel)})</span>
+            <span class="font-extrabold text-[#0D9468]">${formatRupiah(order.paidAmount)}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Sisa Pembayaran</span>
+            <span class="font-bold text-slate-900">${formatRupiah(order.remainingAmount)}</span>
+          </div>
+        </div>
+
+        <div class="mt-5 space-y-2">
+          <a
+            href="${STORE_PROFILE?.phone ? `https://wa.me/${normalizePhone(STORE_PROFILE.phone)}?text=${waText}` : "#"}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full py-2.5 px-4 rounded-xl bg-[#0D9468] hover:bg-[#0A7A55] text-white text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors"
+          >
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>Konfirmasi ke WhatsApp Pemilik</span>
+          </a>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onclick="closeETicketModal(); switchPage('cek'); quickFilterOrder('${order.code}')"
+              class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
+            >
+              Cek Pesanan
+            </button>
+            <button
+              type="button"
+              onclick="closeETicketModal()"
+              class="py-2.5 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer"
+            >
+              Tutup
+            </button>
+          </div>
+        </div>
+      `;
+
+        const modal = document.getElementById("eticket-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        lucide.createIcons();
+      }
+
+      function closeETicketModal() {
+        const modal = document.getElementById("eticket-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      // =========================================================================
+      // 10. CEK PESANAN PAGE (SEARCH BY CODE + 4-STAGE PROGRESS)
+      // =========================================================================
+
+      function renderCekPesananPage() {
+        const quickBar = document.getElementById("cek-quick-codes");
+        quickBar.innerHTML =
+          `<span class="text-slate-400 font-medium">Kode tersimpan:</span>` +
+          appState.orders
+            .slice(0, 4)
+            .map(
+              (o) => `
+          <button
+            type="button"
+            onclick="quickFilterOrder('${o.code}')"
+            class="px-2.5 py-1 rounded-lg bg-[#F8FAFC] hover:bg-[#ECFDF5] border border-slate-200 text-slate-700 hover:text-[#0D9468] font-mono font-bold transition-colors cursor-pointer"
+          >
+            ${escapeHTML(o.code)}
+          </button>
+        `,
+            )
+            .join("");
+
+        const input = document.getElementById("cek-search-input");
+        if (!input.value.trim() && appState.orders.length > 0) {
+          input.value = appState.orders[0].code;
+        }
+        renderFilteredOrders(input.value);
+      }
+
+      function quickFilterOrder(code) {
+        const input = document.getElementById("cek-search-input");
+        input.value = code;
+        renderFilteredOrders(code);
+      }
+
+      async function handleSearchOrder(e) {
+        e.preventDefault();
+        const code = document.getElementById("cek-search-input").value.trim();
+        const container = document.getElementById("cek-results-container");
+        if (!code) {
+          container.innerHTML = "";
+          return;
+        }
+        try {
+          const row = await AppAPI.request(
+            `booking-status/${encodeURIComponent(code)}`,
+          );
+          appState.orders = [
+            {
+              code: row.kode_booking,
+              customer: row.nama_lengkap,
+              phone: row.no_whatsapp,
+              email: row.email || "-",
+              checkIn: row.tanggal_checkin,
+              checkOut: row.tanggal_checkout,
+              total: Number(row.total_tagihan),
+              paidAmount: Number(row.jumlah_dibayar_valid),
+              remainingAmount: Number(row.sisa_pembayaran),
+              statusLabel: row.nama_status,
+              schemeLabel:
+                Number(row.sisa_pembayaran) > 0 ? "DP 50%" : "Lunas 100%",
+              stage: Number(row.id_status || 1),
+              tentName: row.nama_tenda || "Unit Tenda",
+              qty: Number(row.jumlah_unit || 1),
+              nights: computeNights(row.tanggal_checkin, row.tanggal_checkout),
+              addonsSummary: row.addons_summary || "Sesuai pesanan",
+            },
+          ];
+          updateOrderCountBadge();
+          renderFilteredOrders(code);
+        } catch (error) {
+          container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center"><p class="text-sm font-bold text-slate-800">${escapeHTML(error.message)}</p><p class="text-xs text-slate-500 mt-1">Pastikan kode booking yang dimasukkan benar.</p></div>`;
+        }
+      }
+
+      function renderFilteredOrders(rawQuery) {
+        const container = document.getElementById("cek-results-container");
+        const q = (rawQuery || "").trim().toLowerCase();
+        const found = appState.orders.filter((o) => o.code.toLowerCase() === q);
+
+        if (found.length === 0) {
+          container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
+            <p class="text-sm font-bold text-slate-800">Pesanan tidak ditemukan</p>
+            <p class="text-xs text-slate-500 mt-1">Periksa kembali kode booking yang tertera pada e-tiket.</p>
+          </div>
+        `;
+          return;
+        }
+
+        const stages = [
+          "Pesanan Masuk",
+          "Verifikasi DP",
+          "Unit Siap",
+          "Selesai",
+        ];
+
+        container.innerHTML = found
+          .map((order) => {
+            const waConfirm = encodeURIComponent(
+              `Halo Pemilik Teduh Alam, saya ingin konfirmasi pesanan tenda:\nKode Booking: ${order.code}\nNama: ${order.customer}\nUnit: ${order.tentName} (${order.qty}x)`,
+            );
+
+            return `
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-5">
+            <!-- Header Row -->
+            <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-400 font-mono text-xs font-extrabold">
+                    ${escapeHTML(order.code)}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-full text-xs font-bold ${
+                    order.stage >= 2
+                      ? "bg-[#ECFDF5] text-[#0D9468]"
+                      : "bg-amber-50 text-amber-700 border border-amber-200"
+                  }">
+                    ${escapeHTML(order.statusLabel)}
+                  </span>
+                </div>
+                <h2 class="text-base font-extrabold text-slate-900 mt-2">${escapeHTML(order.customer)}</h2>
+                <p class="text-xs text-slate-500">${escapeHTML(order.phone)} • ${escapeHTML(order.email || "-")}</p>
+              </div>
+
+              <a
+                href="${STORE_PROFILE?.phone ? `https://wa.me/${normalizePhone(STORE_PROFILE.phone)}?text=${waConfirm}` : "#"}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-3.5 py-2 rounded-xl bg-[#0D9468] hover:bg-[#0A7A55] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+              >
+                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                <span>Konfirmasi WhatsApp</span>
+              </a>
+            </div>
+
+            <!-- 4-Stage Progress Tracker -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              ${stages
+                .map((label, idx) => {
+                  const isDone = idx < (order.stage || 1);
+                  const isCurrent = idx === (order.stage || 1);
+                  return `
+                  <div class="p-3 rounded-xl border ${
+                    isDone
+                      ? "bg-[#ECFDF5] border-[#0D9468]/25 text-[#065F46]"
+                      : isCurrent
+                        ? "bg-slate-900 border-slate-900 text-white"
+                        : "bg-[#F8FAFC] border-slate-200/80 text-slate-400"
+                  }">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="w-5 h-5 rounded-full text-[10px] font-extrabold flex items-center justify-center ${
+                        isDone
+                          ? "bg-[#0D9468] text-white"
+                          : isCurrent
+                            ? "bg-emerald-400 text-slate-900"
+                            : "bg-slate-200 text-slate-500"
+                      }">
+                        ${isDone ? "✓" : idx + 1}
+                      </span>
+                    </div>
+                    <span class="block text-xs font-bold">${label}</span>
+                  </div>
+                `;
+                })
+                .join("")}
+            </div>
+
+            <!-- Details & Remaining Payment -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+              <div class="p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200/80 space-y-1.5">
+                <div class="flex justify-between">
+                  <span class="text-slate-500">Unit Tenda</span>
+                  <span class="font-bold text-slate-900 text-right">${escapeHTML(order.tentName)} (${order.qty}x)</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500">Tanggal Sewa</span>
+                  <span class="font-semibold text-slate-800">${formatDateShort(order.checkIn)} – ${formatDateShort(order.checkOut)} (${order.nights} Malam)</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500">Add-ons</span>
+                  <span class="font-semibold text-slate-800 text-right">${escapeHTML(order.addonsSummary || "Tidak ada")}</span>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-[#ECFDF5]/60 border border-[#0D9468]/20 space-y-1.5">
+                <div class="flex justify-between">
+                  <span class="text-slate-600">Total Biaya Sewa</span>
+                  <span class="font-bold text-slate-900">${formatRupiah(order.total)}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-600">Sudah Dibayar (${escapeHTML(order.schemeLabel || "DP")})</span>
+                  <span class="font-extrabold text-[#0D9468]">${formatRupiah(order.paidAmount)}</span>
+                </div>
+                <div class="flex justify-between pt-1.5 border-t border-[#0D9468]/15">
+                  <span class="font-semibold text-slate-700">Sisa Pembayaran</span>
+                  <span class="font-extrabold text-slate-900">${formatRupiah(order.remainingAmount)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+          })
+          .join("");
+
+        lucide.createIcons();
+      }
+
+      // =========================================================================
+      // 11. BOOTSTRAP ON DOM READY
+      // =========================================================================
+
+      window.addEventListener("DOMContentLoaded", async () => {
+        initializeDefaultDates();
+        try {
+          const [tentRows, addonRows, pickupRows, store] = await Promise.all([
+            AppAPI.request("tents"),
+            AppAPI.request("addons"),
+            AppAPI.request("pickup-options"),
+            AppAPI.request("store"),
+          ]);
+          STORE_PROFILE = store;
+          document.getElementById("store-name").textContent =
+            store.name || "Teduh Alam";
+          document.getElementById("store-location").textContent =
+            store.location || "Alahan Panjang";
+          document.getElementById("store-phone").textContent =
+            store.phone || "Nomor kontak belum diatur";
+          document.getElementById("store-whatsapp-link").href = store.phone
+            ? `https://wa.me/${normalizePhone(store.phone)}`
+            : "#";
+          document.getElementById("store-bank-account").textContent =
+            store.bank_account || "Belum diatur";
+          document.getElementById("store-bank-holder").textContent =
+            store.bank_account
+              ? "Gunakan informasi transfer dari pemilik tenda."
+              : "Hubungi pemilik untuk informasi rekening.";
+          if (store.instagram) {
+            document.getElementById("store-instagram").textContent =
+              "@" + store.instagram.replace(/^@/, "");
+            document.getElementById("store-instagram-link").href =
+              `https://instagram.com/${encodeURIComponent(store.instagram.replace(/^@/, ""))}`;
+          } else {
+            document
+              .getElementById("store-instagram-link")
+              .classList.add("hidden");
+          }
+          appState.tents = tentRows.map((t) => ({
+            id: Number(t.id),
+            name: t.name,
+            statusText: `Tersedia (${t.stock} Unit)`,
+            statusTone: "green",
+            stock: Number(t.stock),
+            capacity: t.capacity,
+            photoLabel: "Unit Tenda",
+            price: Number(t.price),
+            description: t.description,
+            checklist: t.checklist || [],
+            gallery: t.gallery?.length
+              ? t.gallery
+              : [
+                  {
+                    label: t.name,
+                    url:
+                      t.image ||
+                      "https://placehold.co/800x600/0D9468/FFFFFF?text=Tenda",
+                  },
+                ],
+          }));
+          ADDON_ITEMS = addonRows.map((a) => ({
+            id: Number(a.id_addon),
+            name: a.nama_addon,
+            price: Number(a.harga_per_malam),
+          }));
+          PICKUP_OPTIONS = pickupRows;
+          const pickupSelect = document.getElementById("form-pickup");
+          pickupSelect.innerHTML = PICKUP_OPTIONS.map(
+            (o) =>
+              `<option value="${o.id_opsi}">${escapeHTML(o.nama_opsi)} (${formatRupiah(o.biaya_tambahan)})</option>`,
+          ).join("");
+          appState.bookingTentId = appState.tents[0]?.id ?? null;
+          appState.galleryTentId = appState.bookingTentId;
+          appState.addonCounts = Object.fromEntries(
+            ADDON_ITEMS.map((a) => [a.id, 0]),
+          );
+          renderCapacityPills();
+          renderTentCatalogGrid();
+          renderBookingSelectAndAddons();
+          updateBookingSummary();
+        } catch (error) {
+          showToast("Katalog belum bisa dimuat: " + error.message, true);
+        }
+        updateOrderCountBadge();
+        initCarouselSwipeGestures();
+        lucide.createIcons();
+      });
     </script>
   </body>
 </html>
