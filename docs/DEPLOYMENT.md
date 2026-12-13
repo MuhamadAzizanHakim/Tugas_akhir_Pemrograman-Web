@@ -7,7 +7,7 @@ Panduan ini memakai satu server PHP dengan disk persisten dan database MySQL-com
 Pilih hosting yang mendukung:
 
 - PHP versi stabil yang masih mendapat pembaruan keamanan (gunakan versi patched terbaru yang kompatibel; aplikasi memerlukan PHP 8.1+).
-- Ekstensi `pdo_mysql`, `fileinfo`, dan GD.
+- Ekstensi `pdo_mysql`, `curl`, `mbstring`, `fileinfo`, dan GD.
 - HTTPS, serta direktori disk persisten yang dapat ditulis proses PHP.
 - Document root yang dapat diarahkan langsung ke folder `public/` di proyek.
 - Koneksi keluar ke MySQL pada host dan port database.
@@ -23,6 +23,8 @@ Di panel TiDB Cloud, gunakan host, port, user, dan password yang disediakan untu
 TiDB Cloud Starter/Essential mewajibkan TLS. Dokumen resminya menyebut CA Let's Encrypt dan contoh macOS menggunakan `/etc/ssl/cert.pem` ([TLS TiDB Cloud](https://docs.pingcap.com/tidbcloud/secure-connections-to-serverless-clusters/)). Pada Linux, isi `DB_SSL_CA` dengan path bundle CA sistem yang tersedia di server, atau CA resmi dari panel. Koneksi lokal dari laptop belum membuktikan hosting produksi dapat mencapai cluster; uji dari jaringan/server hosting.
 
 Jika database aplikasi masih kosong, impor [database/schema.sql](../database/schema.sql) satu kali melalui SQL Editor TiDB atau klien MySQL. Skema itu membuat tabel dan view, termasuk `tenda.gambar_utama_url` dan `galeri_tenda.url_foto`. TiDB mendukung CHECK constraints tetapi fitur ini perlu diaktifkan; jalankan `SET SESSION tidb_enable_check_constraint = ON;` pada sesi yang sama sebelum impor dan pastikan fitur aktif ([dokumentasi constraints TiDB](https://docs.pingcap.com/tidb/stable/constraints/)). Pilih database aplikasi `db_tenda_alahan_expression` sebelum impor. Jangan mengimpor ulang pada database yang sudah berisi tabel atau data produksi; periksa skema dan buat migrasi terencana.
+
+Untuk database yang sudah digunakan, jalankan migrasi [20261213_google_customer_accounts.sql](../database/migrations/20261213_google_customer_accounts.sql) satu kali agar profil pelanggan Google dapat disimpan. Jangan impor ulang skema penuh pada database berisi data.
 
 Gunakan user aplikasi dengan hak minimum yang cukup untuk membaca dan menulis data aplikasi. Hindari memakai akun administrator database untuk koneksi web. Jangan jalankan perintah `CREATE USER` atau `GRANT` dari contoh Docker lokal pada layanan database terkelola.
 
@@ -64,9 +66,14 @@ DB_PASSWORD=password-database
 DB_SSL_REQUIRED=true
 DB_SSL_CA=/path/ke/system-ca-bundle.pem
 PUBLIC_TENANT_ID=1
+GOOGLE_CLIENT_ID=client-id-dari-google
+GOOGLE_CLIENT_SECRET=client-secret-dari-google
+GOOGLE_REDIRECT_URI=https://domain-anda.example/api/v1/auth/google/callback
 ```
 
-Ganti detail koneksi, password, dan `PUBLIC_TENANT_ID`. Untuk TiDB Cloud, TLS wajib digunakan; isi `DB_SSL_CA` dengan CA bundle yang ada pada server aplikasi (misalnya `/etc/ssl/certs/ca-certificates.crt` di banyak Linux) atau CA resmi dari panel. Aplikasi memverifikasi sertifikat server saat nilai ini disetel. Jangan menonaktifkan verifikasi sertifikat untuk mengatasi kegagalan koneksi.
+Ganti detail koneksi, password, `PUBLIC_TENANT_ID`, dan kredensial OAuth. Buat OAuth Client ID tipe **Web application** di Google Cloud Console, atur authorized redirect URI agar sama persis dengan `GOOGLE_REDIRECT_URI`, dan simpan Client ID serta Client Secret hanya di `.env` server. Untuk lokal, redirect URI dapat berupa `http://127.0.0.1:8000/api/v1/auth/google/callback`; tambahkan URI itu pada konfigurasi OAuth Google. Jangan menaruh rahasia OAuth di HTML/JavaScript atau mengirimkannya ke browser. Aplikasi meminta scope `openid email profile`, memverifikasi email Google, dan hanya menyimpan ID akun Google, email, serta nama; access token tidak disimpan.
+
+Untuk TiDB Cloud, TLS wajib digunakan; isi `DB_SSL_CA` dengan CA bundle yang ada pada server aplikasi (misalnya `/etc/ssl/certs/ca-certificates.crt` di banyak Linux) atau CA resmi dari panel. Aplikasi memverifikasi sertifikat server saat nilai ini disetel. Jangan menonaktifkan verifikasi sertifikat untuk mengatasi kegagalan koneksi.
 
 ID tenant publik adalah `id_admin` mitra yang katalog dan kontak tokonya akan ditampilkan di halaman booking. Sesudah membuat akun mitra, ambil ID-nya dari tabel `akun_admin_mitra` atau panel super admin.
 
@@ -97,8 +104,9 @@ Lakukan pemeriksaan ini dari domain produksi:
 3. Login admin, unggah satu foto JPG/PNG/WebP, dan simpan tenda. Pastikan file muncul di `storage/uploads/`, lalu periksa `tenda.gambar_utama_url` dan `galeri_tenda.url_foto` di MySQL.
 4. Buka URL foto hasil API di browser dan pastikan gambarnya dapat dimuat. Muat ulang booking dan pastikan foto tenda muncul di kartu/galeri.
 5. Buat pemesanan percobaan sesuai proses bisnis, lalu verifikasi transaksi dari dashboard.
-6. Pastikan HTTP dialihkan ke HTTPS, halaman admin memakai HTTPS, dan log produksi tidak menampilkan password/kredensial.
-7. Uji backup dan pemulihan **database dan folder `storage/uploads/` bersama-sama**. Backup database saja tidak menyertakan isi file gambar.
+6. Uji tombol **Masuk** dengan akun Google uji dan pastikan kembali ke `/booking.html`, nama/email terisi, dan profil tercatat pada `akun_pelanggan_google`.
+7. Pastikan HTTP dialihkan ke HTTPS, halaman admin memakai HTTPS, dan log produksi tidak menampilkan password/kredensial.
+8. Uji backup dan pemulihan **database dan folder `storage/uploads/` bersama-sama**. Backup database saja tidak menyertakan isi file gambar.
 
 ## Catatan desain gambar
 

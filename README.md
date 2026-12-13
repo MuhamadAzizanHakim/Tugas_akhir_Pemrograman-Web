@@ -15,6 +15,7 @@ backend/
   router.php             Router untuk server PHP lokal
 database/
   schema.sql             Struktur tabel dan view MySQL
+  migrations/            Migrasi untuk database yang sudah digunakan
   ERD.mmd                Diagram relasi
 storage/uploads/         Bukti pembayaran privat; jangan di-commit
 docs/prototypes/         Gambar prototipe visual lama
@@ -81,6 +82,7 @@ Persyaratan: Docker Desktop aktif dengan container MySQL yang meneruskan port ke
 
 - Pembuatan dan perubahan katalog tenda ditulis melalui API ke MySQL.
 - Pemesanan pelanggan membuat pelanggan, detail produk snapshot, dan pembayaran dalam satu transaksi database. Pemeriksaan stok memakai rentang tanggal dan mengunci unit saat transaksi.
+- Tombol **Masuk** memakai Google OAuth sebelum membuka checkout. Profil Google yang terverifikasi (ID akun, email, dan nama) disimpan di `akun_pelanggan_google`; access token Google tidak disimpan. Atur `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan `GOOGLE_REDIRECT_URI` di `.env` sesuai [panduan deployment](docs/DEPLOYMENT.md).
 - Verifikasi pembayaran dan pelunasan tersimpan sebagai transaksi pembayaran.
 - Akun mitra, perpanjangan, penangguhan, perubahan profil, dan penghapusan dikelola lewat API. Penghapusan permanen ikut menghapus katalog dan riwayat perpanjangan, serta ditolak bila akun memiliki pesanan agar riwayat transaksi tetap utuh. Akun yang sebelumnya dinonaktifkan tetap tersedia pada filter `Terhapus` untuk pembersihan permanen.
 - Foto bukti pembayaran dan foto katalog tenda disimpan di `storage/uploads/`; database menyimpan path berkas pada `pembayaran.bukti_transfer_url` dan `tenda.gambar_utama_url` serta galeri tenda. Pastikan folder `storage/uploads/` dapat ditulis PHP dan tetap tersedia di hosting.

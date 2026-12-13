@@ -2220,10 +2220,25 @@
 
       window.addEventListener("DOMContentLoaded", async () => {
         initializeDefaultDates();
+        const authError = new URLSearchParams(window.location.search).get("auth_error");
+        const authErrorMessages = {
+          google_config: "Google Sign-In belum dikonfigurasi. Hubungi pengelola situs.",
+          google_failed: "Masuk dengan Google gagal atau dibatalkan. Silakan coba lagi.",
+          google_storage: "Akun Google berhasil diverifikasi, tetapi datanya gagal disimpan.",
+        };
+        if (authError) {
+          showToast(authErrorMessages[authError] || "Masuk dengan Google gagal.", true);
+          window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+        }
         try {
-          const [tentRows, addonRows, pickupRows, store] = await Promise.all([
-            AppAPI.request("tents"), AppAPI.request("addons"), AppAPI.request("pickup-options"), AppAPI.request("store"),
+          const [tentRows, addonRows, pickupRows, store, customer] = await Promise.all([
+            AppAPI.request("tents"), AppAPI.request("addons"), AppAPI.request("pickup-options"),
+            AppAPI.request("store"), AppAPI.customer(),
           ]);
+          if (customer) {
+            document.getElementById("form-name").value = customer.name || "";
+            document.getElementById("form-email").value = customer.email || "";
+          }
           STORE_PROFILE = store;
           document.getElementById("store-name").textContent = store.name || "Tenda Alahan";
           document.getElementById("store-location").textContent = store.location || "";

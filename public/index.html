@@ -35,7 +35,6 @@
     <style>
       body {
         color: #0c2118;
-        /* Latar belakang pemandangan pegunungan langsung untuk seluruh halaman (Fixed Parallax) */
         background-image:
           linear-gradient(
             to bottom,
@@ -49,7 +48,6 @@
         background-repeat: no-repeat;
       }
 
-      /* Efek Glossy / Glassmorphism Transparan agar Pemandangan Gunung Terlihat di Baliknya */
       .glossy-panel {
         background: linear-gradient(
           135deg,
@@ -143,7 +141,6 @@
         transform: translateY(-1px);
       }
 
-      /* Susun semua kartu tenda (blok 1 - 6) berjejer ke samping dalam 1 baris */
       div:has(> .product-card) {
         display: flex !important;
         flex-wrap: nowrap !important;
@@ -154,7 +151,6 @@
         scroll-behavior: smooth;
       }
 
-      /* Tampilan bilah geser (scrollbar) horizontal agar rapi */
       div:has(> .product-card)::-webkit-scrollbar {
         height: 8px;
       }
@@ -170,7 +166,6 @@
         background: rgba(27, 67, 50, 0.75);
       }
 
-      /* Lebar tiap kartu tetap proporsional + efek timbul saat disentuh kursor */
       .product-card {
         min-width: 280px !important;
         max-width: 285px !important;
@@ -189,96 +184,191 @@
       .product-card:hover img {
         transform: scale(1.06) !important;
       }
+
+      .login-showcase {
+        position: relative;
+        width: 100%;
+      }
+
+      @media (min-width: 768px) {
+        .login-showcase {
+          min-height: min(78vh, 620px);
+        }
+
+        #mockupHp1,
+        #mockupHp2 {
+          position: absolute;
+        }
+
+        #mockupHp1 {
+          left: 0;
+          bottom: 0;
+        }
+
+        #mockupHp2 {
+          top: 0;
+          right: 0;
+        }
+      }
+
+      /* === ANIMASI MOCKUP HP PADA MODAL LOGIN === */
+      @keyframes cinematicPhoneLeft {
+        0% {
+          opacity: 0;
+          transform: translate3d(-48px, 72px, 0) scale(0.94);
+        }
+        100% {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) scale(1);
+        }
+      }
+
+      @keyframes cinematicPhoneRight {
+        0% {
+          opacity: 0;
+          transform: translate3d(48px, -72px, 0) scale(0.94);
+        }
+        100% {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) scale(1);
+        }
+      }
+
+      @keyframes cinematicLoginCard {
+        0% {
+          opacity: 0;
+          transform: translate3d(0, 75px, 0) scale(0.93);
+        }
+        100% {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) scale(1);
+        }
+      }
+
+      @keyframes gentleFloat {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-7px);
+        }
+      }
+
+      .animate-phone-left {
+        animation:
+          cinematicPhoneLeft 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+          gentleFloat 5s ease-in-out 1.2s infinite;
+      }
+
+      .animate-phone-right {
+        animation:
+          cinematicPhoneRight 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both,
+          gentleFloat 5s ease-in-out 1.32s infinite;
+      }
+
+      .animate-login-card {
+        animation: cinematicLoginCard 1.2s cubic-bezier(0.16, 1, 0.3, 1)
+          forwards;
+      }
     </style>
   </head>
   <body class="antialiased text-brand-dark flex flex-col min-h-screen">
-    <!-- NAVBAR CLEAN & GLOSSY -->
+    <!-- NAVBAR MINIMALIS -->
     <header
-      class="sticky top-0 z-40 bg-white/75 backdrop-blur-xl border-b border-white/70 shadow-sm"
+      id="mainNavbar"
+      class="fixed top-0 left-0 right-0 z-40 transition-all duration-300 bg-transparent"
     >
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center h-20 gap-4">
-          <!-- Logo -->
-          <a href="#" class="flex items-center gap-2.5 shrink-0">
-            <div
-              class="w-10 h-10 bg-gradient-to-br from-brand-green to-brand-dark rounded-xl flex items-center justify-center text-white shadow-md ring-1 ring-white/30"
-            >
-              <svg
-                class="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
+          <!-- Kiri: Logo + Menu Minimalis (Cara Sewa & Kontak) -->
+          <div class="flex items-center gap-8 sm:gap-12">
+            <a href="#" class="flex items-center gap-2.5 shrink-0">
+              <div
+                class="w-10 h-10 bg-white/15 backdrop-blur-md rounded-xl flex items-center justify-center text-white shadow-md ring-1 ring-white/30"
               >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2.2"
-                  d="M12 3L2 21h20L12 3zm0 5.5L17.5 19h-11L12 8.5z"
-                />
-              </svg>
-            </div>
-            <span
-              class="text-xl sm:text-2xl font-extrabold tracking-tight text-brand-green whitespace-nowrap"
-            >
-              teduhalam<span class="text-brand-orange">.id</span>
-            </span>
-          </a>
+                <svg
+                  class="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2.2"
+                    d="M12 3L2 21h20L12 3zm0 5.5L17.5 19h-11L12 8.5z"
+                  />
+                </svg>
+              </div>
+              <span
+                class="text-xl sm:text-2xl font-extrabold tracking-tight text-white whitespace-nowrap drop-shadow-sm"
+              >
+                teduhalam<span class="text-brand-orange">.id</span>
+              </span>
+            </a>
 
-          <!-- Menu Desktop -->
-          <nav
-            class="hidden lg:flex items-center gap-6 text-sm font-semibold text-gray-800 whitespace-nowrap"
-          >
-            <a href="#katalog" class="hover:text-brand-orange transition"
-              >Sewa Tenda</a
+            <nav
+              class="flex items-center gap-6 sm:gap-10 text-sm sm:text-base font-semibold text-white whitespace-nowrap"
             >
-            <a href="#cara-kerja" class="hover:text-brand-orange transition"
-              >Cara Sewa</a
-            >
-            <a href="#simulator" class="hover:text-brand-orange transition"
-              >Simulator Paket</a
-            >
-            <a href="#destinasi" class="hover:text-brand-orange transition"
-              >Spot Kemping</a
-            >
-            <a href="#faq" class="hover:text-brand-orange transition">FAQ</a>
-          </nav>
+              <a
+                href="#cara-kerja"
+                class="hover:text-amber-200 transition drop-shadow-sm"
+                >Cara Sewa</a
+              >
+              <a
+                href="#kontak"
+                class="hover:text-amber-200 transition drop-shadow-sm"
+                >Kontak</a
+              >
+            </nav>
+          </div>
 
-          <!-- Tombol Aksi Kanan -->
-          <div
-            class="flex items-center gap-2 sm:gap-2.5 shrink-0 whitespace-nowrap"
-          >
+          <!-- Kanan: Tombol Admin dan Masuk dengan Google -->
+          <div class="flex items-center gap-5 sm:gap-7 shrink-0">
             <button
+              type="button"
               onclick="bukaModalAdmin()"
-              class="glossy-pill flex items-center gap-1.5 text-xs sm:text-sm font-bold text-brand-green hover:text-brand-orange px-3.5 py-2.5 rounded-xl"
+              aria-label="Masuk ke portal Admin"
+              class="flex items-center gap-2 text-sm sm:text-base font-bold text-white hover:text-amber-200 transition drop-shadow-sm"
             >
               <svg
-                class="w-4 h-4 shrink-0"
-                fill="none"
-                stroke="currentColor"
+                class="w-4 h-4 sm:w-5 sm:h-5 fill-current"
                 viewBox="0 0 24 24"
               >
                 <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                  d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z"
                 />
               </svg>
-              <span>Login Admin</span>
+              <span>Admin</span>
             </button>
 
             <a
-              href="#mitra"
-              class="hidden sm:inline-flex glossy-pill text-sm font-bold text-brand-green px-4 py-2.5 rounded-xl hover:text-brand-orange"
+              href="/api/v1/auth/google"
+              aria-label="Masuk dengan Google untuk membuka checkout"
+              title="Masuk dengan Google untuk membuka checkout"
+              class="relative h-11 sm:h-12 px-3 sm:px-4 bg-white hover:bg-gray-50 rounded-2xl shadow-lg flex items-center gap-2 text-gray-900 transition hover:scale-105"
             >
-              Jadi Mitra
-            </a>
-
-            <a
-              href="#katalog"
-              class="btn-glossy-orange text-xs sm:text-sm font-bold text-white px-4 sm:px-5 py-2.5 rounded-xl transition"
-            >
-              Sewa Sekarang
+              <svg
+                class="w-5 h-5 sm:w-6 sm:h-6 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
+                />
+              </svg>
+              <span class="text-sm sm:text-base font-bold">Masuk</span>
+              <span
+                id="cartBadge"
+                class="absolute -top-1.5 -right-1.5 min-w-[22px] h-[22px] px-1 bg-[#D94343] text-white text-xs font-extrabold rounded-full flex items-center justify-center shadow"
+              >
+                0
+              </span>
             </a>
           </div>
         </div>
@@ -294,12 +384,12 @@
           class="w-full h-full object-cover object-center scale-105"
         />
         <div
-          class="absolute inset-0 bg-gradient-to-b from-brand-dark/65 via-brand-dark/40 to-transparent"
+          class="absolute inset-0 bg-gradient-to-b from-[#0a233d]/80 via-brand-dark/45 to-transparent"
         ></div>
       </div>
 
       <div
-        class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-36 sm:pt-28 sm:pb-44 text-center"
+        class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-36 sm:pt-40 sm:pb-44 text-center"
       >
         <span
           class="glossy-dark inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold text-amber-100 mb-6"
@@ -435,7 +525,6 @@
           </h2>
         </div>
 
-        <!-- Kotak / Pill Pilihan Kategori Glossy -->
         <div class="flex flex-wrap gap-2.5" id="filterButtons">
           <button
             onclick="filterKategori('all', this)"
@@ -464,7 +553,6 @@
         </div>
       </div>
 
-      <!-- Bar Kontrol Geser Kiri / Kanan Halus untuk Katalog Horizontal -->
       <div class="flex items-center justify-between gap-3 mb-2">
         <p
           class="text-xs font-semibold text-brand-green/80 flex items-center gap-1.5"
@@ -521,7 +609,6 @@
         </div>
       </div>
 
-      <!-- Baris Produk Geser Horizontal (Target div:has(> .product-card)) -->
       <div id="gridProduk" class="px-1">
         <!-- Kartu Produk 1 -->
         <div
@@ -819,7 +906,7 @@
           </div>
         </div>
 
-        <!-- Kartu Produk 6 (Tambahan Baru 1) -->
+        <!-- Kartu Produk 6 -->
         <div
           class="product-card glossy-card rounded-3xl overflow-hidden flex flex-col justify-between"
           data-kategori="keluarga"
@@ -876,7 +963,7 @@
           </div>
         </div>
 
-        <!-- Kartu Produk 7 (Tambahan Baru 2) -->
+        <!-- Kartu Produk 7 -->
         <div
           class="product-card glossy-card rounded-3xl overflow-hidden flex flex-col justify-between"
           data-kategori="glamping"
@@ -1346,7 +1433,7 @@
           </summary>
           <p class="text-sm text-gray-700 mt-3 leading-relaxed">
             Pemilik usaha rental tenda dapat mengakses Dashboard Mitra melalui
-            tombol <strong>Login Admin</strong> di bagian atas halaman untuk
+            tombol <strong>Admin</strong> di bagian kanan atas halaman untuk
             mengelola daftar inventaris tenda, harga sewa, dan pesanan pelanggan
             secara mandiri.
           </p>
@@ -1354,8 +1441,9 @@
       </div>
     </section>
 
-    <!-- FOOTER -->
+    <!-- FOOTER / KONTAK -->
     <footer
+      id="kontak"
       class="bg-brand-dark/95 backdrop-blur-lg text-white pt-16 pb-12 border-t border-white/15 mt-auto"
     >
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1405,25 +1493,29 @@
             <h4
               class="font-bold text-sm uppercase tracking-wider text-gray-300 mb-3"
             >
-              Akses Mitra & Admin
+              Kontak & Mitra
             </h4>
             <ul class="space-y-2 text-sm text-gray-400">
+              <li>
+                <a
+                  href="https://wa.me/6289637886470?text=Halo%20Admin%20TeduhAlam,%20saya%20ingin%20bertanya"
+                  target="_blank"
+                  class="hover:text-brand-orange transition font-semibold"
+                >
+                  WhatsApp: +62 896-3788-6470
+                </a>
+              </li>
               <li>
                 <button
                   onclick="bukaModalAdmin()"
                   class="hover:text-brand-orange transition font-semibold text-left"
                 >
-                  Login Dashboard Admin
+                  Masuk Dashboard Admin
                 </button>
               </li>
               <li>
                 <a href="#mitra" class="hover:text-white transition"
                   >Daftar Jadi Mitra</a
-                >
-              </li>
-              <li>
-                <a href="#faq" class="hover:text-white transition"
-                  >Syarat & Ketentuan</a
                 >
               </li>
             </ul>
@@ -1438,7 +1530,7 @@
       </div>
     </footer>
 
-    <!-- TOMBOL FLOATING WHATSAPP CS (NOMOR SULTHAN) -->
+    <!-- TOMBOL FLOATING WHATSAPP CS -->
     <a
       href="https://wa.me/6289637886470?text=Halo%20Admin%20TeduhAlam,%20saya%20ingin%20tanya%20ketersediaan%20tenda"
       target="_blank"
@@ -1552,80 +1644,113 @@
       </div>
     </div>
 
-    <!-- MODAL LOGIN ADMIN / MITRA GLOSSY -->
+    <!-- MODAL LOGIN ADMIN / MITRA DENGAN 2 MOCKUP HP -->
     <div
       id="modalLoginAdmin"
-      class="fixed inset-0 z-50 hidden bg-black/55 backdrop-blur-md flex items-center justify-center p-4"
+      onclick="if (event.target === this) tutupModalAdmin();"
+      class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-md flex items-center justify-center p-4 overflow-hidden"
     >
       <div
-        class="glossy-panel bg-white/95 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative"
+        class="login-showcase flex items-center justify-center max-w-6xl w-full pointer-events-none"
       >
-        <button
-          onclick="tutupModalAdmin()"
-          class="absolute top-5 right-5 text-gray-500 hover:text-gray-800 font-bold text-lg"
+        <!-- ELEMEN HP 1 (SISI KIRI, MENGHADAP KE KANAN / KOTAK LOGIN) -->
+        <div
+          id="mockupHp1"
+          class="hidden md:flex items-center justify-center shrink-0 pointer-events-none select-none"
         >
-          ✕
-        </button>
-
-        <div class="text-center mb-6">
-          <span
-            class="inline-block px-3 py-1 bg-brand-green/10 text-brand-green text-xs font-bold rounded-full mb-2"
-          >
-            Portal Mitra & Pengelola
-          </span>
-          <h3 class="text-2xl font-extrabold text-brand-dark">
-            Login Dashboard Admin
-          </h3>
-          <p class="text-xs text-gray-500 mt-1">
-            Kelola stok tenda, pesanan masuk, dan laporan transaksi.
-          </p>
+          <img
+            src="hp1.webp"
+            alt="Tampilan Aplikasi TeduhAlam HP 1"
+            class="w-[180px] lg:w-[270px] xl:w-[300px] h-auto object-contain drop-shadow-[0_28px_40px_rgba(0,0,0,0.65)]"
+          />
         </div>
 
-        <form onsubmit="prosesLoginAdmin(event)" class="space-y-4">
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1"
-              >Username / Email Admin</label
-            >
-            <input
-              type="text"
-              id="adminUser"
-              required
-              placeholder="admin"
-              class="w-full px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-sm focus:ring-2 focus:ring-brand-green focus:outline-none"
-            />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1"
-              >Password</label
-            >
-            <input
-              type="password"
-              id="adminPass"
-              required
-              placeholder="•••••"
-              class="w-full px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-sm focus:ring-2 focus:ring-brand-green focus:outline-none"
-            />
-          </div>
-
-          <p
-            id="pesanErrorAdmin"
-            class="text-xs text-red-600 hidden font-semibold"
-          >
-            Nama pengguna atau kata sandi tidak cocok, atau akun tidak aktif.
-          </p>
-
-          <button
-            type="submit"
-            class="w-full py-3 bg-gradient-to-r from-brand-green to-brand-dark hover:opacity-95 text-white font-bold rounded-xl transition shadow-lg"
-          >
-            Masuk ke Dashboard Admin
-          </button>
-        </form>
-
+        <!-- KARTU LOGIN DASHBOARD ADMIN (UKURAN & FONT DIPERKECIL PROPORSIONAL) -->
         <div
-          class="mt-4 p-3 rounded-xl bg-brand-sand/80 text-center text-xs text-gray-600 border border-brand-green/10"
+          id="cardLoginAdmin"
+          class="pointer-events-auto bg-white/95 backdrop-blur-xl rounded-[26px] max-w-[330px] w-full p-5 sm:p-6 shadow-2xl border border-white/80 relative z-10"
         >
-          Masuk menggunakan akun yang dibuat oleh administrator sistem.
+          <button
+            type="button"
+            onclick="tutupModalAdmin()"
+            aria-label="Tutup Login"
+            class="absolute top-3.5 right-3.5 w-7 h-7 rounded-full hover:bg-gray-100 text-gray-500 hover:text-gray-800 flex items-center justify-center text-sm transition"
+          >
+            ✕
+          </button>
+
+          <div class="text-center mb-4">
+            <span
+              class="inline-block px-2.5 py-0.5 bg-brand-green/10 text-brand-green text-[10px] font-bold rounded-full mb-1.5"
+            >
+              Portal Mitra & Pengelola
+            </span>
+            <h3 class="text-lg font-extrabold text-brand-dark tracking-tight">
+              Login Dashboard Admin
+            </h3>
+            <p class="text-[11px] text-gray-500 mt-0.5 leading-snug">
+              Kelola stok tenda, pesanan masuk, dan laporan transaksi.
+            </p>
+          </div>
+
+          <form onsubmit="prosesLoginAdmin(event)" class="space-y-3">
+            <div>
+              <label class="block text-[11px] font-bold text-gray-700 mb-1"
+                >Username / Email Admin</label
+              >
+              <input
+                type="text"
+                id="adminUser"
+                required
+                placeholder="admin"
+                class="w-full px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-xs focus:ring-2 focus:ring-brand-green focus:outline-none"
+              />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-700 mb-1"
+                >Password</label
+              >
+              <input
+                type="password"
+                id="adminPass"
+                required
+                placeholder="•••••"
+                class="w-full px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-xs focus:ring-2 focus:ring-brand-green focus:outline-none"
+              />
+            </div>
+
+            <p
+              id="pesanErrorAdmin"
+              class="text-[11px] text-red-600 hidden font-semibold"
+            >
+              Nama pengguna atau kata sandi tidak cocok, atau akun tidak aktif.
+            </p>
+
+            <button
+              type="submit"
+              class="w-full py-2.5 bg-gradient-to-r from-brand-green to-brand-dark hover:opacity-95 text-white text-xs font-bold rounded-xl transition shadow-md"
+            >
+              Masuk ke Dashboard Admin
+            </button>
+          </form>
+
+          <div
+            class="mt-3 p-2.5 rounded-xl bg-brand-sand/85 text-center text-[10px] text-gray-600 border border-brand-green/10 leading-relaxed"
+          >
+            Masuk menggunakan akun yang dibuat oleh administrator sistem.
+          </div>
+        </div>
+
+        <!-- ELEMEN HP 2 (SISI KANAN, MENGHADAP KE KIRI / KOTAK LOGIN) -->
+        <div
+          id="mockupHp2"
+          class="hidden md:flex items-center justify-center shrink-0 pointer-events-none select-none"
+        >
+          <img
+            src="hp2.webp"
+            alt="Tampilan Aplikasi TeduhAlam HP 2"
+            class="w-[180px] lg:w-[270px] xl:w-[300px] h-auto object-contain drop-shadow-[0_28px_40px_rgba(0,0,0,0.65)]"
+          />
         </div>
       </div>
     </div>
@@ -1635,6 +1760,23 @@
     <script>
       let hargaSatuanAktif = 0;
       let namaProdukAktif = "";
+      let jumlahKeranjang = 0;
+
+      window.addEventListener("scroll", () => {
+        const nav = document.getElementById("mainNavbar");
+        if (!nav) return;
+        if (window.scrollY > 40) {
+          nav.classList.add("bg-[#0a233d]/90", "backdrop-blur-md", "shadow-md");
+          nav.classList.remove("bg-transparent");
+        } else {
+          nav.classList.remove(
+            "bg-[#0a233d]/90",
+            "backdrop-blur-md",
+            "shadow-md",
+          );
+          nav.classList.add("bg-transparent");
+        }
+      });
 
       function geserKatalog(arah) {
         const grid = document.getElementById("gridProduk");
@@ -1742,11 +1884,31 @@
 
       function konfirmasiBooking(e) {
         e.preventDefault();
-        window.location.href = "/booking.html";
+        jumlahKeranjang += 1;
+        const badge = document.getElementById("cartBadge");
+        if (badge) badge.innerText = jumlahKeranjang;
+        window.location.href = "/api/v1/auth/google";
       }
 
       function bukaModalAdmin() {
-        document.getElementById("modalLoginAdmin").classList.remove("hidden");
+        const modal = document.getElementById("modalLoginAdmin");
+        const hp1 = document.getElementById("mockupHp1");
+        const hp2 = document.getElementById("mockupHp2");
+        const card = document.getElementById("cardLoginAdmin");
+
+        // Reset animasi agar selalu berputar sinematik 1,5 detik dari bawah ke atas setiap dibuka
+        hp1.classList.remove("animate-phone-left");
+        hp2.classList.remove("animate-phone-right");
+        card.classList.remove("animate-login-card");
+
+        modal.classList.remove("hidden");
+
+        // Trigger reflow browser
+        void modal.offsetWidth;
+
+        hp1.classList.add("animate-phone-left");
+        hp2.classList.add("animate-phone-right");
+        card.classList.add("animate-login-card");
       }
 
       function tutupModalAdmin() {
@@ -1761,20 +1923,38 @@
         try {
           const result = await AppAPI.login(user, pass);
           err.classList.add("hidden");
-          window.location.href = result.user.role === "super_admin" ? "/admin/accounts.html" : "/admin/";
+          window.location.href =
+            result.user.role === "super_admin"
+              ? "/admin/accounts.html"
+              : "/admin/";
         } catch {
           err.classList.remove("hidden");
         }
       }
+
       function escapeCatalogText(value) {
-        return String(value || "").replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[char]));
+        return String(value || "").replace(
+          /[&<>"']/g,
+          (char) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[char],
+        );
       }
+
       window.addEventListener("DOMContentLoaded", async () => {
         try {
           const tents = await AppAPI.request("tents");
           const grid = document.getElementById("gridProduk");
           if (!grid) return;
-          grid.innerHTML = tents.map((tent) => `
+          grid.innerHTML =
+            tents
+              .map(
+                (tent) => `
             <article class="product-card min-w-[260px] overflow-hidden rounded-2xl border border-brand-sand bg-white shadow-sm" data-kategori="${Number(tent.capacity.includes("2")) ? "solo" : "keluarga"}">
               <img src="${escapeCatalogText(tent.image || "https://placehold.co/600x400/065f46/ffffff?text=Tenda")}" alt="${escapeCatalogText(tent.name)}" class="h-44 w-full object-cover" />
               <div class="p-4">
@@ -1782,15 +1962,21 @@
                 <h3 class="mt-2 font-bold text-brand-dark">${escapeCatalogText(tent.name)}</h3>
                 <p class="mt-1 line-clamp-2 text-xs text-brand-muted">${escapeCatalogText(tent.description)}</p>
                 <p class="mt-3 font-extrabold text-brand-green">Rp ${Number(tent.price).toLocaleString("id-ID")} <span class="text-xs font-normal">/ malam</span></p>
-                <button type="button" onclick="window.location.href='/booking.html'" class="mt-3 rounded-xl bg-brand-green px-4 py-2 text-xs font-bold text-white">Pesan unit</button>
+                <button type="button" onclick="window.location.href='/api/v1/auth/google'" class="mt-3 rounded-xl bg-brand-green px-4 py-2 text-xs font-bold text-white">Pesan unit</button>
               </div>
-            </article>`).join("") || '<p class="p-6 text-sm text-slate-500">Belum ada unit tersedia. Silakan cek kembali nanti.</p>';
+            </article>`,
+              )
+              .join("") ||
+            '<p class="p-6 text-sm text-slate-500">Belum ada unit tersedia. Silakan cek kembali nanti.</p>';
         } catch (error) {
           const grid = document.getElementById("gridProduk");
-          if (grid) grid.innerHTML = '<p class="p-6 text-sm text-slate-500">Katalog belum dapat dimuat. Pastikan server dan database aktif.</p>';
+          if (grid)
+            grid.innerHTML =
+              '<p class="p-6 text-sm text-slate-500">Katalog belum dapat dimuat. Pastikan server dan database aktif.</p>';
         }
       });
     </script>
+
     <!-- === MODAL PENDAFTARAN MITRA 2 LANGKAH - HIJAU GELAP (TEDUHALAM.ID) === -->
     <style>
       @keyframes modalPop {
@@ -1850,7 +2036,6 @@
       <div
         class="mitra-modal-box bg-white w-full max-w-md rounded-3xl shadow-2xl p-5 sm:p-7 relative my-auto"
       >
-        <!-- Tombol Tutup (X) -->
         <button
           type="button"
           onclick="tutupModalDaftarMitra()"
@@ -1875,7 +2060,6 @@
             menit.
           </p>
 
-          <!-- Peringatan Validasi Inline -->
           <div
             id="alertFormMitra"
             class="hidden mt-2.5 p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium"
@@ -1933,7 +2117,6 @@
               </select>
             </div>
 
-            <!-- Pilihan Baru: Jangka Waktu Sewa Lapak -->
             <div>
               <label class="block text-xs font-bold text-[#132A1E] mb-1"
                 >Jangka Waktu Sewa Lapak (Rp 500.000 / bulan)</label
@@ -2034,7 +2217,6 @@
             Kode Mitra: <span id="outKodeMitra">MTR-2026-000000</span>
           </p>
 
-          <!-- Kotak Rincian Bergaya Struk Digital -->
           <div
             class="mitra-receipt-box mt-4 rounded-2xl p-4 text-left space-y-2 text-xs sm:text-sm"
           >
@@ -2131,7 +2313,6 @@
             ke Admin TeduhAlam.id untuk aktivasi akun & verifikasi pembayaran.
           </p>
 
-          <!-- Tombol Aksi Langkah 2 -->
           <div class="mt-3.5 space-y-2">
             <a
               id="btnKonfirmasiWaMitra"
@@ -2181,16 +2362,7 @@
 
         window.alihKeLoginAdmin = function () {
           tutupModalDaftarMitra();
-          const semuaTombol = document.querySelectorAll("button, a");
-          for (const el of semuaTombol) {
-            if (
-              el.textContent &&
-              el.textContent.trim().includes("Login Admin")
-            ) {
-              el.click();
-              break;
-            }
-          }
+          bukaModalAdmin();
         };
 
         function formatTanggalIndo(dateStr) {

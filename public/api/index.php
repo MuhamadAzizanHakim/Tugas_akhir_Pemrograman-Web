@@ -4,10 +4,58 @@ require_once __DIR__ . '/../../backend/src/bootstrap.php';
 
 session_name('teduhalam_session');
 $isHttps=isset($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!==''&&strtolower((string)$_SERVER['HTTPS'])!=='off';
-session_set_cookie_params(['httponly'=>true,'secure'=>$isHttps,'samesite'=>'Strict','path'=>'/']);
+session_set_cookie_params(['httponly'=>true,'secure'=>$isHttps,'samesite'=>'Lax','path'=>'/']);
 session_start();
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
+
+function googleOAuthConfig(): ?array
+{
+    $clientId = trim((string)(getenv('GOOGLE_CLIENT_ID') ?: ''));
+    $clientSecret = trim((string)(getenv('GOOGLE_CLIENT_SECRET') ?: ''));
+    $redirectUri = trim((string)(getenv('GOOGLE_REDIRECT_URI') ?: ''));
+    if ($clientId === '' || $clientSecret === '' || $redirectUri === '') return null;
+    return ['client_id'=>$clientId,'client_secret'=>$clientSecret,'redirect_uri'=>$redirectUri];
+}
+
+function googleOAuthRequest(string $url, array $headers, ?array $form = null): array
+{
+    $curl = curl_init($url);
+    if ($curl === false) throw new RuntimeException('Tidak dapat memulai koneksi Google.');
+    $options = [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT => 15,
+        CURLOPT_SSL_VERIFYHOST => 2,
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_HTTPHEADER => $headers,
+    ];
+    if ($form !== null) {
+        $options[CURLOPT_POST] = true;
+        $options[CURLOPT_POSTFIELDS] = http_build_query($form, '', '&', PHP_QUERY_RFC3986);
+    }
+    curl_setopt_array($curl, $options);
+    $body = curl_exec($curl);
+    $status = (int)curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+    $error = curl_error($curl);
+    curl_close($curl);
+    if (!is_string($body)) throw new RuntimeException('Koneksi ke Google gagal: ' . $error);
+    if ($status < 200 || $status >= 300) throw new RuntimeException('Google menolak permintaan autentikasi.');
+    try {
+        $result = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
+    } catch (JsonException $error) {
+        throw new RuntimeException('Respons Google tidak valid.', 0, $error);
+    }
+    if (!is_array($result)) throw new RuntimeException('Respons Google tidak valid.');
+    return $result;
+}
+
+function redirectToGoogleLoginError(string $code): never
+{
+    header('Location: /booking.html?auth_error=' . rawurlencode($code), true, 303);
+    exit;
+}
 
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 $segments = array_values(array_filter(explode('/', trim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/'))));
@@ -16,9 +64,102 @@ $path = implode('/', $route);
 $data = in_array($method, ['POST','PUT','PATCH','DELETE'], true) ? requestData() : [];
 
 try {
+    if ($method === 'GET' && $path === 'auth/google') {
+        $config = googleOAuthConfig();
+        if (!$config) redirectToGoogleLoginError('google_config');
+        if (!empty($_SESSION['customer'])) {
+            header('Location: /booking.html', true, 303);
+            exit;
+        }
+        $state = bin2hex(random_bytes(32));
+        $verifier = rtrim(strtr(base64_encode(random_bytes(64)), '+/', '-_'), '=');
+        $_SESSION['google_oauth'] = [
+            'state'=>$state,
+            'verifier'=>$verifier,
+            'expires_at'=>time()+600,
+        ];
+        $challenge = rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
+        $query = http_build_query([
+            'client_id'=>$config['client_id'],
+            'redirect_uri'=>$config['redirect_uri'],
+            'response_type'=>'code',
+            'scope'=>'openid email profile',
+            'state'=>$state,
+            'code_challenge'=>$challenge,
+            'code_challenge_method'=>'S256',
+            'prompt'=>'select_account',
+        ], '', '&', PHP_QUERY_RFC3986);
+        header('Cache-Control: no-store');
+        header('Location: https://accounts.google.com/o/oauth2/v2/auth?' . $query, true, 302);
+        exit;
+    }
+    if ($method === 'GET' && $path === 'auth/google/callback') {
+        $config = googleOAuthConfig();
+        if (!$config) redirectToGoogleLoginError('google_config');
+        $oauth = $_SESSION['google_oauth'] ?? null;
+        unset($_SESSION['google_oauth']);
+        $returnedState = (string)($_GET['state'] ?? '');
+        if (!is_array($oauth) || !isset($oauth['state'], $oauth['verifier'], $oauth['expires_at'])
+            || (int)$oauth['expires_at'] < time() || $returnedState === ''
+            || !hash_equals((string)$oauth['state'], $returnedState) || !empty($_GET['error'])) {
+            redirectToGoogleLoginError('google_failed');
+        }
+        $code = trim((string)($_GET['code'] ?? ''));
+        if ($code === '') redirectToGoogleLoginError('google_failed');
+        try {
+            $token = googleOAuthRequest(
+                'https://oauth2.googleapis.com/token',
+                ['Accept: application/json','Content-Type: application/x-www-form-urlencoded'],
+                [
+                    'code'=>$code,
+                    'client_id'=>$config['client_id'],
+                    'client_secret'=>$config['client_secret'],
+                    'redirect_uri'=>$config['redirect_uri'],
+                    'grant_type'=>'authorization_code',
+                    'code_verifier'=>$oauth['verifier'],
+                ],
+            );
+            $accessToken = trim((string)($token['access_token'] ?? ''));
+            if ($accessToken === '') throw new RuntimeException('Google tidak mengirim access token.');
+            $profile = googleOAuthRequest(
+                'https://openidconnect.googleapis.com/v1/userinfo',
+                ['Accept: application/json','Authorization: Bearer ' . $accessToken],
+            );
+        } catch (RuntimeException $error) {
+            if (getenv('APP_ENV') === 'development') error_log($error->__toString());
+            redirectToGoogleLoginError('google_failed');
+        }
+        $googleId = trim((string)($profile['sub'] ?? ''));
+        $email = strtolower(trim((string)($profile['email'] ?? '')));
+        $emailVerified = ($profile['email_verified'] ?? false) === true
+            || ($profile['email_verified'] ?? '') === 'true';
+        $name = trim((string)($profile['name'] ?? ''));
+        if ($googleId === '' || !$emailVerified || !filter_var($email, FILTER_VALIDATE_EMAIL) || $name === '') {
+            redirectToGoogleLoginError('google_failed');
+        }
+        $name = mb_substr($name, 0, 100, 'UTF-8');
+        try {
+            $stmt = db()->prepare(
+                'INSERT INTO akun_pelanggan_google (google_sub,email,nama_lengkap) VALUES (?,?,?) '
+                . 'ON DUPLICATE KEY UPDATE email=VALUES(email),nama_lengkap=VALUES(nama_lengkap)'
+            );
+            $stmt->execute([$googleId,$email,$name]);
+        } catch (PDOException $error) {
+            if (getenv('APP_ENV') === 'development') error_log($error->__toString());
+            redirectToGoogleLoginError('google_storage');
+        }
+        session_regenerate_id(true);
+        $_SESSION['customer'] = ['name'=>$name,'email'=>$email];
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+        header('Location: /booking.html', true, 303);
+        exit;
+    }
     if ($method === 'GET' && $path === 'csrf') {
         $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
         respond(['csrf_token'=>$_SESSION['csrf']]);
+    }
+    if ($method === 'GET' && $path === 'auth/customer') {
+        respond(['customer'=>$_SESSION['customer'] ?? null]);
     }
     if ($method === 'POST' && $path === 'auth/login') {
         $username = trim((string)($data['username'] ?? ''));

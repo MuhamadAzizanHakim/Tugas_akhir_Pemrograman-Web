@@ -90,6 +90,14 @@ erDiagram
         timestamp created_at
     }
 
+    akun_pelanggan_google {
+        varchar google_sub PK
+        varchar email
+        varchar nama_lengkap
+        timestamp created_at
+        timestamp updated_at
+    }
+
     referensi_status_pesanan {
         varchar kode_status PK
         varchar nama_status UK

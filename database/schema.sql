@@ -148,6 +148,15 @@ CREATE TABLE pelanggan (
   INDEX idx_pelanggan_wa (no_whatsapp)
 ) ENGINE=InnoDB;
 
+CREATE TABLE akun_pelanggan_google (
+  google_sub VARCHAR(255) PRIMARY KEY,
+  email VARCHAR(254) NOT NULL,
+  nama_lengkap VARCHAR(100) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_akun_pelanggan_google_email (email)
+) ENGINE=InnoDB;
+
 CREATE TABLE referensi_status_pesanan (
   kode_status VARCHAR(24) PRIMARY KEY,
   nama_status VARCHAR(40) NOT NULL UNIQUE,
