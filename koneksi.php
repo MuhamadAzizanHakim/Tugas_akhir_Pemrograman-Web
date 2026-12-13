@@ -2,7 +2,7 @@
 $host     = "localhost";
 $username = "root";
 $password = "";
-$database = "db_teduhalam";
+$database = "teduhalam_db";
 
 $conn = mysqli_connect($host, $username, $password, $database);
 
