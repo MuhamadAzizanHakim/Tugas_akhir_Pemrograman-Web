@@ -73,7 +73,7 @@ Persyaratan: Docker Desktop aktif dengan container MySQL yang meneruskan port ke
 6. Jalankan server dari folder proyek:
 
    ```sh
-   php -S 127.0.0.1:8000 -t public backend/router.php
+   php -d post_max_size=24M -d memory_limit=256M -S 127.0.0.1:8000 -t public backend/router.php
    ```
 
 7. Buka [http://127.0.0.1:8000](http://127.0.0.1:8000). Login admin tersedia di `/admin/login.html`; dashboard mitra di `/admin/index.html`; pengelolaan akun super admin di `/admin/accounts.html`.

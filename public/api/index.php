@@ -216,20 +216,33 @@ try {
         $limit=db()->prepare('SELECT kuota_maks_tenda,(SELECT COUNT(*) FROM tenda WHERE id_admin=? AND is_aktif=1) AS current_count FROM akun_admin_mitra WHERE id_admin=?');
         $limit->execute([$user['id'],$user['id']]);$quota=$limit->fetch();
         if(!$quota||(int)$quota['current_count'] >= (int)$quota['kuota_maks_tenda'])respond(['error'=>'Kuota unit tenda akun ini sudah penuh.'],409);
-        if (empty($data['image_data_url'])) respond(['error'=>'Foto utama tenda wajib diunggah.'],422);
-        $image=storeImage($data['image_data_url']);
+        $imageDataUrls=$data['images_data_urls']??(isset($data['image_data_url'])?[$data['image_data_url']]:[]);
+        if(!is_array($imageDataUrls)||count($imageDataUrls)<1||count($imageDataUrls)>4)respond(['error'=>'Unggah minimal satu dan maksimal empat foto tenda.'],422);
+        $imageDataUrls=array_values($imageDataUrls);
+        foreach($imageDataUrls as $imageDataUrl){
+            if(!is_string($imageDataUrl)||!preg_match('#^data:image/(jpeg|png|webp);base64,#',$imageDataUrl))respond(['error'=>'Gunakan foto JPG, PNG, atau WebP.'],422);
+            $imageBytes=base64_decode(substr($imageDataUrl,strpos($imageDataUrl,',')+1),true);
+            if($imageBytes===false||strlen($imageBytes)>4*1024*1024||@getimagesizefromstring($imageBytes)===false)respond(['error'=>'Setiap foto harus valid dan berukuran maksimal 4 MB.'],422);
+        }
         $pdo=db();
         $pdo->beginTransaction();
-        $stmt=$pdo->prepare('INSERT INTO tenda (id_admin,kode_tenda,nama_tenda,kategori,kapasitas,harga_per_malam,gambar_utama_url,stok_total,deskripsi) VALUES (?,?,?,?,?,?,?,?,?)');
-        $code='TND-'.strtoupper(bin2hex(random_bytes(3)));
+        $images=[];
         try {
+            foreach($imageDataUrls as $imageDataUrl)$images[]=storeImage($imageDataUrl);
+            $image=$images[0];
+            $stmt=$pdo->prepare('INSERT INTO tenda (id_admin,kode_tenda,nama_tenda,kategori,kapasitas,harga_per_malam,gambar_utama_url,stok_total,deskripsi) VALUES (?,?,?,?,?,?,?,?,?)');
+            $code='TND-'.strtoupper(bin2hex(random_bytes(3)));
             $stmt->execute([(int)$user['id'],$code,$name,trim((string)($data['category']??'Camping')),trim((string)($data['capacity']??'4 Orang')),$price,$image,$stock,trim((string)($data['description']??''))]);
             $tentId=(int)$pdo->lastInsertId();
-            $gallery=$pdo->prepare('INSERT INTO galeri_tenda (id_tenda,urutan,label_slide,url_foto,is_utama) VALUES (?,1,?,?,1)');
-            $gallery->execute([$tentId,'Foto utama',$image]);
+            $gallery=$pdo->prepare('INSERT INTO galeri_tenda (id_tenda,urutan,label_slide,url_foto,is_utama) VALUES (?,?,?,?,?)');
+            foreach($images as $index=>$galleryImage)$gallery->execute([$tentId,$index+1,$index===0?'Foto utama':'Foto '.($index+1),$galleryImage,$index===0?1:0]);
             $pdo->commit();
         } catch(Throwable $error) {
             if($pdo->inTransaction()) $pdo->rollBack();
+            foreach($images as $storedImage){
+                parse_str((string)parse_url($storedImage,PHP_URL_QUERY),$query);
+                if(!empty($query['file']))@unlink(PROJECT_ROOT.'storage/uploads/'.basename((string)$query['file']));
+            }
             throw $error;
         }
         respond(['id'=>$tentId,'code'=>$code],201);

@@ -79,7 +79,7 @@ ID tenant publik adalah `id_admin` mitra yang katalog dan kontak tokonya akan di
 
 Batasi akses `.env` ke administrator dan user proses PHP. Jangan commit `.env`, menaruh kredensial di HTML/JavaScript, atau mengirimkannya ke browser. Setelah kredensial database pernah dibagikan di percakapan atau repository, ganti password di panel database dan perbarui secret pada hosting.
 
-Pastikan konfigurasi PHP menerima unggahan JSON sekitar 6 MB atau lebih: foto maksimum 4 MiB dikirim sebagai base64 sehingga request lebih besar dari file aslinya. Atur `post_max_size` minimal `8M` dan `memory_limit` setidaknya `128M`.
+Pastikan konfigurasi PHP menerima unggahan JSON sekitar 22 MB atau lebih: hingga empat foto, masing-masing maksimum 4 MiB, dikirim sebagai base64 sehingga request lebih besar dari total ukuran file. Atur `post_max_size` minimal `24M` dan `memory_limit` setidaknya `256M`.
 
 Atur konfigurasi produksi PHP dengan `display_errors=Off` dan `log_errors=On`; simpan log di fasilitas hosting yang hanya dapat diakses operator. Front end saat ini memuat Tailwind, ikon, dan font dari CDN eksternal, jadi pastikan kebijakan jaringan pengunjung tidak memblokir CDN tersebut. Untuk kontrol dan ketersediaan aset lebih baik, jadwalkan bundling/self-host aset front-end.
 
