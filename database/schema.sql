@@ -2,7 +2,7 @@
 -- Target: MySQL 8.0.16+ atau TiDB Cloud (aktifkan CHECK constraint), InnoDB, utf8mb4.
 -- Jalankan pada database baru. Harga pada tabel transaksi adalah snapshot.
 
-CREATE DATABASE IF NOT EXISTS db_tenda_alahan_expression
+CREATE DATABASE IF NOT EXISTS db_tenda_alahan
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE db_tenda_alahan_expression;
 
