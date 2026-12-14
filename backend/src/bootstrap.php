@@ -26,14 +26,27 @@ function db(): PDO
     if ($pdo instanceof PDO) return $pdo;
     $host = getenv('DB_HOST') ?: '127.0.0.1';
     $port = getenv('DB_PORT') ?: '3306';
-    $name = getenv('DB_NAME') ?: 'db_tenda_alahan';
+    $name = getenv('DB_NAME') ?: 'db_tenda_alahan_expression';
     $user = getenv('DB_USER') ?: 'root';
     $password = getenv('DB_PASSWORD') ?: '';
-    $pdo = new PDO("mysql:host=$host;port=$port;dbname=$name;charset=utf8mb4", $user, $password, [
+    $options = [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false,
-    ]);
+    ];
+    $sslCa = trim((string)(getenv('DB_SSL_CA') ?: ''));
+    $sslRequired = filter_var(getenv('DB_SSL_REQUIRED') ?: 'false', FILTER_VALIDATE_BOOLEAN);
+    if ($sslRequired && $sslCa === '') {
+        throw new RuntimeException('DB_SSL_CA wajib diisi saat DB_SSL_REQUIRED aktif.');
+    }
+    if ($sslCa !== '') {
+        if (!is_file($sslCa) || !is_readable($sslCa)) {
+            throw new RuntimeException('DB_SSL_CA harus menunjuk ke file CA yang dapat dibaca.');
+        }
+        $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
+        $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+    }
+    $pdo = new PDO("mysql:host=$host;port=$port;dbname=$name;charset=utf8mb4", $user, $password, $options);
     return $pdo;
 }
 
@@ -84,11 +97,6 @@ function storeImage(?string $dataUrl): ?string
     $path = PROJECT_ROOT . 'storage/uploads/' . $name;
     if (file_put_contents($path, $bytes, LOCK_EX) === false) respond(['error' => 'Gambar gagal disimpan.'], 500);
     return '/media.php?file=' . rawurlencode($name);
-}
-
-function publicTenantId(): int
-{
-    return max(1, (int)(getenv('PUBLIC_TENANT_ID') ?: 1));
 }
 
 function mapTent(array $row): array
@@ -170,10 +178,22 @@ function newBooking(array $data, int $tenantId, bool $manual = false): array
         $amount = isset($data['amount_paid']) ? max(0.0, (float)$data['amount_paid']) : ($scheme === 'lunas' ? $total : ceil($total / 2));
         $amount = min($amount, $total);
         if(!$manual && ($amount <= 0 || empty($data['proof_data_url']))) throw new DomainException('Bukti transfer wajib diunggah untuk membuat pesanan.');
+        $method = trim((string)($data['payment_method_name'] ?? 'Transfer Bank'));
+        $paymentAccountId=null;
+        if (!$manual && $amount > 0) {
+            $bankId=(int)($data['payment_account_id']??0);
+            $bankStmt=$pdo->prepare('SELECT nama_bank,nama_pemilik,nomor_rekening FROM rekening_admin WHERE id_rekening=? AND id_admin=? AND is_aktif=1');
+            $bankStmt->execute([$bankId,$tenantId]);
+            $bankAccount=$bankStmt->fetch();
+            if(!$bankAccount)throw new DomainException('Pilih rekening transfer aktif milik rental ini.');
+            $paymentAccountId=$bankId;
+            $method='Transfer '.$bankAccount['nama_bank'].' · '.$bankAccount['nomor_rekening'].' a.n. '.$bankAccount['nama_pemilik'];
+        }
         $status = $manual ? 'dikonfirmasi' : 'menunggu_verifikasi';
 
-        $cust = $pdo->prepare('INSERT INTO pelanggan (nama_lengkap,no_whatsapp,email) VALUES (?,?,?)');
-        $cust->execute([$name, $phone, $email]);
+        $googleSub = trim((string)($data['_customer_google_sub'] ?? '')) ?: null;
+        $cust = $pdo->prepare('INSERT INTO pelanggan (nama_lengkap,no_whatsapp,email,google_sub) VALUES (?,?,?,?)');
+        $cust->execute([$name, $phone, $email, $googleSub]);
         $customerId = (int)$pdo->lastInsertId();
         $code = 'TDA-' . date('ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
         $order = $pdo->prepare('INSERT INTO pemesanan (kode_booking,id_admin,id_pelanggan,id_opsi_pengambilan,nama_opsi_snapshot,biaya_pengambilan_snapshot,kode_status,sumber_pesanan,tanggal_checkin,tanggal_checkout,skema_pembayaran,catatan) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
@@ -192,11 +212,10 @@ function newBooking(array $data, int $tenantId, bool $manual = false): array
         }
         if ($amount > 0) {
             $proof = storeImage($data['proof_data_url'] ?? null);
-            $method = trim((string)($data['payment_method_name'] ?? 'Transfer Bank'));
             $methodCode = stripos($method, 'qris') !== false ? 'qris' : (stripos($method, 'tunai') !== false ? 'tunai' : 'transfer_bank');
-            $payment = $pdo->prepare('INSERT INTO pembayaran (id_pemesanan,jenis_transaksi,metode_pembayaran,nama_metode_snapshot,nominal_bayar,bukti_transfer_url,status_verifikasi,waktu_verifikasi) VALUES (?,?,?,?,?,?,?,?)');
+            $payment = $pdo->prepare('INSERT INTO pembayaran (id_pemesanan,id_rekening,jenis_transaksi,metode_pembayaran,nama_metode_snapshot,nominal_bayar,bukti_transfer_url,status_verifikasi,waktu_verifikasi) VALUES (?,?,?,?,?,?,?,?,?)');
             $paymentStatus = $manual ? 'terverifikasi' : 'menunggu';
-            $payment->execute([$orderId,$scheme==='lunas'?'pembayaran_lunas':'dp_awal',$methodCode,$method,$amount,$proof,$paymentStatus,$manual?date('Y-m-d H:i:s'):null]);
+            $payment->execute([$orderId,$paymentAccountId,$scheme==='lunas'?'pembayaran_lunas':'dp_awal',$methodCode,$method,$amount,$proof,$paymentStatus,$manual?date('Y-m-d H:i:s'):null]);
         }
         $pdo->commit();
         return ['id'=>$orderId,'code'=>$code,'total'=>$total,'amount_paid'=>$amount,'status'=>$status];

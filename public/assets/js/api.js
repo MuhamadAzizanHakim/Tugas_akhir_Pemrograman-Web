@@ -43,6 +43,10 @@
       try { return await request('auth/me'); }
       catch (error) { if (error.status === 401) return null; throw error; }
     },
+    async customer() {
+      const result = await request('auth/customer');
+      return result.customer;
+    },
     async logout() { const out = await request('auth/logout', { method: 'POST', body: {} }); csrfToken = null; return out; },
   };
 })();

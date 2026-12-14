@@ -32,5 +32,5 @@ try{
   $addons=[['ADD-MAT','Matras Spons',10000],['ADD-SB','Sleeping Bag',15000],['ADD-KOM','Kompor Portable + Gas',25000]];
   foreach($addons as [$code,$name,$price]){$q=$pdo->prepare('SELECT id_addon FROM addon_perlengkapan WHERE id_admin=? AND kode_addon=?');$q->execute([$tenantId,$code]);if(!$q->fetchColumn())$pdo->prepare('INSERT INTO addon_perlengkapan (id_admin,kode_addon,nama_addon,harga_per_malam,stok_total) VALUES (?,?,?,?,20)')->execute([$tenantId,$code,$name,$price]);}
   $pdo->commit();
-  fwrite(STDOUT,"Data awal siap. PUBLIC_TENANT_ID=$tenantId\nAkun mitra: $username\nAtur PUBLIC_TENANT_ID=$tenantId di .env sebelum membuka pemesanan.\n");
+  fwrite(STDOUT,"Data awal siap. ID tenant: $tenantId\nAkun mitra: $username\nKatalog tenant aktif akan muncul otomatis di halaman pelanggan.\n");
 }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();fwrite(STDERR,"Seed gagal: ".$e->getMessage()."\n");exit(1);}
