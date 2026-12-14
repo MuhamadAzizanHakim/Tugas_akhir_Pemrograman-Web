@@ -42,6 +42,21 @@ CREATE TABLE akun_admin_mitra (
   INDEX idx_masa_aktif (is_suspended, tanggal_kedaluwarsa)
 ) ENGINE=InnoDB;
 
+CREATE TABLE rekening_admin (
+  id_rekening INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  id_admin INT UNSIGNED NOT NULL,
+  nama_bank VARCHAR(80) NOT NULL,
+  nama_pemilik VARCHAR(120) NOT NULL,
+  nomor_rekening VARCHAR(80) NOT NULL,
+  is_aktif BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_rekening_admin FOREIGN KEY (id_admin)
+    REFERENCES akun_admin_mitra(id_admin) ON UPDATE CASCADE ON DELETE CASCADE,
+  UNIQUE KEY uq_rekening_mitra_id (id_admin, id_rekening),
+  INDEX idx_rekening_admin_active (id_admin, is_aktif)
+) ENGINE=InnoDB;
+
 CREATE TABLE riwayat_perpanjangan_akun (
   id_perpanjangan INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   id_admin INT UNSIGNED NOT NULL,
@@ -139,15 +154,6 @@ CREATE TABLE opsi_pengambilan (
 ) ENGINE=InnoDB;
 
 -- 3. Pelanggan dan status pesanan
-CREATE TABLE pelanggan (
-  id_pelanggan INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  nama_lengkap VARCHAR(100) NOT NULL,
-  no_whatsapp VARCHAR(25) NOT NULL,
-  email VARCHAR(254) NULL,
-  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_pelanggan_wa (no_whatsapp)
-) ENGINE=InnoDB;
-
 CREATE TABLE akun_pelanggan_google (
   google_sub VARCHAR(255) PRIMARY KEY,
   email VARCHAR(254) NOT NULL,
@@ -155,6 +161,19 @@ CREATE TABLE akun_pelanggan_google (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_akun_pelanggan_google_email (email)
+) ENGINE=InnoDB;
+
+CREATE TABLE pelanggan (
+  id_pelanggan INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nama_lengkap VARCHAR(100) NOT NULL,
+  no_whatsapp VARCHAR(25) NOT NULL,
+  email VARCHAR(254) NULL,
+  google_sub VARCHAR(255) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_pelanggan_google_account FOREIGN KEY (google_sub)
+    REFERENCES akun_pelanggan_google(google_sub) ON UPDATE CASCADE ON DELETE RESTRICT,
+  INDEX idx_pelanggan_wa (no_whatsapp),
+  INDEX idx_pelanggan_google_sub (google_sub)
 ) ENGINE=InnoDB;
 
 CREATE TABLE referensi_status_pesanan (
@@ -233,9 +252,10 @@ CREATE TABLE detail_pemesanan_addon (
 CREATE TABLE pembayaran (
   id_pembayaran INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   id_pemesanan INT UNSIGNED NOT NULL,
+  id_rekening INT UNSIGNED NULL,
   jenis_transaksi ENUM('dp_awal', 'pelunasan', 'pembayaran_lunas') NOT NULL,
   metode_pembayaran ENUM('transfer_bank', 'qris', 'tunai') NOT NULL,
-  nama_metode_snapshot VARCHAR(80) NOT NULL,
+  nama_metode_snapshot VARCHAR(320) NOT NULL,
   nominal_bayar DECIMAL(12,2) NOT NULL,
   bukti_transfer_url VARCHAR(500) NULL,
   status_verifikasi ENUM('menunggu', 'terverifikasi', 'ditolak') NOT NULL DEFAULT 'menunggu',
@@ -248,6 +268,8 @@ CREATE TABLE pembayaran (
   ),
   CONSTRAINT fk_pembayaran_pemesanan FOREIGN KEY (id_pemesanan)
     REFERENCES pemesanan(id_pemesanan) ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_pembayaran_rekening FOREIGN KEY (id_rekening)
+    REFERENCES rekening_admin(id_rekening) ON UPDATE CASCADE ON DELETE SET NULL,
   INDEX idx_pembayaran_verifikasi (status_verifikasi, waktu_bayar),
   INDEX idx_pembayaran_pemesanan (id_pemesanan, status_verifikasi)
 ) ENGINE=InnoDB;

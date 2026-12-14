@@ -24,7 +24,7 @@ TiDB Cloud Starter/Essential mewajibkan TLS. Dokumen resminya menyebut CA Let's 
 
 Jika database aplikasi masih kosong, impor [database/schema.sql](../database/schema.sql) satu kali melalui SQL Editor TiDB atau klien MySQL. Skema itu membuat tabel dan view, termasuk `tenda.gambar_utama_url` dan `galeri_tenda.url_foto`. TiDB mendukung CHECK constraints tetapi fitur ini perlu diaktifkan; jalankan `SET SESSION tidb_enable_check_constraint = ON;` pada sesi yang sama sebelum impor dan pastikan fitur aktif ([dokumentasi constraints TiDB](https://docs.pingcap.com/tidb/stable/constraints/)). Pilih database aplikasi `db_tenda_alahan_expression` sebelum impor. Jangan mengimpor ulang pada database yang sudah berisi tabel atau data produksi; periksa skema dan buat migrasi terencana.
 
-Untuk database yang sudah digunakan, jalankan migrasi [20261213_google_customer_accounts.sql](../database/migrations/20261213_google_customer_accounts.sql) satu kali agar profil pelanggan Google dapat disimpan. Jangan impor ulang skema penuh pada database berisi data.
+Untuk database yang sudah digunakan, jalankan [20261213_google_customer_accounts.sql](../database/migrations/20261213_google_customer_accounts.sql) terlebih dahulu jika belum pernah dijalankan, lalu jalankan [20261214_customer_transaction_history.sql](../database/migrations/20261214_customer_transaction_history.sql) dan [20261214_admin_payment_accounts.sql](../database/migrations/20261214_admin_payment_accounts.sql) masing-masing satu kali. Migrasi riwayat menambahkan hubungan transaksi ke akun Google pelanggan; pesanan yang dibuat sebelum pelanggan masuk dengan Google tidak dapat dikaitkan otomatis. Migrasi rekening membuat tabel beberapa rekening per rental serta menyalin nilai rekening lama sebagai rekening aktif. Jangan impor ulang skema penuh pada database berisi data.
 
 Gunakan user aplikasi dengan hak minimum yang cukup untuk membaca dan menulis data aplikasi. Hindari memakai akun administrator database untuk koneksi web. Jangan jalankan perintah `CREATE USER` atau `GRANT` dari contoh Docker lokal pada layanan database terkelola.
 
@@ -65,17 +65,16 @@ DB_USER=user-aplikasi
 DB_PASSWORD=password-database
 DB_SSL_REQUIRED=true
 DB_SSL_CA=/path/ke/system-ca-bundle.pem
-PUBLIC_TENANT_ID=1
 GOOGLE_CLIENT_ID=client-id-dari-google
 GOOGLE_CLIENT_SECRET=client-secret-dari-google
 GOOGLE_REDIRECT_URI=https://domain-anda.example/api/v1/auth/google/callback
 ```
 
-Ganti detail koneksi, password, `PUBLIC_TENANT_ID`, dan kredensial OAuth. Buat OAuth Client ID tipe **Web application** di Google Cloud Console, atur authorized redirect URI agar sama persis dengan `GOOGLE_REDIRECT_URI`, dan simpan Client ID serta Client Secret hanya di `.env` server. Untuk lokal, redirect URI dapat berupa `http://127.0.0.1:8000/api/v1/auth/google/callback`; tambahkan URI itu pada konfigurasi OAuth Google. Jangan menaruh rahasia OAuth di HTML/JavaScript atau mengirimkannya ke browser. Aplikasi meminta scope `openid email profile`, memverifikasi email Google, dan hanya menyimpan ID akun Google, email, serta nama; access token tidak disimpan.
+Ganti detail koneksi, password, dan kredensial OAuth. Buat OAuth Client ID tipe **Web application** di Google Cloud Console, atur authorized redirect URI agar sama persis dengan `GOOGLE_REDIRECT_URI`, dan simpan Client ID serta Client Secret hanya di `.env` server. Untuk lokal, redirect URI dapat berupa `http://127.0.0.1:8000/api/v1/auth/google/callback`; tambahkan URI itu pada konfigurasi OAuth Google. Jangan menaruh rahasia OAuth di HTML/JavaScript atau mengirimkannya ke browser. Aplikasi meminta scope `openid email profile`, memverifikasi email Google, dan hanya menyimpan ID akun Google, email, serta nama; access token tidak disimpan.
 
 Untuk TiDB Cloud, TLS wajib digunakan; isi `DB_SSL_CA` dengan CA bundle yang ada pada server aplikasi (misalnya `/etc/ssl/certs/ca-certificates.crt` di banyak Linux) atau CA resmi dari panel. Aplikasi memverifikasi sertifikat server saat nilai ini disetel. Jangan menonaktifkan verifikasi sertifikat untuk mengatasi kegagalan koneksi.
 
-ID tenant publik adalah `id_admin` mitra yang katalog dan kontak tokonya akan ditampilkan di halaman booking. Sesudah membuat akun mitra, ambil ID-nya dari tabel `akun_admin_mitra` atau panel super admin.
+Halaman publik menampilkan tenda dari semua rental yang masih aktif. Pelanggan memilih satu rental sebelum checkout agar stok, opsi pengambilan, dan pembayaran selalu tercatat pada pemilik tenda yang benar.
 
 Batasi akses `.env` ke administrator dan user proses PHP. Jangan commit `.env`, menaruh kredensial di HTML/JavaScript, atau mengirimkannya ke browser. Setelah kredensial database pernah dibagikan di percakapan atau repository, ganti password di panel database dan perbarui secret pada hosting.
 
@@ -87,20 +86,20 @@ Atur konfigurasi produksi PHP dengan `display_errors=Off` dan `log_errors=On`; s
 
 Jalankan `backend/bin/create-super-admin.php` lewat CLI hosting atau terminal VPS dengan environment `ADMIN_USERNAME`, `ADMIN_EMAIL`, `ADMIN_NAME`, dan `ADMIN_PASSWORD` (minimal 12 karakter). Jangan menggunakan password contoh dari dokumentasi.
 
-Login ke `/admin/login.html`, buka `/admin/accounts.html`, lalu buat akun mitra. Catat ID tenant mitra itu dan set `PUBLIC_TENANT_ID` ke ID tersebut. Lengkapi kontak toko, opsi pengambilan, serta data awal katalog di dashboard. Jika ingin mengisi katalog demo, `backend/bin/seed-demo.php` ditujukan untuk demo; jangan jalankan pada database produksi tanpa meninjau isinya.
+Login mitra tersedia di `/admin/login.html`. Halaman `/admin/super-admin.html` meminta kredensial Super Admin melalui formulir yang tertanam di halaman tersebut; setelah masuk, gunakan halaman itu untuk membuat akun mitra. Katalog publik menampilkan tenda aktif dari seluruh rental dan membatasi beranda menjadi sepuluh unit secara merata. Lengkapi kontak toko, opsi pengambilan, serta data awal katalog di dashboard. Jika ingin mengisi katalog demo, `backend/bin/seed-demo.php` ditujukan untuk demo; jangan jalankan pada database produksi tanpa meninjau isinya.
 
 ## 6. Hubungkan domain dan aktifkan aplikasi
 
 Atur virtual host supaya file statis dibaca dari `public/`, file PHP dieksekusi oleh PHP-FPM/Apache, dan semua permintaan `/api/v1/...` diteruskan ke `public/api/index.php`. `/media.php` harus dijalankan sebagai PHP, sementara file CSS/JS/HTML di `public/` dapat disajikan langsung.
 
-Setelah DNS aktif dan HTTPS terpasang, aplikasi dapat dibuka di `https://domain-anda.example/`. Halaman admin berada di `/admin/login.html` dan halaman booking di `/booking.html`.
+Setelah DNS aktif dan HTTPS terpasang, aplikasi dapat dibuka di `https://domain-anda.example/`. Login mitra berada di `/admin/login.html`; dashboard mitra berada di `/admin/`. Halaman pengelolaan akun Super Admin berada di `/admin/super-admin.html` dan menampilkan formulir login sendiri.
 
 ## 7. Pemeriksaan sebelum go-live
 
 Lakukan pemeriksaan ini dari domain produksi:
 
 1. Buka `https://domain-anda.example/api/v1/health`; respons sukses menunjukkan aplikasi dapat menjalankan query MySQL.
-2. Buka halaman booking; pastikan toko, opsi pengambilan, dan katalog untuk `PUBLIC_TENANT_ID` tampil.
+2. Buka halaman booking; pastikan toko, opsi pengambilan, dan katalog dari rental yang dipilih tampil.
 3. Login admin, unggah satu foto JPG/PNG/WebP, dan simpan tenda. Pastikan file muncul di `storage/uploads/`, lalu periksa `tenda.gambar_utama_url` dan `galeri_tenda.url_foto` di MySQL.
 4. Buka URL foto hasil API di browser dan pastikan gambarnya dapat dimuat. Muat ulang booking dan pastikan foto tenda muncul di kartu/galeri.
 5. Buat pemesanan percobaan sesuai proses bisnis, lalu verifikasi transaksi dari dashboard.

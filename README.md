@@ -68,7 +68,7 @@ Persyaratan: Docker Desktop aktif dengan container MySQL yang meneruskan port ke
    DEMO_ADMIN_PASSWORD='kata-sandi-minimal-12-karakter' php backend/bin/seed-demo.php
    ```
 
-   Seed menampilkan ID tenant. Masukkan ID itu ke `PUBLIC_TENANT_ID` di `.env` agar katalog tenant tersebut tampil di halaman pelanggan.
+   Seed menampilkan ID tenant. Katalog pelanggan akan menampilkan tenda aktif dari seluruh rental tanpa perlu memilih satu tenant publik.
 
 6. Jalankan server dari folder proyek:
 
@@ -76,7 +76,9 @@ Persyaratan: Docker Desktop aktif dengan container MySQL yang meneruskan port ke
    php -d post_max_size=24M -d memory_limit=256M -S 127.0.0.1:8000 -t public backend/router.php
    ```
 
-7. Buka [http://127.0.0.1:8000](http://127.0.0.1:8000). Login admin tersedia di `/admin/login.html`; dashboard mitra di `/admin/index.html`; pengelolaan akun super admin di `/admin/accounts.html`.
+   Untuk login Google lokal, Docker hanya menjalankan MySQL; web app tetap berjalan pada PHP di komputer ini. Buat OAuth Client bertipe **Web application** di Google Cloud dan daftarkan redirect URI `http://127.0.0.1:8000/api/v1/auth/google/callback`. Isi `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan `GOOGLE_REDIRECT_URI` di `.env`, dengan redirect URI yang sama. Jika web app dijalankan di host/port berbeda, daftarkan alamat callback yang benar-benar dibuka di browser. Client Secret hanya disimpan di `.env`. Google mensyaratkan redirect URI sama persis dengan yang terdaftar di Cloud Console. [Panduan OAuth Web Server Google](https://developers.google.com/identity/protocols/oauth2/web-server)
+
+7. Buka [http://127.0.0.1:8000](http://127.0.0.1:8000). Login mitra tersedia di `/admin/login.html`; dashboard mitra berada di `/admin/index.html`. Halaman `/admin/super-admin.html` memiliki formulir login Super Admin sendiri sebelum menampilkan pengelolaan akun. Setiap membuka ulang halaman admin, masukkan username dan kata sandi terlebih dahulu.
 
 ## Perubahan yang tersimpan
 

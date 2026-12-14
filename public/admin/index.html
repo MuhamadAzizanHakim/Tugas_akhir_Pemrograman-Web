@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Admin Panel — Pemesanan Tenda Alahan</title>
+    <style>html.admin-auth-pending body { visibility: hidden; }</style>
+    <script>document.documentElement.classList.add("admin-auth-pending");</script>
 
     <!-- Google Fonts: Inter & JetBrains Mono (untuk tampilan struk kasir/thermal) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -131,7 +133,7 @@
             <div>
               <span
                 class="block text-white font-bold text-base tracking-tight leading-tight"
-                >Tenda Alahan</span
+                >TeduhAlam.id</span
               >
               <span
                 class="block text-[11px] font-medium text-emerald-400 tracking-wide uppercase mt-0.5"
@@ -229,15 +231,16 @@
             <div
               class="w-9 h-9 rounded-full bg-emerald-600/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-sm"
             >
-              TA
+              <span id="sidebar-admin-initials">--</span>
             </div>
-            <div class="min-w-0 flex-1">
-              <p class="text-sm font-semibold text-white truncate">
-                Admin Alahan Camp
-              </p>
-              <p class="text-xs text-slate-400 truncate">
-                Alahan Panjang, Kab. Solok
-              </p>
+            <div class="min-w-0 flex-1 flex items-center gap-2">
+              <div class="min-w-0 flex-1">
+                <p id="sidebar-admin-camp-name" class="text-sm font-semibold text-white truncate">Admin Rental</p>
+                <p id="sidebar-admin-location" class="text-xs text-slate-400 truncate">Lokasi belum diatur</p>
+              </div>
+              <button type="button" onclick="navigate('akun')" title="Pengaturan akun" aria-label="Pengaturan akun" class="shrink-0 rounded-lg border border-slate-600 p-2 text-slate-300 hover:bg-slate-700 hover:text-white">
+                <i data-lucide="settings" class="h-4 w-4"></i>
+              </button>
             </div>
           </div>
           <div
@@ -362,6 +365,7 @@
       let tents = [];
       let selectedTentImages = [];
       let orders = [];
+      let accountSettings = null;
 
       // =========================================================================
       // HELPER KEUANGAN & FORMATTER
@@ -429,6 +433,10 @@
           title: "Dashboard Ringkasan",
           subtitle: "Pantau performa penyewaan Tenda Alahan secara real-time.",
         },
+        akun: {
+          title: "Pengaturan Akun",
+          subtitle: "Kelola identitas rental, kata sandi, dan rekening pembayaran.",
+        },
       };
 
       function toggleSidebar(open) {
@@ -485,6 +493,9 @@
           container.innerHTML = renderUploadPage();
         } else if (currentPage === "katalog") {
           container.innerHTML = renderCatalogPage();
+        } else if (currentPage === "akun") {
+          container.innerHTML = renderAccountPage();
+          loadAccountSettings();
         } else {
           container.innerHTML = renderDashboardPage();
         }
@@ -1907,6 +1918,142 @@
         `;
       }
 
+      function renderAccountPage() {
+        return `
+          <div class="grid max-w-5xl grid-cols-1 gap-5 xl:grid-cols-2">
+            <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs xl:col-span-2">
+              <h2 class="text-base font-bold text-slate-900">Data Akun Rental</h2>
+              <p class="mt-1 text-xs text-slate-500">Informasi admin dan rental yang digunakan pada halaman pemesanan.</p>
+              <form onsubmit="saveAccountSettings(event)" class="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                <label class="text-xs font-semibold text-slate-700">Nama Admin<input id="account-full-name" required maxlength="100" class="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" /></label>
+                <label class="text-xs font-semibold text-slate-700">Nama Rental<input id="account-camp-name" required maxlength="120" class="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" /></label>
+                <label class="text-xs font-semibold text-slate-700">Nama Pengguna Login<input id="account-username" readonly class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-500" /></label>
+                <label class="text-xs font-semibold text-slate-700">Lokasi Rental<input id="account-location" required maxlength="180" class="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" /></label>
+                <label class="text-xs font-semibold text-slate-700">Alamat Basecamp<input id="account-address" required class="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" /></label>
+                <label class="text-xs font-semibold text-slate-700">Email<input id="account-email" type="email" required maxlength="254" class="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" /></label>
+                <label class="text-xs font-semibold text-slate-700">WhatsApp<input id="account-phone" required maxlength="25" class="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" /></label>
+                <label class="text-xs font-semibold text-slate-700 sm:col-span-2">Instagram (opsional)<input id="account-instagram" maxlength="60" class="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" placeholder="nama_akun" /></label>
+                <div class="sm:col-span-2"><button class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">Simpan Data Akun</button></div>
+              </form>
+            </section>
+
+            <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs">
+              <h2 class="text-base font-bold text-slate-900">Ubah Kata Sandi</h2>
+              <p class="mt-1 text-xs text-slate-500">Masukkan kata sandi lama sebelum menetapkan kata sandi baru.</p>
+              <form onsubmit="changeAccountPassword(event)" class="mt-5 space-y-3.5">
+                <label class="block text-xs font-semibold text-slate-700">Kata Sandi Saat Ini<input id="account-current-password" type="password" required autocomplete="current-password" class="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" /></label>
+                <label class="block text-xs font-semibold text-slate-700">Kata Sandi Baru<input id="account-new-password" type="password" required minlength="10" autocomplete="new-password" class="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" /></label>
+                <label class="block text-xs font-semibold text-slate-700">Ulangi Kata Sandi Baru<input id="account-confirm-password" type="password" required minlength="10" autocomplete="new-password" class="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" /></label>
+                <button class="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700">Ubah Kata Sandi</button>
+              </form>
+            </section>
+
+            <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs">
+              <h2 class="text-base font-bold text-slate-900">Rekening Pembayaran</h2>
+              <p class="mt-1 text-xs text-slate-500">Tambahkan beberapa rekening. Rekening aktif akan tampil saat pelanggan akan transfer.</p>
+              <p id="account-bank-migration-warning" class="mt-4 hidden rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">Rekening belum bisa dikelola karena tabel rekening belum tersedia di database. Jalankan migrasi <code>database/migrations/20261214_admin_payment_accounts.sql</code>.</p>
+              <form id="account-bank-form" onsubmit="addPaymentAccount(event)" class="mt-5 space-y-3.5">
+                <label class="block text-xs font-semibold text-slate-700">Nama Bank<input id="account-bank-name" required maxlength="80" placeholder="Contoh: BCA" class="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" /></label>
+                <label class="block text-xs font-semibold text-slate-700">Nama Pemilik Rekening<input id="account-bank-holder" required maxlength="120" class="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" /></label>
+                <label class="block text-xs font-semibold text-slate-700">Nomor Rekening<input id="account-bank-number" required maxlength="80" inputmode="numeric" class="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" /></label>
+                <button class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">Tambah Rekening</button>
+              </form>
+              <div id="account-bank-list" class="mt-5 space-y-2.5"><p class="text-xs text-slate-500">Memuat daftar rekening...</p></div>
+            </section>
+          </div>`;
+      }
+
+      async function loadAccountSettings() {
+        const list = document.getElementById("account-bank-list");
+        if (!list) return;
+        try {
+          accountSettings = await AppAPI.request("account/settings");
+          const account = accountSettings.account || {};
+          const fields = {
+            "account-full-name": account.fullName,
+            "account-camp-name": account.campName,
+            "account-username": account.username,
+            "account-location": account.location,
+            "account-address": account.address,
+            "account-email": account.email,
+            "account-phone": account.phone,
+            "account-instagram": account.instagram,
+          };
+          Object.entries(fields).forEach(([id, value]) => { document.getElementById(id).value = value || ""; });
+          const banks = accountSettings.bankAccounts || [];
+          const bankReady = accountSettings.bankAccountsReady !== false;
+          const bankForm = document.getElementById("account-bank-form");
+          const bankWarning = document.getElementById("account-bank-migration-warning");
+          bankWarning.classList.toggle("hidden", bankReady);
+          bankForm.querySelectorAll("input,button").forEach((field) => { field.disabled = !bankReady; });
+          list.innerHTML = !bankReady
+            ? '<p class="text-xs text-slate-500">Daftar rekening akan muncul setelah migrasi database dijalankan.</p>'
+            : banks.length ? banks.map((bank) => `
+            <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 ${Number(bank.active) ? "bg-white" : "bg-slate-50 opacity-70"}">
+              <div class="min-w-0"><p class="truncate text-xs font-bold text-slate-800">${escapeHTML(bank.bankName)} · ${escapeHTML(bank.accountNumber)}</p><p class="mt-0.5 text-[11px] text-slate-500">a.n. ${escapeHTML(bank.accountHolder)} · ${Number(bank.active) ? "Aktif" : "Nonaktif"}</p></div>
+              <button type="button" onclick="togglePaymentAccount(${Number(bank.id)},${Number(bank.active) ? "false" : "true"})" class="shrink-0 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100">${Number(bank.active) ? "Nonaktifkan" : "Aktifkan"}</button>
+            </div>`).join("") : '<p class="rounded-xl border border-dashed border-slate-300 p-4 text-xs text-slate-500">Belum ada rekening. Tambahkan rekening agar bisa dipilih pelanggan saat transfer.</p>';
+          if (account.campName) renderAdminIdentity({ campName: account.campName, location: account.location });
+          lucide.createIcons();
+        } catch (error) {
+          list.innerHTML = `<p class="rounded-xl bg-rose-50 p-4 text-xs text-rose-700">${escapeHTML(error.message)}</p>`;
+        }
+      }
+
+      async function saveAccountSettings(event) {
+        event.preventDefault();
+        const payload = {
+          fullName: document.getElementById("account-full-name").value.trim(),
+          campName: document.getElementById("account-camp-name").value.trim(),
+          location: document.getElementById("account-location").value.trim(),
+          address: document.getElementById("account-address").value.trim(),
+          email: document.getElementById("account-email").value.trim(),
+          phone: document.getElementById("account-phone").value.trim(),
+          instagram: document.getElementById("account-instagram").value.trim(),
+        };
+        try {
+          await AppAPI.request("account/settings", { method: "PUT", body: payload });
+          showToast("Akun tersimpan", "Data akun rental berhasil diperbarui.", "success");
+          await loadAccountSettings();
+        } catch (error) { showToast("Gagal menyimpan akun", error.message, "error"); }
+      }
+
+      async function changeAccountPassword(event) {
+        event.preventDefault();
+        const currentPassword = document.getElementById("account-current-password").value;
+        const newPassword = document.getElementById("account-new-password").value;
+        if (newPassword !== document.getElementById("account-confirm-password").value) {
+          showToast("Kata sandi tidak sama", "Ulangi kata sandi baru dengan benar.", "error"); return;
+        }
+        try {
+          await AppAPI.request("account/password", { method: "POST", body: { currentPassword, newPassword } });
+          event.target.reset();
+          showToast("Kata sandi diubah", "Kata sandi akun admin berhasil diperbarui.", "success");
+        } catch (error) { showToast("Gagal mengubah kata sandi", error.message, "error"); }
+      }
+
+      async function addPaymentAccount(event) {
+        event.preventDefault();
+        const payload = {
+          bankName: document.getElementById("account-bank-name").value.trim(),
+          accountHolder: document.getElementById("account-bank-holder").value.trim(),
+          accountNumber: document.getElementById("account-bank-number").value.trim(),
+        };
+        try {
+          await AppAPI.request("payment-accounts", { method: "POST", body: payload });
+          event.target.reset();
+          showToast("Rekening ditambahkan", "Rekening akan tersedia pada formulir pemesanan.", "success");
+          await loadAccountSettings();
+        } catch (error) { showToast("Gagal menambah rekening", error.message, "error"); }
+      }
+
+      async function togglePaymentAccount(id, active) {
+        try {
+          await AppAPI.request(`payment-accounts/${Number(id)}`, { method: "PATCH", body: { active } });
+          await loadAccountSettings();
+        } catch (error) { showToast("Gagal memperbarui rekening", error.message, "error"); }
+      }
+
       function renderDashboardPage() {
         return `
           <div class="bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-4">
@@ -1958,14 +2105,37 @@
         }, 3500);
       }
 
+      function renderAdminIdentity(user) {
+        const campName = String(user?.campName || "Admin Rental").trim();
+        const location = String(user?.location || "Lokasi belum diatur").trim();
+        const initials = campName
+          .split(/\s+/)
+          .filter(Boolean)
+          .slice(0, 2)
+          .map((word) => Array.from(word)[0].toLocaleUpperCase("id-ID"))
+          .join("") || "AR";
+        document.getElementById("sidebar-admin-initials").textContent = initials;
+        document.getElementById("sidebar-admin-camp-name").textContent = campName;
+        document.getElementById("sidebar-admin-location").textContent = location;
+      }
+
       // Inisialisasi saat halaman dimuat
-      async function loadDashboardData() {
+      async function loadDashboardData(requireEntry = false) {
         try {
-          const session = await AppAPI.me();
-          if (!session || session.user.role !== "mitra") {
-            window.location.replace("/admin/login.html");
-            return;
+          if (requireEntry) {
+            const access = await AppAPI.request("auth/admin-entry", { method: "POST", body: { role: "mitra" } });
+            const user = access.user;
+            if (!user) {
+              window.location.replace("/admin/login.html");
+              return;
+            }
+            if (user.role !== "mitra") {
+              window.location.replace(user.role === "super_admin" ? "/admin/super-admin.html" : "/admin/login.html");
+              return;
+            }
+            renderAdminIdentity(user);
           }
+          document.documentElement.classList.remove("admin-auth-pending");
           const [tentRows, orderRows] = await Promise.all([
             AppAPI.request("tents"),
             AppAPI.request("bookings"),
@@ -1989,13 +2159,18 @@
           updateSidebarBadges();
           navigate("pesanan");
         } catch (error) {
+          if (error.status === 401 || error.status === 403) {
+            window.location.replace("/admin/login.html");
+            return;
+          }
+          document.documentElement.classList.remove("admin-auth-pending");
           showToast("Gagal memuat data", error.message, "error");
         }
       }
       async function logoutAdmin() {
         try { await AppAPI.logout(); } finally { window.location.replace("/admin/login.html"); }
       }
-      window.addEventListener("DOMContentLoaded", loadDashboardData);
+      window.addEventListener("DOMContentLoaded", () => loadDashboardData(true));
     </script>
   </body>
 </html>

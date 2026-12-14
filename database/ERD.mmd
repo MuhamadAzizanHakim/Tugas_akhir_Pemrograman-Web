@@ -25,6 +25,15 @@ erDiagram
         date tanggal_kedaluwarsa
     }
 
+    rekening_admin {
+        int id_rekening PK
+        int id_admin FK
+        varchar nama_bank
+        varchar nama_pemilik
+        varchar nomor_rekening
+        boolean is_aktif
+    }
+
     riwayat_perpanjangan_akun {
         int id_perpanjangan PK
         int id_admin FK
@@ -87,6 +96,7 @@ erDiagram
         varchar nama_lengkap
         varchar no_whatsapp
         varchar email
+        varchar google_sub FK
         timestamp created_at
     }
 
@@ -143,6 +153,7 @@ erDiagram
     pembayaran {
         int id_pembayaran PK
         int id_pemesanan FK
+        int id_rekening FK
         enum jenis_transaksi
         enum metode_pembayaran
         varchar nama_metode_snapshot
@@ -155,6 +166,7 @@ erDiagram
 
     super_admin o|--o{ riwayat_perpanjangan_akun : mencatat
     akun_admin_mitra ||--o{ riwayat_perpanjangan_akun : memiliki
+    akun_admin_mitra ||--o{ rekening_admin : menyimpan
     akun_admin_mitra ||--o{ tenda : mengelola
     akun_admin_mitra ||--o{ addon_perlengkapan : menyediakan
     akun_admin_mitra ||--o{ opsi_pengambilan : mengatur
@@ -162,6 +174,7 @@ erDiagram
     tenda ||--o{ galeri_tenda : memiliki
     tenda ||--o{ kelengkapan_tenda : memiliki
     pelanggan ||--o{ pemesanan : membuat
+    akun_pelanggan_google o|--o{ pelanggan : mengidentifikasi
     opsi_pengambilan ||--o{ pemesanan : dipilih
     referensi_status_pesanan ||--o{ pemesanan : berstatus
     pemesanan ||--|{ detail_pemesanan_tenda : memuat
@@ -169,6 +182,7 @@ erDiagram
     pemesanan ||--o{ detail_pemesanan_addon : memuat
     addon_perlengkapan ||--o{ detail_pemesanan_addon : dipesan
     pemesanan ||--o{ pembayaran : dibayar
+    rekening_admin o|--o{ pembayaran : tujuan_transfer
 
 %% Detail pesanan membawa id_admin untuk composite FK yang memastikan seluruh
 %% produk dalam satu pesanan memang milik mitra pemilik pesanan.

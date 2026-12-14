@@ -18,6 +18,23 @@ function googleOAuthConfig(): ?array
     return ['client_id'=>$clientId,'client_secret'=>$clientSecret,'redirect_uri'=>$redirectUri];
 }
 
+function isMissingPaymentAccountsTable(PDOException $error): bool
+{
+    return (string)$error->getCode() === '42S02' || (int)($error->errorInfo[1] ?? 0) === 1146;
+}
+
+function requirePaymentAccountsSchema(): void
+{
+    try {
+        db()->query('SELECT 1 FROM rekening_admin LIMIT 0');
+    } catch (PDOException $error) {
+        if (isMissingPaymentAccountsTable($error)) {
+            respond(['error'=>'Tabel rekening admin belum tersedia. Jalankan migrasi database/migrations/20261214_admin_payment_accounts.sql terlebih dahulu.'],503);
+        }
+        throw $error;
+    }
+}
+
 function googleOAuthRequest(string $url, array $headers, ?array $form = null): array
 {
     $curl = curl_init($url);
@@ -41,7 +58,7 @@ function googleOAuthRequest(string $url, array $headers, ?array $form = null): a
     $error = curl_error($curl);
     curl_close($curl);
     if (!is_string($body)) throw new RuntimeException('Koneksi ke Google gagal: ' . $error);
-    if ($status < 200 || $status >= 300) throw new RuntimeException('Google menolak permintaan autentikasi.');
+    if ($status < 200 || $status >= 300) throw new RuntimeException('Google menolak permintaan autentikasi (HTTP ' . $status . ').');
     try {
         $result = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
     } catch (JsonException $error) {
@@ -51,9 +68,26 @@ function googleOAuthRequest(string $url, array $headers, ?array $form = null): a
     return $result;
 }
 
-function redirectToGoogleLoginError(string $code): never
+function customerReturnPath(int $tenantId, int $tentId, string $view = ''): string
 {
-    header('Location: /booking.html?auth_error=' . rawurlencode($code), true, 303);
+    if ($tenantId > 0 && $tentId > 0) return '/booking.html?tenant_id=' . $tenantId . '&tent_id=' . $tentId;
+    if ($view === 'riwayat') return '/booking.html?view=riwayat';
+    return '/booking.html';
+}
+
+function redirectToGoogleLoginError(string $code, string $mode = 'login', string $returnPath = '/booking.html'): never
+{
+    $query = [
+        'mode'=>in_array($mode,['login','signup'],true)?$mode:'login',
+        'auth_error'=>$code,
+    ];
+    if (preg_match('#^/booking\.html\?tenant_id=(\d+)&tent_id=(\d+)$#',$returnPath,$matches)) {
+        $query['tenant_id']=(int)$matches[1];
+        $query['tent_id']=(int)$matches[2];
+    } elseif ($returnPath === '/booking.html?view=riwayat') {
+        $query['view']='riwayat';
+    }
+    header('Location: /customer-auth.html?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986), true, 303);
     exit;
 }
 
@@ -65,10 +99,34 @@ $data = in_array($method, ['POST','PUT','PATCH','DELETE'], true) ? requestData()
 
 try {
     if ($method === 'GET' && $path === 'auth/google') {
+        $mode = (string)($_GET['mode'] ?? 'login') === 'signup' ? 'signup' : 'login';
+        $tenantId = max(0, (int)($_GET['tenant_id'] ?? 0));
+        $tentId = max(0, (int)($_GET['tent_id'] ?? 0));
+        $view = (string)($_GET['view'] ?? '');
+        $returnPath = customerReturnPath($tenantId, $tentId, $view);
         $config = googleOAuthConfig();
-        if (!$config) redirectToGoogleLoginError('google_config');
+        if (!$config) redirectToGoogleLoginError('google_config',$mode,$returnPath);
+        // On local development, localhost and 127.0.0.1 have separate browser
+        // cookies. Start OAuth on the same origin that Google will call back to.
+        $callbackParts = parse_url($config['redirect_uri']);
+        $requestHost = strtolower((string)(parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST) ?: ''));
+        $callbackHost = strtolower((string)($callbackParts['host'] ?? ''));
+        $requestScheme = $isHttps ? 'https' : 'http';
+        $callbackScheme = strtolower((string)($callbackParts['scheme'] ?? ''));
+        $requestPort = (int)(parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_PORT) ?: ($isHttps ? 443 : 80));
+        $callbackPort = (int)($callbackParts['port'] ?? ($callbackScheme === 'https' ? 443 : 80));
+        $localHosts = ['localhost', '127.0.0.1', '::1'];
+        if ($callbackHost !== '' && $requestHost !== $callbackHost
+            && in_array($requestHost, $localHosts, true) && in_array($callbackHost, $localHosts, true)
+            && $requestPort === $callbackPort && $requestScheme === $callbackScheme) {
+            $origin = $callbackScheme . '://' . $callbackHost
+                . (isset($callbackParts['port']) ? ':' . (int)$callbackParts['port'] : '');
+            $query = http_build_query(['mode'=>$mode,'tenant_id'=>$tenantId,'tent_id'=>$tentId,'view'=>$view], '', '&', PHP_QUERY_RFC3986);
+            header('Location: ' . $origin . '/api/v1/auth/google?' . $query, true, 303);
+            exit;
+        }
         if (!empty($_SESSION['customer'])) {
-            header('Location: /booking.html', true, 303);
+            header('Location: ' . $returnPath, true, 303);
             exit;
         }
         $state = bin2hex(random_bytes(32));
@@ -77,6 +135,8 @@ try {
             'state'=>$state,
             'verifier'=>$verifier,
             'expires_at'=>time()+600,
+            'return_path'=>$returnPath,
+            'mode'=>$mode,
         ];
         $challenge = rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
         $query = http_build_query([
@@ -94,18 +154,26 @@ try {
         exit;
     }
     if ($method === 'GET' && $path === 'auth/google/callback') {
-        $config = googleOAuthConfig();
-        if (!$config) redirectToGoogleLoginError('google_config');
         $oauth = $_SESSION['google_oauth'] ?? null;
         unset($_SESSION['google_oauth']);
+        $mode = is_array($oauth) && ($oauth['mode'] ?? '') === 'signup' ? 'signup' : 'login';
+        $returnPath = is_array($oauth) ? (string)($oauth['return_path'] ?? '/booking.html') : '/booking.html';
+        if (!preg_match('#^/booking\.html(?:\?tenant_id=\d+&tent_id=\d+|\?view=riwayat)?$#', $returnPath)) {
+            $returnPath = '/booking.html';
+        }
+        $config = googleOAuthConfig();
+        if (!$config) redirectToGoogleLoginError('google_config',$mode,$returnPath);
         $returnedState = (string)($_GET['state'] ?? '');
+        if (!empty($_GET['error'])) {
+            redirectToGoogleLoginError((string)$_GET['error'] === 'access_denied' ? 'google_cancelled' : 'google_failed',$mode,$returnPath);
+        }
         if (!is_array($oauth) || !isset($oauth['state'], $oauth['verifier'], $oauth['expires_at'])
             || (int)$oauth['expires_at'] < time() || $returnedState === ''
-            || !hash_equals((string)$oauth['state'], $returnedState) || !empty($_GET['error'])) {
-            redirectToGoogleLoginError('google_failed');
+            || !hash_equals((string)$oauth['state'], $returnedState)) {
+            redirectToGoogleLoginError('google_session_failed',$mode,$returnPath);
         }
         $code = trim((string)($_GET['code'] ?? ''));
-        if ($code === '') redirectToGoogleLoginError('google_failed');
+        if ($code === '') redirectToGoogleLoginError('google_failed',$mode,$returnPath);
         try {
             $token = googleOAuthRequest(
                 'https://oauth2.googleapis.com/token',
@@ -119,15 +187,20 @@ try {
                     'code_verifier'=>$oauth['verifier'],
                 ],
             );
-            $accessToken = trim((string)($token['access_token'] ?? ''));
-            if ($accessToken === '') throw new RuntimeException('Google tidak mengirim access token.');
+        } catch (RuntimeException $error) {
+            if (getenv('APP_ENV') === 'development') error_log($error->__toString());
+            redirectToGoogleLoginError('google_token_failed',$mode,$returnPath);
+        }
+        $accessToken = trim((string)($token['access_token'] ?? ''));
+        if ($accessToken === '') redirectToGoogleLoginError('google_token_failed',$mode,$returnPath);
+        try {
             $profile = googleOAuthRequest(
                 'https://openidconnect.googleapis.com/v1/userinfo',
                 ['Accept: application/json','Authorization: Bearer ' . $accessToken],
             );
         } catch (RuntimeException $error) {
             if (getenv('APP_ENV') === 'development') error_log($error->__toString());
-            redirectToGoogleLoginError('google_failed');
+            redirectToGoogleLoginError('google_profile_failed',$mode,$returnPath);
         }
         $googleId = trim((string)($profile['sub'] ?? ''));
         $email = strtolower(trim((string)($profile['email'] ?? '')));
@@ -135,23 +208,32 @@ try {
             || ($profile['email_verified'] ?? '') === 'true';
         $name = trim((string)($profile['name'] ?? ''));
         if ($googleId === '' || !$emailVerified || !filter_var($email, FILTER_VALIDATE_EMAIL) || $name === '') {
-            redirectToGoogleLoginError('google_failed');
+            redirectToGoogleLoginError('google_profile_invalid',$mode,$returnPath);
         }
         $name = mb_substr($name, 0, 100, 'UTF-8');
         try {
-            $stmt = db()->prepare(
-                'INSERT INTO akun_pelanggan_google (google_sub,email,nama_lengkap) VALUES (?,?,?) '
-                . 'ON DUPLICATE KEY UPDATE email=VALUES(email),nama_lengkap=VALUES(nama_lengkap)'
-            );
-            $stmt->execute([$googleId,$email,$name]);
+            $pdo=db();
+            $stmt=$pdo->prepare('SELECT google_sub FROM akun_pelanggan_google WHERE google_sub=? LIMIT 1');
+            $stmt->execute([$googleId]);
+            $accountExists=(bool)$stmt->fetchColumn();
+            if($mode==='login'&&!$accountExists)redirectToGoogleLoginError('google_not_registered',$mode,$returnPath);
+            if($mode==='signup'&&$accountExists)redirectToGoogleLoginError('google_account_exists',$mode,$returnPath);
+            if($mode==='signup'){
+                $stmt=$pdo->prepare('INSERT INTO akun_pelanggan_google (google_sub,email,nama_lengkap) VALUES (?,?,?)');
+                $stmt->execute([$googleId,$email,$name]);
+            } else {
+                $stmt=$pdo->prepare('UPDATE akun_pelanggan_google SET email=?,nama_lengkap=? WHERE google_sub=?');
+                $stmt->execute([$email,$name,$googleId]);
+            }
         } catch (PDOException $error) {
             if (getenv('APP_ENV') === 'development') error_log($error->__toString());
-            redirectToGoogleLoginError('google_storage');
+            if((string)$error->getCode()==='23000'&&$mode==='signup')redirectToGoogleLoginError('google_account_exists',$mode,$returnPath);
+            redirectToGoogleLoginError('google_storage',$mode,$returnPath);
         }
         session_regenerate_id(true);
-        $_SESSION['customer'] = ['name'=>$name,'email'=>$email];
+        $_SESSION['customer'] = ['google_sub'=>$googleId,'name'=>$name,'email'=>$email];
         $_SESSION['csrf'] = bin2hex(random_bytes(32));
-        header('Location: /booking.html', true, 303);
+        header('Location: ' . $returnPath, true, 303);
         exit;
     }
     if ($method === 'GET' && $path === 'csrf') {
@@ -159,7 +241,41 @@ try {
         respond(['csrf_token'=>$_SESSION['csrf']]);
     }
     if ($method === 'GET' && $path === 'auth/customer') {
-        respond(['customer'=>$_SESSION['customer'] ?? null]);
+        $customer = $_SESSION['customer'] ?? null;
+        if (is_array($customer) && empty($customer['google_sub']) && !empty($customer['email'])) {
+            $stmt = db()->prepare('SELECT google_sub FROM akun_pelanggan_google WHERE email=? ORDER BY updated_at DESC LIMIT 1');
+            $stmt->execute([(string)$customer['email']]);
+            $googleSub = $stmt->fetchColumn();
+            if ($googleSub) {
+                $customer['google_sub'] = (string)$googleSub;
+                $_SESSION['customer'] = $customer;
+            }
+        }
+        respond(['customer'=>$customer]);
+    }
+    if ($method === 'GET' && $path === 'customer/history') {
+        $customer = $_SESSION['customer'] ?? null;
+        $googleSub = is_array($customer) ? trim((string)($customer['google_sub'] ?? '')) : '';
+        if ($googleSub === '') respond(['error'=>'Masuk dengan Google untuk melihat riwayat transaksi.'],401);
+        $pdo = db();
+        $stmt = $pdo->prepare("SELECT v.id_pemesanan,v.kode_booking,v.created_at,v.tanggal_checkin,v.tanggal_checkout,v.durasi_malam,v.nama_status,v.status_pembayaran,v.total_tagihan,v.jumlah_dibayar_valid,v.sisa_pembayaran,a.nama_camp,a.lokasi_camp,COALESCE((SELECT SUM(pb.nominal_bayar) FROM pembayaran pb WHERE pb.id_pemesanan=v.id_pemesanan AND pb.status_verifikasi IN ('menunggu','terverifikasi')),0) AS jumlah_dibayar_pengguna,(SELECT COUNT(*) FROM pembayaran pb WHERE pb.id_pemesanan=v.id_pemesanan AND pb.status_verifikasi='menunggu') AS pembayaran_menunggu FROM v_ringkasan_pemesanan v JOIN pelanggan pl ON pl.id_pelanggan=v.id_pelanggan LEFT JOIN akun_admin_mitra a ON a.id_admin=v.id_admin WHERE pl.google_sub=? ORDER BY v.created_at DESC,v.id_pemesanan DESC");
+        $stmt->execute([$googleSub]);
+        $orders = $stmt->fetchAll();
+        foreach ($orders as &$order) {
+            $lines = $pdo->prepare('SELECT nama_tenda_snapshot AS name,qty,harga_kontrak_malam AS price FROM detail_pemesanan_tenda WHERE id_pemesanan=? UNION ALL SELECT nama_addon_snapshot,qty,harga_kontrak_malam FROM detail_pemesanan_addon WHERE id_pemesanan=?');
+            $lines->execute([(int)$order['id_pemesanan'],(int)$order['id_pemesanan']]);
+            $order['items'] = $lines->fetchAll();
+            $order = [
+                'code'=>$order['kode_booking'],'createdAt'=>$order['created_at'],
+                'checkIn'=>$order['tanggal_checkin'],'checkOut'=>$order['tanggal_checkout'],
+                'nights'=>(int)$order['durasi_malam'],'status'=>$order['nama_status'],
+                'paymentStatus'=>(int)$order['pembayaran_menunggu']>0?'Menunggu verifikasi':$order['status_pembayaran'],'total'=>(float)$order['total_tagihan'],
+                'paid'=>(float)$order['jumlah_dibayar_pengguna'],'remaining'=>(float)$order['sisa_pembayaran'],
+                'rentalName'=>$order['nama_camp'],'location'=>$order['lokasi_camp'],'items'=>$order['items'],
+            ];
+        }
+        unset($order);
+        respond(['orders'=>$orders]);
     }
     if ($method === 'POST' && $path === 'auth/login') {
         $username = trim((string)($data['username'] ?? ''));
@@ -168,7 +284,7 @@ try {
         $stmt->execute([$username,$username]);
         $user = $stmt->fetch();
         if (!$user) {
-            $stmt = db()->prepare('SELECT id_admin AS id,nama_lengkap AS name,username,email,password_hash AS hash,\'mitra\' AS role,is_suspended,is_deleted,tanggal_kedaluwarsa FROM akun_admin_mitra WHERE username=? OR email=? LIMIT 1');
+            $stmt = db()->prepare('SELECT id_admin AS id,nama_lengkap AS name,nama_camp AS campName,lokasi_camp AS location,username,email,password_hash AS hash,\'mitra\' AS role,is_suspended,is_deleted,tanggal_kedaluwarsa FROM akun_admin_mitra WHERE username=? OR email=? LIMIT 1');
             $stmt->execute([$username,$username]);
             $user = $stmt->fetch();
         }
@@ -177,6 +293,7 @@ try {
         session_regenerate_id(true);
         $_SESSION['user']=$user;
         $_SESSION['csrf']=bin2hex(random_bytes(32));
+        $_SESSION['admin_entry_grant']=bin2hex(random_bytes(32));
         respond(['user'=>$user,'csrf_token'=>$_SESSION['csrf']]);
     }
     if ($method === 'GET' && $path === 'auth/me') {
@@ -188,13 +305,116 @@ try {
     }
     if ($method !== 'GET') requireCsrf();
 
+    if ($method==='POST' && $path==='auth/admin-entry') {
+        $user=$_SESSION['user']??null;
+        $grant=$_SESSION['admin_entry_grant']??'';
+        if(!$user||!is_string($grant)||$grant==='')respond(['error'=>'Login admin diperlukan sebelum membuka halaman ini.'],401);
+        $requiredRole=(string)($data['role']??'');
+        if(!in_array($requiredRole,['mitra','super_admin'],true))respond(['error'=>'Jenis akses admin tidak valid.'],422);
+        if(($user['role']??'')==='mitra'){
+            $stmt=db()->prepare('SELECT nama_camp AS campName,lokasi_camp AS location FROM akun_admin_mitra WHERE id_admin=? LIMIT 1');
+            $stmt->execute([(int)$user['id']]);
+            $profile=$stmt->fetch();
+            if($profile){$user=array_merge($user,$profile);$_SESSION['user']=$user;}
+        }
+        if(($user['role']??'')===$requiredRole)unset($_SESSION['admin_entry_grant']);
+        respond(['user'=>$user]);
+    }
+
     if ($method === 'GET' && $path === 'health') {
         db()->query('SELECT 1'); respond(['ok'=>true,'database'=>'connected']);
     }
+    if ($method === 'GET' && $path === 'public-catalog') {
+        $pdo = db();
+        $tenants = $pdo->query("SELECT a.id_admin AS id,a.nama_camp AS name,a.lokasi_camp AS location,a.no_whatsapp AS phone,a.username_instagram AS instagram,a.rekening_bank AS bank_account,(SELECT COUNT(*) FROM tenda t WHERE t.id_admin=a.id_admin AND t.is_aktif=1) AS tent_count FROM akun_admin_mitra a WHERE a.is_deleted=0 AND a.is_suspended=0 AND a.tanggal_kedaluwarsa>=CURRENT_DATE ORDER BY a.id_admin")->fetchAll();
+        foreach ($tenants as &$tenant) {
+            $tenant['id'] = (int)$tenant['id'];
+            $tenant['tentCount'] = (int)$tenant['tent_count'];
+            unset($tenant['tent_count']);
+        }
+        unset($tenant);
+
+        $requestedTenantId = max(0, (int)($_GET['tenant_id'] ?? 0));
+        if ($requestedTenantId > 0) {
+            $selectedTenant = null;
+            foreach ($tenants as $tenant) if ($tenant['id'] === $requestedTenantId) { $selectedTenant = $tenant; break; }
+            if (!$selectedTenant) respond(['error'=>'Rental tidak ditemukan atau sedang tidak aktif.'],404);
+        } else {
+            $selectedTenant = null;
+        }
+
+        $sql = 'SELECT t.*,a.nama_camp AS tenant_name,a.lokasi_camp AS tenant_location FROM tenda t JOIN akun_admin_mitra a ON a.id_admin=t.id_admin WHERE t.is_aktif=1 AND a.is_deleted=0 AND a.is_suspended=0 AND a.tanggal_kedaluwarsa>=CURRENT_DATE';
+        $params = [];
+        if ($selectedTenant) { $sql .= ' AND t.id_admin=?'; $params[] = $requestedTenantId; }
+        $sql .= ' ORDER BY a.id_admin,t.created_at DESC,t.id_tenda DESC';
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
+        $rows = $stmt->fetchAll();
+        $groups = [];
+        foreach ($rows as $row) {
+            $tenantId = (int)$row['id_admin'];
+            $tent = mapTent($row);
+            $tent['tenantId'] = $tenantId;
+            $tent['campName'] = $row['tenant_name'];
+            $tent['location'] = $row['tenant_location'];
+            $groups[$tenantId][] = $tent;
+        }
+        $enrichTent = static function(array $tent) use ($pdo): array {
+            $gallery = $pdo->prepare('SELECT label_slide AS label,url_foto AS url FROM galeri_tenda WHERE id_tenda=? ORDER BY urutan');
+            $gallery->execute([$tent['id']]);
+            $tent['gallery'] = $gallery->fetchAll();
+            if (!$tent['gallery'] && $tent['image']) $tent['gallery'] = [['label'=>$tent['name'],'url'=>$tent['image']]];
+            $checklist = $pdo->prepare('SELECT nama_kelengkapan FROM kelengkapan_tenda WHERE id_tenda=?');
+            $checklist->execute([$tent['id']]);
+            $tent['checklist'] = array_column($checklist->fetchAll(),'nama_kelengkapan');
+            return $tent;
+        };
+
+        if ($selectedTenant) {
+            $addonStmt = $pdo->prepare('SELECT * FROM addon_perlengkapan WHERE id_admin=? AND is_aktif=1 ORDER BY id_addon');
+            $addonStmt->execute([$requestedTenantId]);
+            $pickupStmt = $pdo->prepare('SELECT * FROM opsi_pengambilan WHERE id_admin=? AND is_aktif=1 ORDER BY id_opsi');
+            $pickupStmt->execute([$requestedTenantId]);
+            $bankAccountsReady=true;
+            try {
+                $bankStmt = $pdo->prepare('SELECT id_rekening AS id,nama_bank AS bankName,nama_pemilik AS accountHolder,nomor_rekening AS accountNumber FROM rekening_admin WHERE id_admin=? AND is_aktif=1 ORDER BY id_rekening');
+                $bankStmt->execute([$requestedTenantId]);
+                $bankAccounts=$bankStmt->fetchAll();
+            } catch (PDOException $error) {
+                if (!isMissingPaymentAccountsTable($error)) throw $error;
+                $bankAccountsReady=false;
+                $bankAccounts=[];
+            }
+            $selectedTents = array_map($enrichTent,$groups[$requestedTenantId] ?? []);
+            respond(['tenant'=>$selectedTenant,'tents'=>$selectedTents,'addons'=>$addonStmt->fetchAll(),'pickupOptions'=>$pickupStmt->fetchAll(),'bankAccounts'=>$bankAccounts,'bankAccountsReady'=>$bankAccountsReady]);
+        }
+
+        $roundRobin = [];
+        $groupIds = array_keys($groups);
+        if (count($groupIds) > 1) {
+            $start = (int)date('z') % count($groupIds);
+            $groupIds = array_merge(array_slice($groupIds,$start),array_slice($groupIds,0,$start));
+        }
+        $offset = 0;
+        do {
+            $added = false;
+            foreach ($groupIds as $groupId) {
+                $tenantTents = $groups[$groupId];
+                if (isset($tenantTents[$offset])) { $roundRobin[] = $tenantTents[$offset]; $added = true; }
+            }
+            $offset++;
+        } while ($added);
+        $visibleRows = array_key_exists('limit',$_GET)
+            ? array_slice($roundRobin,0,max(1,min(10,(int)$_GET['limit'])))
+            : $roundRobin;
+        $visibleTents = array_map($enrichTent,$visibleRows);
+        respond(['tenants'=>$tenants,'tents'=>$visibleTents]);
+    }
     if ($method === 'GET' && in_array($path, ['tents','addons','pickup-options'], true)) {
         $user = $_SESSION['user'] ?? null;
-        $tenantId = ($user && $user['role']==='mitra') ? (int)$user['id'] : publicTenantId();
+        $tenantId = ($user && $user['role']==='mitra') ? (int)$user['id'] : max(0,(int)($_GET['tenant_id'] ?? 0));
         if ($user && $user['role']==='super_admin') respond(['error'=>'Endpoint ini membutuhkan akun mitra.'],403);
+        if ($tenantId < 1) respond(['error'=>'Pilih rental untuk memuat katalog.'],422);
         if ($path === 'tents') {
             $stmt=db()->prepare('SELECT t.* FROM tenda t JOIN akun_admin_mitra a ON a.id_admin=t.id_admin WHERE t.id_admin=? AND t.is_aktif=1 AND a.is_deleted=0 AND a.is_suspended=0 AND a.tanggal_kedaluwarsa>=CURRENT_DATE ORDER BY t.created_at DESC'); $stmt->execute([$tenantId]);
             $rows=$stmt->fetchAll();$result=[];
@@ -206,8 +426,75 @@ try {
         $stmt->execute([$tenantId]); respond($stmt->fetchAll());
     }
     if ($method==='GET' && $path==='store') {
+        $user=$_SESSION['user']??null;
+        if($user&&($user['role']??'')==='super_admin')respond(['error'=>'Akun Super Admin tidak memiliki profil rental.'],403);
+        $tenantId=max(0,(int)($_GET['tenant_id']??(($user&&($user['role']??'')==='mitra')?$user['id']:0)));
+        if($tenantId<1)respond(['error'=>'Pilih rental untuk memuat profil toko.'],422);
         $stmt=db()->prepare('SELECT nama_camp AS name,tagline_usaha AS tagline,lokasi_camp AS location,no_whatsapp AS phone,username_instagram AS instagram,rekening_bank AS bank_account FROM akun_admin_mitra WHERE id_admin=? AND is_deleted=0 AND is_suspended=0 AND tanggal_kedaluwarsa>=CURRENT_DATE LIMIT 1');
-        $stmt->execute([publicTenantId()]);$store=$stmt->fetch();if(!$store)respond(['error'=>'Mitra belum dikonfigurasi.'],404);respond($store);
+        $stmt->execute([$tenantId]);$store=$stmt->fetch();if(!$store)respond(['error'=>'Mitra belum dikonfigurasi.'],404);respond($store);
+    }
+    if ($path==='account/settings' && in_array($method,['GET','PUT'],true)) {
+        $user=requireRole('mitra');
+        if ($method==='GET') {
+            $stmt=db()->prepare('SELECT nama_lengkap AS fullName,nama_camp AS campName,lokasi_camp AS location,alamat_basecamp AS address,username,email,no_whatsapp AS phone,username_instagram AS instagram FROM akun_admin_mitra WHERE id_admin=? LIMIT 1');
+            $stmt->execute([(int)$user['id']]);
+            $account=$stmt->fetch();
+            if(!$account)respond(['error'=>'Data akun tidak ditemukan.'],404);
+            try {
+                $banks=db()->prepare('SELECT id_rekening AS id,nama_bank AS bankName,nama_pemilik AS accountHolder,nomor_rekening AS accountNumber,is_aktif AS active FROM rekening_admin WHERE id_admin=? ORDER BY id_rekening DESC');
+                $banks->execute([(int)$user['id']]);
+                respond(['account'=>$account,'bankAccounts'=>$banks->fetchAll(),'bankAccountsReady'=>true]);
+            } catch (PDOException $error) {
+                if (!isMissingPaymentAccountsTable($error)) throw $error;
+                respond(['account'=>$account,'bankAccounts'=>[],'bankAccountsReady'=>false]);
+            }
+        }
+        $map=['fullName'=>'nama_lengkap','campName'=>'nama_camp','location'=>'lokasi_camp','address'=>'alamat_basecamp','email'=>'email','phone'=>'no_whatsapp','instagram'=>'username_instagram'];
+        $sets=[];$values=[];
+        foreach($map as $key=>$column) if(array_key_exists($key,$data)){$value=trim((string)$data[$key]);if(in_array($key,['fullName','campName','location','address','email','phone'],true)&&$value==='')respond(['error'=>'Nama, rental, lokasi, alamat, email, dan WhatsApp harus diisi.'],422);$sets[]="$column=?";$values[]=$value!==''?$value:null;}
+        if(!$sets)respond(['error'=>'Tidak ada perubahan data akun.'],422);
+        $email=$data['email']??'';
+        if($email!==''&&!filter_var((string)$email,FILTER_VALIDATE_EMAIL))respond(['error'=>'Format email tidak valid.'],422);
+        $values[]=(int)$user['id'];
+        try { $stmt=db()->prepare('UPDATE akun_admin_mitra SET '.implode(',',$sets).' WHERE id_admin=?');$stmt->execute($values); }
+        catch(PDOException $error){if((string)$error->getCode()==='23000')respond(['error'=>'Email tersebut sudah digunakan akun lain.'],409);throw $error;}
+        $stmt=db()->prepare('SELECT nama_lengkap AS fullName,nama_camp AS campName,lokasi_camp AS location,alamat_basecamp AS address,username,email,no_whatsapp AS phone,username_instagram AS instagram FROM akun_admin_mitra WHERE id_admin=? LIMIT 1');
+        $stmt->execute([(int)$user['id']]);$account=$stmt->fetch();
+        $_SESSION['user']=array_merge($user,['name'=>$account['fullName'],'campName'=>$account['campName'],'location'=>$account['location'],'email'=>$account['email']]);
+        respond(['account'=>$account]);
+    }
+    if ($method==='POST' && $path==='account/password') {
+        $user=requireRole('mitra');
+        $current=(string)($data['currentPassword']??'');$next=(string)($data['newPassword']??'');
+        if(strlen($next)<10)respond(['error'=>'Kata sandi baru minimal 10 karakter.'],422);
+        $stmt=db()->prepare('SELECT password_hash FROM akun_admin_mitra WHERE id_admin=? LIMIT 1');$stmt->execute([(int)$user['id']]);$hash=$stmt->fetchColumn();
+        if(!$hash||!password_verify($current,(string)$hash))respond(['error'=>'Kata sandi saat ini tidak sesuai.'],401);
+        db()->prepare('UPDATE akun_admin_mitra SET password_hash=? WHERE id_admin=?')->execute([password_hash($next,PASSWORD_DEFAULT),(int)$user['id']]);
+        respond(['ok'=>true]);
+    }
+    if ($path==='payment-accounts' && $method==='GET') {
+        $user=requireRole('mitra');
+        requirePaymentAccountsSchema();
+        $stmt=db()->prepare('SELECT id_rekening AS id,nama_bank AS bankName,nama_pemilik AS accountHolder,nomor_rekening AS accountNumber,is_aktif AS active FROM rekening_admin WHERE id_admin=? ORDER BY id_rekening DESC');
+        $stmt->execute([(int)$user['id']]);respond($stmt->fetchAll());
+    }
+    if ($path==='payment-accounts' && $method==='POST') {
+        $user=requireRole('mitra');
+        requirePaymentAccountsSchema();
+        $bank=trim((string)($data['bankName']??''));$holder=trim((string)($data['accountHolder']??''));$number=trim((string)($data['accountNumber']??''));
+        if($bank===''||$holder===''||$number==='')respond(['error'=>'Nama bank, nama pemilik, dan nomor rekening wajib diisi.'],422);
+        $stmt=db()->prepare('INSERT INTO rekening_admin (id_admin,nama_bank,nama_pemilik,nomor_rekening) VALUES (?,?,?,?)');
+        $stmt->execute([(int)$user['id'],$bank,$holder,$number]);respond(['id'=>(int)db()->lastInsertId(),'ok'=>true],201);
+    }
+    if (preg_match('#^payment-accounts/(\d+)$#',$path,$m) && in_array($method,['PATCH','DELETE'],true)) {
+        $user=requireRole('mitra');$id=(int)$m[1];
+        requirePaymentAccountsSchema();
+        if($method==='DELETE'){$stmt=db()->prepare('UPDATE rekening_admin SET is_aktif=0 WHERE id_rekening=? AND id_admin=?');$stmt->execute([$id,(int)$user['id']]);respond(['ok'=>true]);}
+        $map=['bankName'=>'nama_bank','accountHolder'=>'nama_pemilik','accountNumber'=>'nomor_rekening'];$sets=[];$values=[];
+        foreach($map as $key=>$column)if(array_key_exists($key,$data)){$value=trim((string)$data[$key]);if($value==='')respond(['error'=>'Data rekening tidak boleh kosong.'],422);$sets[]="$column=?";$values[]=$value;}
+        if(array_key_exists('active',$data)){$sets[]='is_aktif=?';$values[]=(int)!empty($data['active']);}
+        if(!$sets)respond(['error'=>'Tidak ada perubahan rekening.'],422);
+        $values[]=$id;$values[]=(int)$user['id'];$stmt=db()->prepare('UPDATE rekening_admin SET '.implode(',',$sets).' WHERE id_rekening=? AND id_admin=?');$stmt->execute($values);respond(['ok'=>true]);
     }
     if ($path === 'tents' && $method === 'POST') {
         $user=requireRole('mitra');
@@ -260,9 +547,20 @@ try {
         respond(['ok'=>true]);
     }
     if ($method==='POST' && $path==='bookings') {
-        $user=$_SESSION['user']??null; $manual=$user && $user['role']==='mitra';
-        if ($user && !$manual) respond(['error'=>'Akun super admin tidak dapat membuat pesanan.'],403);
-        $tenantId=$manual?(int)$user['id']:publicTenantId();
+        $user=$_SESSION['user']??null;
+        $manual=$user && ($user['role']??'')==='mitra' && !array_key_exists('tenant_id',$data);
+        if ($user && ($user['role']??'')==='super_admin') respond(['error'=>'Akun super admin tidak dapat membuat pesanan.'],403);
+        $customerSession=$_SESSION['customer']??null;
+        if(!$manual&&(!is_array($customerSession)||empty($customerSession['google_sub'])))respond(['error'=>'Masuk dengan Google sebelum membuat pesanan.'],401);
+        if(is_array($customerSession)&&!empty($customerSession['google_sub'])){
+            $data['customer']=is_array($data['customer']??null)?$data['customer']:[];
+            $data['customer']['email']=(string)($customerSession['email']??'');
+            $data['_customer_google_sub']=(string)$customerSession['google_sub'];
+        } else {
+            unset($data['_customer_google_sub']);
+        }
+        $tenantId=$manual?(int)$user['id']:max(0,(int)($data['tenant_id']??0));
+        if($tenantId<1)respond(['error'=>'Pilih rental sebelum membuat pesanan.'],422);
         try { respond(newBooking($data,$tenantId,$manual),201); }
         catch(DomainException $e){respond(['error'=>$e->getMessage()],409);}
     }
@@ -274,8 +572,14 @@ try {
         respond($rows);
     }
     if ($method==='GET' && preg_match('#^booking-status/([A-Za-z0-9-]+)$#',$path,$m)) {
-        $stmt=db()->prepare('SELECT p.kode_booking,p.tanggal_checkin,p.tanggal_checkout,p.kode_status,s.nama_status,pl.nama_lengkap,pl.no_whatsapp,v.total_tagihan,v.jumlah_dibayar_valid,v.sisa_pembayaran FROM pemesanan p JOIN pelanggan pl USING(id_pelanggan) JOIN referensi_status_pesanan s USING(kode_status) JOIN v_ringkasan_pemesanan v USING(id_pemesanan) WHERE p.kode_booking=? AND p.id_admin=?');
-        $stmt->execute([$m[1],publicTenantId()]);$row=$stmt->fetch();if(!$row)respond(['error'=>'Kode booking tidak ditemukan.'],404);respond($row);
+        $user=$_SESSION['user']??null;
+        $tenantId=max(0,(int)($_GET['tenant_id']??(($user&&($user['role']??'')==='mitra')?$user['id']:0)));
+        $sql='SELECT p.kode_booking,p.tanggal_checkin,p.tanggal_checkout,p.kode_status,s.nama_status,pl.nama_lengkap,pl.no_whatsapp,v.total_tagihan,v.jumlah_dibayar_valid,v.sisa_pembayaran FROM pemesanan p JOIN pelanggan pl USING(id_pelanggan) JOIN referensi_status_pesanan s USING(kode_status) JOIN v_ringkasan_pemesanan v USING(id_pemesanan) WHERE p.kode_booking=?';
+        if($tenantId>0)$sql.=' AND p.id_admin=?';
+        $sql.=' LIMIT 1';
+        $stmt=db()->prepare($sql);
+        $stmt->execute($tenantId>0?[$m[1],$tenantId]:[$m[1]]);
+        $row=$stmt->fetch();if(!$row)respond(['error'=>'Kode booking tidak ditemukan.'],404);respond($row);
     }
     if (preg_match('#^bookings/(\d+)/(verify-payment|mark-paid|reject-payment)$#',$path,$m) && $method==='POST') {
         $user=requireRole('mitra'); $orderId=(int)$m[1];
