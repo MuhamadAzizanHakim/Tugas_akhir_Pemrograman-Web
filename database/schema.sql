@@ -4,7 +4,7 @@
 
 CREATE DATABASE IF NOT EXISTS db_tenda_alahan
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE db_tenda_alahan_expression;
+USE db_tenda_alahan;
 
 -- 1. Akun dan masa aktif mitra
 CREATE TABLE super_admin (

@@ -87,13 +87,21 @@ function redirectToGoogleLoginError(string $code, string $mode = 'login', string
     } elseif ($returnPath === '/booking.html?view=riwayat') {
         $query['view']='riwayat';
     }
-    header('Location: /customer-auth.html?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986), true, 303);
-    exit;
+    $publicBase = rtrim(dirname((string)($_SERVER['SCRIPT_NAME'] ?? ''), 2), '/');
+    $authUrl = ($publicBase === '' ? '' : $publicBase) . '/customer-auth.html?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+    header('Location: ' . $authUrl, true, 302);
+exit;
 }
 
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 $segments = array_values(array_filter(explode('/', trim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/'))));
-$route = array_slice($segments, 2); // /api/v1/...
+$apiIndex = array_search('api', $segments, true);
+if ($apiIndex !== false) {
+    $offset = (($segments[$apiIndex + 1] ?? '') === 'v1') ? $apiIndex + 2 : $apiIndex + 1;
+    $route = array_slice($segments, $offset);
+} else {
+    $route = array_slice($segments, 2); // // /api/v1/...
+}
 $path = implode('/', $route);
 $data = in_array($method, ['POST','PUT','PATCH','DELETE'], true) ? requestData() : [];
 
