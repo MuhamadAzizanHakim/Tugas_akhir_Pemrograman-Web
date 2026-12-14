@@ -352,11 +352,8 @@ try {
         }
 
         $sql = 'SELECT t.*,a.nama_camp AS tenant_name,a.lokasi_camp AS tenant_location FROM tenda t JOIN akun_admin_mitra a ON a.id_admin=t.id_admin WHERE t.is_aktif=1 AND a.is_deleted=0 AND a.is_suspended=0 AND a.tanggal_kedaluwarsa>=CURRENT_DATE';
-        $params = [];
-        if ($selectedTenant) { $sql .= ' AND t.id_admin=?'; $params[] = $requestedTenantId; }
         $sql .= ' ORDER BY a.id_admin,t.created_at DESC,t.id_tenda DESC';
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute($params);
+        $stmt = $pdo->query($sql);
         $rows = $stmt->fetchAll();
         $groups = [];
         foreach ($rows as $row) {
@@ -378,25 +375,6 @@ try {
             return $tent;
         };
 
-        if ($selectedTenant) {
-            $addonStmt = $pdo->prepare('SELECT * FROM addon_perlengkapan WHERE id_admin=? AND is_aktif=1 ORDER BY id_addon');
-            $addonStmt->execute([$requestedTenantId]);
-            $pickupStmt = $pdo->prepare('SELECT * FROM opsi_pengambilan WHERE id_admin=? AND is_aktif=1 ORDER BY id_opsi');
-            $pickupStmt->execute([$requestedTenantId]);
-            $bankAccountsReady=true;
-            try {
-                $bankStmt = $pdo->prepare('SELECT id_rekening AS id,nama_bank AS bankName,nama_pemilik AS accountHolder,nomor_rekening AS accountNumber FROM rekening_admin WHERE id_admin=? AND is_aktif=1 ORDER BY id_rekening');
-                $bankStmt->execute([$requestedTenantId]);
-                $bankAccounts=$bankStmt->fetchAll();
-            } catch (PDOException $error) {
-                if (!isMissingPaymentAccountsTable($error)) throw $error;
-                $bankAccountsReady=false;
-                $bankAccounts=[];
-            }
-            $selectedTents = array_map($enrichTent,$groups[$requestedTenantId] ?? []);
-            respond(['tenant'=>$selectedTenant,'tents'=>$selectedTents,'addons'=>$addonStmt->fetchAll(),'pickupOptions'=>$pickupStmt->fetchAll(),'bankAccounts'=>$bankAccounts,'bankAccountsReady'=>$bankAccountsReady]);
-        }
-
         $roundRobin = [];
         $groupIds = array_keys($groups);
         if (count($groupIds) > 1) {
@@ -415,6 +393,28 @@ try {
         $visibleRows = array_key_exists('limit',$_GET)
             ? array_slice($roundRobin,0,max(1,min(10,(int)$_GET['limit'])))
             : $roundRobin;
+
+        if ($selectedTenant) {
+            $addonStmt = $pdo->prepare('SELECT * FROM addon_perlengkapan WHERE id_admin=? AND is_aktif=1 ORDER BY id_addon');
+            $addonStmt->execute([$requestedTenantId]);
+            $pickupStmt = $pdo->prepare('SELECT * FROM opsi_pengambilan WHERE id_admin=? AND is_aktif=1 ORDER BY id_opsi');
+            $pickupStmt->execute([$requestedTenantId]);
+            $bankAccountsReady=true;
+            try {
+                $bankStmt = $pdo->prepare('SELECT id_rekening AS id,nama_bank AS bankName,nama_pemilik AS accountHolder,nomor_rekening AS accountNumber FROM rekening_admin WHERE id_admin=? AND is_aktif=1 ORDER BY id_rekening');
+                $bankStmt->execute([$requestedTenantId]);
+                $bankAccounts=$bankStmt->fetchAll();
+            } catch (PDOException $error) {
+                if (!isMissingPaymentAccountsTable($error)) throw $error;
+                $bankAccountsReady=false;
+                $bankAccounts=[];
+            }
+            $selectedTents = ($_GET['all_tents'] ?? '') === '1'
+                ? array_map($enrichTent,$visibleRows)
+                : array_map($enrichTent,$groups[$requestedTenantId] ?? []);
+            respond(['tenant'=>$selectedTenant,'tents'=>$selectedTents,'addons'=>$addonStmt->fetchAll(),'pickupOptions'=>$pickupStmt->fetchAll(),'bankAccounts'=>$bankAccounts,'bankAccountsReady'=>$bankAccountsReady]);
+        }
+
         $visibleTents = array_map($enrichTent,$visibleRows);
         respond(['tenants'=>$tenants,'tents'=>$visibleTents]);
     }

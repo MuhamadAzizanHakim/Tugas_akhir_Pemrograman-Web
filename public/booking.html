@@ -1788,8 +1788,11 @@
       }
 
       function renderBookingSelectAndAddons() {
+        const bookingTents = currentTenantId
+          ? appState.tents.filter((tent) => Number(tent.tenantId) === currentTenantId)
+          : appState.tents;
         const select = document.getElementById("form-tent-select");
-        select.innerHTML = appState.tents
+        select.innerHTML = bookingTents
           .map(
             (t) => `
         <option value="${t.id}" ${t.stock <= 0 ? "disabled" : ""}>
@@ -2411,7 +2414,7 @@
           const customer = await AppAPI.customer();
           appState.customer = customer;
           const catalog = await AppAPI.request(currentTenantId
-            ? `public-catalog?tenant_id=${currentTenantId}`
+            ? `public-catalog?tenant_id=${currentTenantId}&all_tents=1`
             : "public-catalog");
           const tentRows = catalog.tents || [];
           const addonRows = catalog.addons || [];
@@ -2446,7 +2449,13 @@
           PICKUP_OPTIONS = pickupRows;
           const pickupSelect = document.getElementById("form-pickup");
           pickupSelect.innerHTML = PICKUP_OPTIONS.map((o) => `<option value="${o.id_opsi}">${escapeHTML(o.nama_opsi)} (${formatRupiah(o.biaya_tambahan)})</option>`).join("");
-          appState.bookingTentId = appState.tents[0]?.id ?? null;
+          const checkoutTents = currentTenantId
+            ? appState.tents.filter((tent) => Number(tent.tenantId) === currentTenantId)
+            : appState.tents;
+          appState.bookingTentId = checkoutTents.find((tent) => tent.id === requestedTentId)?.id
+            ?? checkoutTents[0]?.id
+            ?? appState.tents[0]?.id
+            ?? null;
           appState.galleryTentId = appState.bookingTentId;
           appState.addonCounts = Object.fromEntries(ADDON_ITEMS.map((a) => [a.id, 0]));
           renderCapacityPills(); renderTentCatalogGrid(); renderBookingSelectAndAddons(); updateBookingSummary();
