@@ -13,7 +13,7 @@
   <body class="min-h-screen px-4 py-8 text-slate-900">
     <main class="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-md items-center">
       <section class="w-full rounded-3xl border border-white bg-white p-6 shadow-xl shadow-emerald-950/10 sm:p-8">
-        <a href="/" class="inline-flex items-center gap-3" aria-label="Kembali ke TeduhAlam">
+        <a href="index.html" class="inline-flex items-center gap-3" aria-label="Kembali ke TeduhAlam">
           <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-700 text-sm font-extrabold text-white">TA</span>
           <span class="text-lg font-extrabold tracking-tight">TeduhAlam</span>
         </a>
@@ -56,8 +56,8 @@
         const signupTab = document.getElementById("signup-tab");
         const selectedClass = "bg-white text-emerald-800 shadow-sm";
         const idleClass = "text-slate-500 hover:text-slate-800";
-        loginTab.href = `/customer-auth.html?${new URLSearchParams({...Object.fromEntries(destination),mode:"login"})}`;
-        signupTab.href = `/customer-auth.html?${new URLSearchParams({...Object.fromEntries(destination),mode:"signup"})}`;
+        loginTab.href = `customer-auth.html?${new URLSearchParams({...Object.fromEntries(destination),mode:"login"})}`;
+        signupTab.href = `customer-auth.html?${new URLSearchParams({...Object.fromEntries(destination),mode:"signup"})}`;
         loginTab.className += ` ${mode === "login" ? selectedClass : idleClass}`;
         signupTab.className += ` ${mode === "signup" ? selectedClass : idleClass}`;
 
@@ -70,7 +70,7 @@
           ? "Belum punya akun? Pilih tab Daftar untuk membuat akun dengan Google."
           : "Sudah punya akun? Pilih tab Masuk. Pendaftaran dan login memakai akun Google Anda.";
         destination.set("mode", mode);
-        document.getElementById("google-action").href = `/api/v1/auth/google?${destination.toString()}`;
+        document.getElementById("google-action").href = `api/v1/auth/google?${destination.toString()}`;
 
         const errors = {
           google_config: "Login Google belum dikonfigurasi dengan benar. Hubungi pengelola situs.",
