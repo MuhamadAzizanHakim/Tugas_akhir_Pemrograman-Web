@@ -87,11 +87,11 @@ function redirectToGoogleLoginError(string $code, string $mode = 'login', string
     } elseif ($returnPath === '/booking.html?view=riwayat') {
         $query['view']='riwayat';
     }
-    $publicBase = rtrim(dirname((string)($_SERVER['SCRIPT_NAME'] ?? ''), 2), '/');
-    $authUrl = ($publicBase === '' ? '' : $publicBase) . '/customer-auth.html?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+    $baseUrl = rtrim((string)(getenv('APP_BASE_URL') ?: 'http://localhost:8000'), '/');
+    $authUrl = $baseUrl . '/customer-auth.html?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
     header('Location: ' . $authUrl, true, 302);
-exit;
-}
+    exit;
+    }
 
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 $segments = array_values(array_filter(explode('/', trim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/'))));
