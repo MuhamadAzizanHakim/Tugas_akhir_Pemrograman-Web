@@ -525,8 +525,7 @@ try {
         try {
             foreach($imageDataUrls as $imageDataUrl)$images[]=storeImage($imageDataUrl);
             $image=$images[0];
-            $stmt=$pdo->prepare('INSERT INTO tenda (id_admin,kode_tenda,nama_tenda,kategori,kapasitas,harga_per_malam,gambar_utama_url,stok_total,deskripsi) VALUES (?,?,?,?,?,?,?,?,?)');
-            $code='TND-'.strtoupper(bin2hex(random_bytes(3)));
+           $stmt = $pdo->prepare('INSERT INTO tenda (id_admin,kode_tenda,nama_tenda,kategori,kapasitas,harga_per_malam,gambar_utama_url,stok_total,deskripsi) VALUES (?,?,?,?,?,?,?,?,?)');
             $stmt->execute([(int)$user['id'],$code,$name,trim((string)($data['category']??'Camping')),trim((string)($data['capacity']??'4 Orang')),$price,$image,$stock,trim((string)($data['description']??''))]);
             $tentId=(int)$pdo->lastInsertId();
             $gallery=$pdo->prepare('INSERT INTO galeri_tenda (id_tenda,urutan,label_slide,url_foto,is_utama) VALUES (?,?,?,?,?)');
