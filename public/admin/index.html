@@ -651,6 +651,9 @@
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeClass}">
                               ${escapeHTML(order.status)}
                             </span>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border border-emerald-200 bg-emerald-50 text-emerald-800">
+                              Progres: ${escapeHTML(order.progressLabel || "Pesanan Masuk")}
+                            </span>
                             <span class="text-xs text-slate-400 flex items-center gap-1">
                               <i data-lucide="clock" class="w-3.5 h-3.5"></i>
                               ${escapeHTML(order.createdAt)}
@@ -689,6 +692,27 @@
                           `
                               : ""
                           }
+
+                          ${order.orderStage === "dikonfirmasi" ? `
+                            <button onclick="markOrderReady('${escapeHTML(order.id)}')" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-all">
+                              <i data-lucide="package-check" class="w-4 h-4"></i>
+                              <span>Tandai Unit Siap</span>
+                            </button>
+                          ` : ""}
+
+                          ${order.orderStage === "siap_diambil" ? `
+                            <button onclick="markOrderRented('${escapeHTML(order.id)}')" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-all">
+                              <i data-lucide="tent-tree" class="w-4 h-4"></i>
+                              <span>Tandai Disewakan</span>
+                            </button>
+                          ` : ""}
+
+                          ${order.orderStage === "disewakan" ? `
+                            <button onclick="completeOrder('${escapeHTML(order.id)}')" ${sisa > 0 ? "disabled title=\"Lunasi sisa pembayaran sebelum tenda disewakan ulang\"" : ""} class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl ${sisa > 0 ? "bg-slate-200 text-slate-400 cursor-not-allowed" : "bg-emerald-700 hover:bg-emerald-800 text-white"} text-xs font-semibold transition-all">
+                              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                              <span>${sisa > 0 ? "Lunasi untuk Selesaikan Sewa" : "Selesaikan Sewa"}</span>
+                            </button>
+                          ` : ""}
 
                           ${
                             sisa > 0
@@ -800,6 +824,40 @@
           showToast("Pesanan Dilunasi", `Tagihan ${escapeHTML(order.id)} disimpan ke database.`, "success");
           if (updated) openReceiptModal(updated.id);
         } catch (error) { showToast("Gagal menyimpan pelunasan", error.message, "error"); }
+      }
+
+      async function markOrderReady(orderId) {
+        const order = orders.find((o) => o.id === orderId);
+        if (!order) return;
+        try {
+          await AppAPI.request(`bookings/${order.databaseId}/mark-ready`, { method: "POST", body: {} });
+          await loadDashboardData();
+          showToast("Unit Siap", `Status pesanan ${order.id} diperbarui.`, "success");
+        } catch (error) { showToast("Gagal memperbarui status", error.message, "error"); }
+      }
+
+      async function markOrderRented(orderId) {
+        const order = orders.find((o) => o.id === orderId);
+        if (!order) return;
+        try {
+          await AppAPI.request(`bookings/${order.databaseId}/mark-rented`, { method: "POST", body: {} });
+          const returnPage = currentPage;
+          await loadDashboardData();
+          navigate(returnPage);
+          showToast("Status Disewakan", `Tenda untuk pesanan ${order.id} tercatat sedang dipakai.`, "success");
+        } catch (error) { showToast("Gagal memperbarui status", error.message, "error"); }
+      }
+
+      async function completeOrder(orderId) {
+        const order = orders.find((o) => o.id === orderId);
+        if (!order || !window.confirm(`Selesaikan sewa ${order.id}? Setelah dikonfirmasi, tenda berstatus Selesai dan dapat disewakan kembali.`)) return;
+        try {
+          await AppAPI.request(`bookings/${order.databaseId}/complete`, { method: "POST", body: {} });
+          const returnPage = currentPage;
+          await loadDashboardData();
+          navigate(returnPage);
+          showToast("Tenda Siap Disewakan Ulang", `Unit untuk pesanan ${order.id} sudah kembali ke stok sewa.`, "success");
+        } catch (error) { showToast("Pesanan belum dapat diselesaikan", error.message, "error"); }
       }
 
       async function rejectOrderPayment(orderId) {
@@ -1884,18 +1942,46 @@
         return `
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             ${tents
-              .map(
-                (t) => `
+              .map((t) => {
+                const activeRentals = orders.filter((order) =>
+                  order.orderStage === "disewakan" && order.items.some((item) => Number(item.tentId) === Number(t.id)),
+                );
+                const rentedUnits = activeRentals.reduce((sum, order) => {
+                  const item = order.items.find((line) => Number(line.tentId) === Number(t.id));
+                  return sum + Number(item?.qty || 0);
+                }, 0);
+                return `
               <div class="bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden flex flex-col">
-                <img src="${escapeHTML(t.image)}" alt="${escapeHTML(t.name)}" class="w-full h-44 object-cover bg-slate-100" />
+                <img src="${escapeHTML(t.image)}" alt="${escapeHTML(t.name)}" ${activeRentals.length === 1 ? `onclick="completeOrder('${escapeHTML(activeRentals[0].id)}')" role="button" tabindex="0" title="Klik untuk menyelesaikan sewa"` : ""} class="w-full h-44 object-cover bg-slate-100 ${activeRentals.length === 1 ? "cursor-pointer" : ""}" />
                 <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
                   <div>
                     <div class="flex items-center justify-between gap-2">
                       <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">${escapeHTML(t.capacity)}</span>
-                      <span class="text-xs font-medium text-slate-500">Stok: ${t.stock} unit</span>
+                      <span class="text-xs font-medium text-slate-500">Stok total: ${t.stock} unit</span>
                     </div>
+                    <span class="mt-2 inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ${activeRentals.length ? "bg-rose-100 text-rose-700" : "bg-emerald-50 text-emerald-700"}">
+                      ${activeRentals.length ? `Disewakan · ${rentedUnits} unit` : "Siap Disewakan"}
+                    </span>
                     <h3 class="text-base font-bold text-slate-900 mt-2">${escapeHTML(t.name)}</h3>
                     <p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHTML(t.description)}</p>
+                    ${activeRentals.length ? `
+                      <div class="mt-4 space-y-2">
+                        ${activeRentals.map((order) => {
+                          const item = order.items.find((line) => Number(line.tentId) === Number(t.id));
+                          const balance = getRemainingBalance(order);
+                          return `
+                            <div class="rounded-xl border border-rose-100 bg-rose-50/70 p-3">
+                              <p class="text-xs font-bold text-slate-800">${escapeHTML(order.customerName)} · ${Number(item?.qty || 0)} unit</p>
+                              <p class="mt-1 text-[11px] text-slate-600">Booking ${escapeHTML(order.id)} · ${escapeHTML(order.checkIn)} s/d ${escapeHTML(order.checkOut)}</p>
+                              <button type="button" onclick="completeOrder('${escapeHTML(order.id)}')" ${balance > 0 ? "disabled title=\"Lunasi sisa pembayaran sebelum tenda disewakan ulang\"" : ""} class="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold ${balance > 0 ? "cursor-not-allowed bg-slate-200 text-slate-400" : "bg-emerald-700 text-white hover:bg-emerald-800"}">
+                                <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
+                                ${balance > 0 ? "Lunasi untuk Selesaikan Sewa" : "Selesaikan Sewa"}
+                              </button>
+                            </div>
+                          `;
+                        }).join("")}
+                      </div>
+                    ` : ""}
                   </div>
                   <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
                     <div>
@@ -1911,8 +1997,8 @@
                   </div>
                 </div>
               </div>
-            `,
-              )
+            `;
+              })
               .join("")}
           </div>
         `;
@@ -2151,10 +2237,11 @@
             createdAt: o.created_at, customerName: o.nama_pelanggan,
             customerPhone: o.no_whatsapp, checkIn: o.tanggal_checkin,
             checkOut: o.tanggal_checkout, nights: Number(o.durasi_malam),
-            items: o.items.map((i) => ({ name: i.name, qty: Number(i.qty), nights: Number(i.nights), price: Number(i.price) })),
+            items: o.items.map((i) => ({ name: i.name, tentId: i.tentId == null ? null : Number(i.tentId), qty: Number(i.qty), nights: Number(i.nights), price: Number(i.price) })),
             amountPaid: Number(o.jumlah_dibayar_valid), amountSubmitted: Number(o.amountPaid), total: Number(o.total_tagihan),
             paymentMethod: o.paymentMethod, status: o.status, notes: o.catatan || "",
-            proofImage: o.proofImage,
+            proofImage: o.proofImage, orderStage: o.kode_status,
+            progressLabel: o.progressLabel,
           }));
           updateSidebarBadges();
           navigate("pesanan");

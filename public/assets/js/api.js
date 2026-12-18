@@ -3,7 +3,10 @@
   async function csrf() {
     if (csrfToken) return csrfToken;
     const response = await fetch('/api/v1/csrf', { credentials: 'same-origin' });
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.csrf_token) {
+      throw new Error(data.error || 'Token keamanan sesi tidak tersedia. Muat ulang halaman lalu coba lagi.');
+    }
     csrfToken = data.csrf_token;
     return csrfToken;
   }

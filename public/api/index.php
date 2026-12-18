@@ -75,6 +75,19 @@ function customerReturnPath(int $tenantId, int $tentId, string $view = ''): stri
     return '/booking.html';
 }
 
+function bookingProgressInfo(string $statusCode): array
+{
+    return match ($statusCode) {
+        'menunggu_verifikasi' => ['stage'=>0,'label'=>'Pesanan Masuk'],
+        'dikonfirmasi' => ['stage'=>1,'label'=>'Verifikasi DP'],
+        'siap_diambil' => ['stage'=>2,'label'=>'Unit Siap'],
+        'disewakan' => ['stage'=>3,'label'=>'Disewakan'],
+        'selesai' => ['stage'=>4,'label'=>'Selesai'],
+        'dibatalkan' => ['stage'=>-1,'label'=>'Dibatalkan'],
+        default => ['stage'=>0,'label'=>'Pesanan Masuk'],
+    };
+}
+
 function redirectToGoogleLoginError(string $code, string $mode = 'login', string $returnPath = '/booking.html'): never
 {
     $query = [
@@ -221,12 +234,21 @@ try {
         $name = mb_substr($name, 0, 100, 'UTF-8');
         try {
             $pdo=db();
-            $stmt=$pdo->prepare('SELECT google_sub FROM akun_pelanggan_google WHERE google_sub=? LIMIT 1');
+            $stmt=$pdo->prepare('SELECT google_sub,email,nama_lengkap,password_hash FROM akun_pelanggan_google WHERE google_sub=? LIMIT 1');
             $stmt->execute([$googleId]);
-            $accountExists=(bool)$stmt->fetchColumn();
-            if($mode==='login'&&!$accountExists)redirectToGoogleLoginError('google_not_registered',$mode,$returnPath);
-            if($mode==='signup'&&$accountExists)redirectToGoogleLoginError('google_account_exists',$mode,$returnPath);
-            if($mode==='signup'){
+            $account=$stmt->fetch();
+            if(!$account){
+                $stmt=$pdo->prepare('SELECT google_sub,email,nama_lengkap,password_hash FROM akun_pelanggan_google WHERE email=? ORDER BY updated_at DESC LIMIT 1');
+                $stmt->execute([$email]);
+                $account=$stmt->fetch();
+            }
+            if($mode==='login'&&!$account)redirectToGoogleLoginError('google_not_registered',$mode,$returnPath);
+            if($mode==='signup'&&$account&&!str_starts_with((string)$account['google_sub'],'local:'))redirectToGoogleLoginError('google_account_exists',$mode,$returnPath);
+            if($mode==='login'&&$account&&!str_starts_with((string)$account['google_sub'],'local:')&&(string)$account['google_sub']!==$googleId)redirectToGoogleLoginError('google_not_registered',$mode,$returnPath);
+            if($account&&str_starts_with((string)$account['google_sub'],'local:')){
+                $stmt=$pdo->prepare('UPDATE akun_pelanggan_google SET google_sub=?,email=?,nama_lengkap=? WHERE google_sub=?');
+                $stmt->execute([$googleId,$email,$name,$account['google_sub']]);
+            } elseif($mode==='signup'){
                 $stmt=$pdo->prepare('INSERT INTO akun_pelanggan_google (google_sub,email,nama_lengkap) VALUES (?,?,?)');
                 $stmt->execute([$googleId,$email,$name]);
             } else {
@@ -261,12 +283,57 @@ try {
         }
         respond(['customer'=>$customer]);
     }
+    if ($method === 'POST' && $path === 'auth/customer/manual') {
+        requireCsrf();
+        $action=(string)($data['action']??'login');
+        $email=strtolower(trim((string)($data['email']??'')));
+        $password=(string)($data['password']??'');
+        $name=trim((string)($data['name']??''));
+        if(!filter_var($email,FILTER_VALIDATE_EMAIL))respond(['error'=>'Masukkan alamat email yang valid.'],422);
+        if(strlen($password)<8)respond(['error'=>'Password minimal 8 karakter.'],422);
+        $pdo=db();
+        if($action==='signup'){
+            if($name==='')respond(['error'=>'Nama lengkap wajib diisi.'],422);
+            $stmt=$pdo->prepare('SELECT google_sub,password_hash FROM akun_pelanggan_google WHERE email=? ORDER BY updated_at DESC LIMIT 1');
+            $stmt->execute([$email]);$existing=$stmt->fetch();
+            if($existing){
+                $message=str_starts_with((string)$existing['google_sub'],'local:')
+                    ? 'Email ini sudah terdaftar. Silakan masuk dengan email dan password.'
+                    : 'Email ini sudah terhubung ke Google. Masuk dengan Google terlebih dahulu untuk mengaktifkan password manual.';
+                respond(['error'=>$message],409);
+            }
+            $googleSub='local:'.bin2hex(random_bytes(24));
+            $stmt=$pdo->prepare('INSERT INTO akun_pelanggan_google (google_sub,email,nama_lengkap,password_hash) VALUES (?,?,?,?)');
+            $stmt->execute([$googleSub,$email,mb_substr($name,0,100,'UTF-8'),password_hash($password,PASSWORD_DEFAULT)]);
+            $customer=['google_sub'=>$googleSub,'name'=>mb_substr($name,0,100,'UTF-8'),'email'=>$email];
+        } elseif($action==='login'){
+            $stmt=$pdo->prepare('SELECT google_sub,email,nama_lengkap,password_hash FROM akun_pelanggan_google WHERE email=? ORDER BY updated_at DESC LIMIT 1');
+            $stmt->execute([$email]);$account=$stmt->fetch();
+            if(!$account||empty($account['password_hash'])||!password_verify($password,(string)$account['password_hash']))respond(['error'=>'Email atau password salah. Jika akun dibuat dengan Google, pilih Masuk dengan Google.'],401);
+            $customer=['google_sub'=>(string)$account['google_sub'],'name'=>(string)$account['nama_lengkap'],'email'=>(string)$account['email']];
+        } else respond(['error'=>'Jenis autentikasi tidak valid.'],422);
+        session_regenerate_id(true);
+        $_SESSION['customer']=$customer;
+        $_SESSION['csrf']=bin2hex(random_bytes(32));
+        respond(['customer'=>$customer,'csrf_token'=>$_SESSION['csrf']]);
+    }
+    if ($method === 'POST' && $path === 'auth/customer/password') {
+        requireCsrf();
+        $customer=$_SESSION['customer']??null;
+        $googleSub=is_array($customer)?trim((string)($customer['google_sub']??'')):'';
+        if($googleSub==='')respond(['error'=>'Masuk ke akun pelanggan terlebih dahulu.'],401);
+        $password=(string)($data['password']??'');
+        if(strlen($password)<8)respond(['error'=>'Password minimal 8 karakter.'],422);
+        $stmt=db()->prepare('UPDATE akun_pelanggan_google SET password_hash=? WHERE google_sub=?');
+        $stmt->execute([password_hash($password,PASSWORD_DEFAULT),$googleSub]);
+        respond(['ok'=>true]);
+    }
     if ($method === 'GET' && $path === 'customer/history') {
         $customer = $_SESSION['customer'] ?? null;
         $googleSub = is_array($customer) ? trim((string)($customer['google_sub'] ?? '')) : '';
-        if ($googleSub === '') respond(['error'=>'Masuk dengan Google untuk melihat riwayat transaksi.'],401);
+        if ($googleSub === '') respond(['error'=>'Masuk ke akun pelanggan untuk melihat riwayat transaksi.'],401);
         $pdo = db();
-        $stmt = $pdo->prepare("SELECT v.id_pemesanan,v.kode_booking,v.created_at,v.tanggal_checkin,v.tanggal_checkout,v.durasi_malam,v.nama_status,v.status_pembayaran,v.total_tagihan,v.jumlah_dibayar_valid,v.sisa_pembayaran,a.nama_camp,a.lokasi_camp,COALESCE((SELECT SUM(pb.nominal_bayar) FROM pembayaran pb WHERE pb.id_pemesanan=v.id_pemesanan AND pb.status_verifikasi IN ('menunggu','terverifikasi')),0) AS jumlah_dibayar_pengguna,(SELECT COUNT(*) FROM pembayaran pb WHERE pb.id_pemesanan=v.id_pemesanan AND pb.status_verifikasi='menunggu') AS pembayaran_menunggu FROM v_ringkasan_pemesanan v JOIN pelanggan pl ON pl.id_pelanggan=v.id_pelanggan LEFT JOIN akun_admin_mitra a ON a.id_admin=v.id_admin WHERE pl.google_sub=? ORDER BY v.created_at DESC,v.id_pemesanan DESC");
+        $stmt = $pdo->prepare("SELECT v.id_pemesanan,v.kode_booking,v.kode_status,v.created_at,v.tanggal_checkin,v.tanggal_checkout,v.durasi_malam,v.nama_status,v.status_pembayaran,v.total_tagihan,v.jumlah_dibayar_valid,v.sisa_pembayaran,a.nama_camp,a.lokasi_camp,COALESCE((SELECT SUM(pb.nominal_bayar) FROM pembayaran pb WHERE pb.id_pemesanan=v.id_pemesanan AND pb.status_verifikasi IN ('menunggu','terverifikasi')),0) AS jumlah_dibayar_pengguna,(SELECT COUNT(*) FROM pembayaran pb WHERE pb.id_pemesanan=v.id_pemesanan AND pb.status_verifikasi='menunggu') AS pembayaran_menunggu FROM v_ringkasan_pemesanan v JOIN pelanggan pl ON pl.id_pelanggan=v.id_pelanggan LEFT JOIN akun_admin_mitra a ON a.id_admin=v.id_admin WHERE pl.google_sub=? ORDER BY v.created_at DESC,v.id_pemesanan DESC");
         $stmt->execute([$googleSub]);
         $orders = $stmt->fetchAll();
         foreach ($orders as &$order) {
@@ -276,7 +343,7 @@ try {
             $order = [
                 'code'=>$order['kode_booking'],'createdAt'=>$order['created_at'],
                 'checkIn'=>$order['tanggal_checkin'],'checkOut'=>$order['tanggal_checkout'],
-                'nights'=>(int)$order['durasi_malam'],'status'=>$order['nama_status'],
+                'nights'=>(int)$order['durasi_malam'],'status'=>bookingProgressInfo((string)$order['kode_status'])['label'],
                 'paymentStatus'=>(int)$order['pembayaran_menunggu']>0?'Menunggu verifikasi':$order['status_pembayaran'],'total'=>(float)$order['total_tagihan'],
                 'paid'=>(float)$order['jumlah_dibayar_pengguna'],'remaining'=>(float)$order['sisa_pembayaran'],
                 'rentalName'=>$order['nama_camp'],'location'=>$order['lokasi_camp'],'items'=>$order['items'],
@@ -358,10 +425,28 @@ try {
         $stmt = $pdo->prepare($sql);
         $stmt->execute($params);
         $rows = $stmt->fetchAll();
+        $checkIn = (string)($_GET['checkin'] ?? '');
+        $checkOut = (string)($_GET['checkout'] ?? '');
+        $hasDateRange = preg_match('/^\d{4}-\d{2}-\d{2}$/', $checkIn)
+            && preg_match('/^\d{4}-\d{2}-\d{2}$/', $checkOut)
+            && $checkOut > $checkIn;
+        $reservedByTent = [];
+        if ($hasDateRange && $rows) {
+            $tentIds = array_map(static fn(array $row): int => (int)$row['id_tenda'], $rows);
+            $placeholders = implode(',', array_fill(0, count($tentIds), '?'));
+            $occupied = $pdo->prepare("SELECT d.id_tenda,COALESCE(SUM(d.qty),0) AS reserved_qty FROM detail_pemesanan_tenda d JOIN pemesanan p ON p.id_pemesanan=d.id_pemesanan JOIN referensi_status_pesanan s ON s.kode_status=p.kode_status WHERE d.id_tenda IN ($placeholders) AND s.menahan_stok=1 AND p.tanggal_checkin < ? AND p.tanggal_checkout > ? GROUP BY d.id_tenda");
+            $occupied->execute([...$tentIds, $checkOut, $checkIn]);
+            foreach ($occupied->fetchAll() as $reservation) {
+                $reservedByTent[(int)$reservation['id_tenda']] = (int)$reservation['reserved_qty'];
+            }
+        }
         $groups = [];
         foreach ($rows as $row) {
             $tenantId = (int)$row['id_admin'];
             $tent = mapTent($row);
+            $tent['availableStock'] = $tent['status'] === 'tersedia'
+                ? max(0, $tent['stock'] - ($reservedByTent[$tent['id']] ?? 0))
+                : 0;
             $tent['tenantId'] = $tenantId;
             $tent['campName'] = $row['tenant_name'];
             $tent['location'] = $row['tenant_location'];
@@ -519,6 +604,7 @@ try {
             $imageBytes=base64_decode(substr($imageDataUrl,strpos($imageDataUrl,',')+1),true);
             if($imageBytes===false||strlen($imageBytes)>4*1024*1024||@getimagesizefromstring($imageBytes)===false)respond(['error'=>'Setiap foto harus valid dan berukuran maksimal 4 MB.'],422);
         }
+        $code='TND-'.strtoupper(bin2hex(random_bytes(6)));
         $pdo=db();
         $pdo->beginTransaction();
         $images=[];
@@ -573,22 +659,25 @@ try {
     }
     if ($method==='GET' && $path==='bookings') {
         $user=requireRole('mitra');
+        // Checkout date is the automatic end of a rental; admins can also finish it manually.
+        $autoComplete=db()->prepare("UPDATE pemesanan SET kode_status='selesai' WHERE id_admin=? AND kode_status='disewakan' AND tanggal_checkout<CURRENT_DATE");
+        $autoComplete->execute([$user['id']]);
         $stmt=db()->prepare('SELECT * FROM v_ringkasan_pemesanan WHERE id_admin=? ORDER BY created_at DESC');
         $stmt->execute([$user['id']]); $rows=$stmt->fetchAll();
-        foreach($rows as &$row){$lines=db()->prepare('SELECT nama_tenda_snapshot AS name,qty, DATEDIFF(p.tanggal_checkout,p.tanggal_checkin) AS nights,harga_kontrak_malam AS price FROM detail_pemesanan_tenda d JOIN pemesanan p USING(id_pemesanan) WHERE d.id_pemesanan=? UNION ALL SELECT nama_addon_snapshot,qty,DATEDIFF(p.tanggal_checkout,p.tanggal_checkin),harga_kontrak_malam FROM detail_pemesanan_addon d JOIN pemesanan p USING(id_pemesanan) WHERE d.id_pemesanan=?');$lines->execute([$row['id_pemesanan'],$row['id_pemesanan']]);$row['items']=$lines->fetchAll();$q=db()->prepare('SELECT nominal_bayar,status_verifikasi,nama_metode_snapshot,bukti_transfer_url FROM pembayaran WHERE id_pemesanan=? ORDER BY waktu_bayar');$q->execute([$row['id_pemesanan']]);$row['payments']=$q->fetchAll();$row['proofImage']=null;foreach($row['payments'] as $payment){if($payment['bukti_transfer_url']&&$payment['status_verifikasi']==='menunggu'){$row['proofImage']=$payment['bukti_transfer_url'];break;}}$row['id']=(int)$row['id_pemesanan'];$row['createdAt']=$row['created_at'];$row['customerName']=$row['nama_pelanggan'];$row['customerPhone']=$row['no_whatsapp'];$row['checkIn']=$row['tanggal_checkin'];$row['checkOut']=$row['tanggal_checkout'];$row['amountPaid']=array_sum(array_map(static fn($p)=>(float)$p['nominal_bayar'],$row['payments']));$row['status']=$row['nama_status']==='Dikonfirmasi'?'DP Terverifikasi':($row['nama_status']==='Selesai'?'Lunas':$row['nama_status']);$row['paymentMethod']=$row['payments'][0]['nama_metode_snapshot']??'';}
+        foreach($rows as &$row){$lines=db()->prepare('SELECT d.nama_tenda_snapshot AS name,d.qty,DATEDIFF(p.tanggal_checkout,p.tanggal_checkin) AS nights,d.harga_kontrak_malam AS price,d.id_tenda AS tentId FROM detail_pemesanan_tenda d JOIN pemesanan p USING(id_pemesanan) WHERE d.id_pemesanan=? UNION ALL SELECT d.nama_addon_snapshot,d.qty,DATEDIFF(p.tanggal_checkout,p.tanggal_checkin),d.harga_kontrak_malam,NULL FROM detail_pemesanan_addon d JOIN pemesanan p USING(id_pemesanan) WHERE d.id_pemesanan=?');$lines->execute([$row['id_pemesanan'],$row['id_pemesanan']]);$row['items']=$lines->fetchAll();$q=db()->prepare('SELECT nominal_bayar,status_verifikasi,nama_metode_snapshot,bukti_transfer_url FROM pembayaran WHERE id_pemesanan=? ORDER BY waktu_bayar');$q->execute([$row['id_pemesanan']]);$row['payments']=$q->fetchAll();$row['proofImage']=null;foreach($row['payments'] as $payment){if($payment['bukti_transfer_url']&&$payment['status_verifikasi']==='menunggu'){$row['proofImage']=$payment['bukti_transfer_url'];break;}}$progress=bookingProgressInfo((string)$row['kode_status']);$row['progressStage']=$progress['stage'];$row['progressLabel']=$progress['label'];$row['id']=(int)$row['id_pemesanan'];$row['createdAt']=$row['created_at'];$row['customerName']=$row['nama_pelanggan'];$row['customerPhone']=$row['no_whatsapp'];$row['checkIn']=$row['tanggal_checkin'];$row['checkOut']=$row['tanggal_checkout'];$row['amountPaid']=array_sum(array_map(static fn($p)=>(float)$p['nominal_bayar'],$row['payments']));$row['status']=$row['nama_status']==='Menunggu Verifikasi'?'Menunggu Verifikasi':($row['nama_status']==='Dikonfirmasi'?'DP Terverifikasi':($row['nama_status']==='Selesai'?'Lunas':$row['nama_status']));$row['paymentMethod']=$row['payments'][0]['nama_metode_snapshot']??'';}
         respond($rows);
     }
     if ($method==='GET' && preg_match('#^booking-status/([A-Za-z0-9-]+)$#',$path,$m)) {
         $user=$_SESSION['user']??null;
         $tenantId=max(0,(int)($_GET['tenant_id']??(($user&&($user['role']??'')==='mitra')?$user['id']:0)));
-        $sql='SELECT p.kode_booking,p.tanggal_checkin,p.tanggal_checkout,p.kode_status,s.nama_status,pl.nama_lengkap,pl.no_whatsapp,v.total_tagihan,v.jumlah_dibayar_valid,v.sisa_pembayaran FROM pemesanan p JOIN pelanggan pl USING(id_pelanggan) JOIN referensi_status_pesanan s USING(kode_status) JOIN v_ringkasan_pemesanan v USING(id_pemesanan) WHERE p.kode_booking=?';
+        $sql='SELECT p.kode_booking,p.tanggal_checkin,p.tanggal_checkout,p.kode_status,s.nama_status,pl.nama_lengkap,pl.no_whatsapp,pl.email,v.total_tagihan,v.jumlah_dibayar_valid,v.sisa_pembayaran FROM pemesanan p JOIN pelanggan pl USING(id_pelanggan) JOIN referensi_status_pesanan s USING(kode_status) JOIN v_ringkasan_pemesanan v USING(id_pemesanan) WHERE p.kode_booking=?';
         if($tenantId>0)$sql.=' AND p.id_admin=?';
         $sql.=' LIMIT 1';
         $stmt=db()->prepare($sql);
         $stmt->execute($tenantId>0?[$m[1],$tenantId]:[$m[1]]);
-        $row=$stmt->fetch();if(!$row)respond(['error'=>'Kode booking tidak ditemukan.'],404);respond($row);
+        $row=$stmt->fetch();if(!$row)respond(['error'=>'Kode booking tidak ditemukan.'],404);$progress=bookingProgressInfo((string)$row['kode_status']);$row['progress_stage']=$progress['stage'];$row['progress_label']=$progress['label'];respond($row);
     }
-    if (preg_match('#^bookings/(\d+)/(verify-payment|mark-paid|reject-payment)$#',$path,$m) && $method==='POST') {
+    if (preg_match('#^bookings/(\d+)/(verify-payment|mark-paid|reject-payment|mark-ready|mark-rented|complete)$#',$path,$m) && $method==='POST') {
         $user=requireRole('mitra'); $orderId=(int)$m[1];
         if($m[2]==='verify-payment'){
             $stmt=db()->prepare("UPDATE pembayaran pb JOIN pemesanan p ON p.id_pemesanan=pb.id_pemesanan SET pb.status_verifikasi='terverifikasi',pb.waktu_verifikasi=NOW(),p.kode_status='dikonfirmasi' WHERE p.id_pemesanan=? AND p.id_admin=? AND pb.status_verifikasi='menunggu'");
@@ -598,12 +687,37 @@ try {
             $stmt=db()->prepare("UPDATE pembayaran pb JOIN pemesanan p ON p.id_pemesanan=pb.id_pemesanan SET pb.status_verifikasi='ditolak',pb.waktu_verifikasi=NOW(),p.kode_status='dibatalkan' WHERE p.id_pemesanan=? AND p.id_admin=? AND p.kode_status='menunggu_verifikasi' AND pb.status_verifikasi='menunggu'");
             $stmt->execute([$orderId,$user['id']]);
             if($stmt->rowCount()===0)respond(['error'=>'Pembayaran tidak dapat ditolak. Pesanan mungkin sudah diproses.'],409);
-        }else{
+        }elseif($m[2]==='mark-paid'){
             $stmt=db()->prepare('SELECT total_tagihan,jumlah_dibayar_valid FROM v_ringkasan_pemesanan WHERE id_pemesanan=? AND id_admin=?');$stmt->execute([$orderId,$user['id']]);$bill=$stmt->fetch();
             if(!$bill)respond(['error'=>'Pesanan tidak ditemukan.'],404);
             $pending=db()->prepare("SELECT COUNT(*) FROM pembayaran WHERE id_pemesanan=? AND status_verifikasi='menunggu'");$pending->execute([$orderId]);if((int)$pending->fetchColumn()>0)respond(['error'=>'Verifikasi bukti transfer sebelum mencatat pelunasan.'],409);
             $remaining=max(0,(float)$bill['total_tagihan']-(float)$bill['jumlah_dibayar_valid']);
             if($remaining>0){$insert=db()->prepare("INSERT INTO pembayaran (id_pemesanan,jenis_transaksi,metode_pembayaran,nama_metode_snapshot,nominal_bayar,status_verifikasi,waktu_verifikasi) VALUES (?,'pelunasan','tunai','Tunai di Basecamp',?,'terverifikasi',NOW())");$insert->execute([$orderId,$remaining]);}
+        }elseif($m[2]==='mark-ready'){
+            $stmt=db()->prepare("UPDATE pemesanan SET kode_status='siap_diambil' WHERE id_pemesanan=? AND id_admin=? AND kode_status='dikonfirmasi'");
+            $stmt->execute([$orderId,$user['id']]);
+            if($stmt->rowCount()===0)respond(['error'=>'Pesanan harus sudah diverifikasi DP sebelum unit ditandai siap.'],409);
+        }elseif($m[2]==='mark-rented'){
+            $rentedStatusExists=db()->query("SELECT 1 FROM referensi_status_pesanan WHERE kode_status='disewakan'")->fetchColumn();
+            if(!$rentedStatusExists)respond(['error'=>'Status Disewakan belum tersedia di database. Jalankan database/migrations/20261218_rental_lifecycle.sql terlebih dahulu.'],503);
+            $stmt=db()->prepare("UPDATE pemesanan SET kode_status='disewakan' WHERE id_pemesanan=? AND id_admin=? AND kode_status='siap_diambil'");
+            $stmt->execute([$orderId,$user['id']]);
+            if($stmt->rowCount()===0){$current=db()->prepare('SELECT kode_status FROM pemesanan WHERE id_pemesanan=? AND id_admin=?');$current->execute([$orderId,$user['id']]);$status=$current->fetchColumn();if($status==='disewakan')respond(['ok'=>true,'alreadyUpdated'=>true]);respond(['error'=>'Pesanan harus berstatus Unit Siap sebelum ditandai Disewakan.'],409);}
+        }else{
+            $pdo=db();$pdo->beginTransaction();
+            try{
+                $stmt=$pdo->prepare('SELECT kode_status FROM pemesanan WHERE id_pemesanan=? AND id_admin=? FOR UPDATE');$stmt->execute([$orderId,$user['id']]);$orderStatus=$stmt->fetchColumn();
+                if($orderStatus==='selesai'){$pdo->commit();respond(['ok'=>true,'alreadyUpdated'=>true]);}
+                if($orderStatus!=='disewakan')throw new DomainException('Tenda harus berstatus Disewakan sebelum dikembalikan.');
+                $pending=$pdo->prepare("SELECT COUNT(*) FROM pembayaran WHERE id_pemesanan=? AND status_verifikasi='menunggu'");$pending->execute([$orderId]);
+                if((int)$pending->fetchColumn()>0)throw new DomainException('Verifikasi pembayaran yang masih menunggu terlebih dahulu.');
+                $bill=$pdo->prepare('SELECT total_tagihan,jumlah_dibayar_valid,sisa_pembayaran FROM v_ringkasan_pemesanan WHERE id_pemesanan=? AND id_admin=?');$bill->execute([$orderId,$user['id']]);$summary=$bill->fetch();
+                if(!$summary)throw new DomainException('Pesanan tidak ditemukan.');
+                if((float)$summary['sisa_pembayaran']>0)throw new DomainException('Selesaikan sisa pembayaran sebelum menutup pesanan.');
+                $update=$pdo->prepare("UPDATE pemesanan SET kode_status='selesai' WHERE id_pemesanan=? AND id_admin=? AND kode_status='disewakan'");$update->execute([$orderId,$user['id']]);
+                if($update->rowCount()===0)throw new DomainException('Status pesanan berubah. Muat ulang data lalu coba lagi.');
+                $pdo->commit();
+            }catch(Throwable $error){if($pdo->inTransaction())$pdo->rollBack();if($error instanceof DomainException)respond(['error'=>$error->getMessage()],409);throw $error;}
         }
         respond(['ok'=>true]);
     }

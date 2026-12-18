@@ -158,6 +158,7 @@ CREATE TABLE akun_pelanggan_google (
   google_sub VARCHAR(255) PRIMARY KEY,
   email VARCHAR(254) NOT NULL,
   nama_lengkap VARCHAR(100) NOT NULL,
+  password_hash VARCHAR(255) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_akun_pelanggan_google_email (email)
@@ -279,6 +280,7 @@ INSERT INTO referensi_status_pesanan (kode_status, nama_status, menahan_stok, st
   ('menunggu_verifikasi', 'Menunggu Verifikasi', TRUE, FALSE),
   ('dikonfirmasi', 'Dikonfirmasi', TRUE, FALSE),
   ('siap_diambil', 'Siap Diambil', TRUE, FALSE),
+  ('disewakan', 'Disewakan', TRUE, FALSE),
   ('selesai', 'Selesai', FALSE, TRUE),
   ('dibatalkan', 'Dibatalkan', FALSE, TRUE);
 
