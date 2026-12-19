@@ -1,4 +1,4 @@
-# TeduhAlam / Tenda Alahan
+# TeduhAlam 
 
 Aplikasi penyewaan perlengkapan camping dengan halaman katalog pelanggan, pemesanan, dashboard mitra, dan pengelolaan akun. Front-end berkomunikasi dengan API PHP; data operasional disimpan di MySQL.
 
