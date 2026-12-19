@@ -129,9 +129,9 @@ try {
         $callbackParts = parse_url($config['redirect_uri']);
         $requestHost = strtolower((string)(parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST) ?: ''));
         $callbackHost = strtolower((string)($callbackParts['host'] ?? ''));
-        $requestScheme = $isHttps ? 'https' : 'http';
+        $requestScheme = isHttpsRequest() ? 'https' : 'http';
         $callbackScheme = strtolower((string)($callbackParts['scheme'] ?? ''));
-        $requestPort = (int)(parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_PORT) ?: ($isHttps ? 443 : 80));
+        $requestPort = (int)(parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_PORT) ?: (isHttpsRequest() ? 443 : 80));
         $callbackPort = (int)($callbackParts['port'] ?? ($callbackScheme === 'https' ? 443 : 80));
         $localHosts = ['localhost', '127.0.0.1', '::1'];
         if ($callbackHost !== '' && $requestHost !== $callbackHost

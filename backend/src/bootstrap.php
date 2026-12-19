@@ -162,6 +162,12 @@ final class DbSessionHandler implements SessionHandlerInterface
     }
 }
 
+function isHttpsRequest(): bool
+{
+    return (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== '' && strtolower((string)$_SERVER['HTTPS']) !== 'off')
+        || strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+}
+
 function initSession(string $sameSite = 'Lax'): void
 {
     if (session_status() === PHP_SESSION_ACTIVE) {
@@ -171,8 +177,7 @@ function initSession(string $sameSite = 'Lax'): void
         session_set_save_handler(new DbSessionHandler(), true);
     }
     session_name('teduhalam_session');
-    $isHttps = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== '' && strtolower((string)$_SERVER['HTTPS']) !== 'off')
-        || strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+    $isHttps = isHttpsRequest();
     session_set_cookie_params([
         'httponly' => true,
         'secure' => $isHttps,
