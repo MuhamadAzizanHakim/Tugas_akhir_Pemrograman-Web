@@ -1966,9 +1966,25 @@
         `).join("");
       }
 
+      async function deleteCatalogTent(tentId, button) {
+        const tent = tents.find((item) => Number(item.id) === Number(tentId));
+        if (!tent || !window.confirm(`Hapus permanen ${tent.name} beserta foto katalognya? Tindakan ini tidak dapat dibatalkan.`)) return;
+        button.disabled = true;
+        try {
+          const result = await AppAPI.request(`tents/${tent.id}`, { method: "DELETE" });
+          tents = tents.filter((item) => Number(item.id) !== Number(tent.id));
+          await loadDashboardData();
+          navigate("katalog");
+          showToast("Tenda dihapus", result.imageCleanupFailed ? "Data tenda terhapus, tetapi sebagian file foto gagal dibersihkan." : `${tent.name} dan foto katalognya telah dihapus.`, result.imageCleanupFailed ? "error" : "success");
+        } catch (error) {
+          showToast("Tenda belum dihapus", error.message, "error");
+          button.disabled = false;
+        }
+      }
+
       function renderCatalogPage() {
         return `
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
             ${tents
               .map((t) => {
                 const activeRentals = orders.filter((order) =>
@@ -1981,7 +1997,7 @@
                 return `
               <div class="bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden flex flex-col">
                 <img src="${escapeHTML(t.image)}" alt="${escapeHTML(t.name)}" ${activeRentals.length ? `onclick="openTentRentalActions(${Number(t.id)})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTentRentalActions(${Number(t.id)})}" role="button" tabindex="0" title="Kelola sewa tenda"` : ""} class="w-full h-44 object-cover bg-slate-100 ${activeRentals.length ? "cursor-pointer" : ""}" />
-                <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                <div class="p-5 flex-1 flex flex-col gap-4">
                   <div>
                     <div class="flex items-center justify-between gap-2">
                       <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">${escapeHTML(t.capacity)}</span>
@@ -2010,17 +2026,22 @@
                       </div>
                     ` : ""}
                   </div>
-                  <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
-                    <div>
-                      <span class="text-xs text-slate-400 block">Harga Sewa</span>
-                      <span class="text-base font-extrabold text-emerald-600">${formatRupiah(t.pricePerNight)}<span class="text-xs font-normal text-slate-500">/mlm</span></span>
+                  <div class="mt-auto border-t border-slate-100 pt-3">
+                    <span class="mb-1 block text-xs text-slate-400">Harga Sewa</span>
+                    <div class="flex min-h-9 items-center justify-between gap-2">
+                      <span class="whitespace-nowrap text-xs font-extrabold text-emerald-600 sm:text-sm">${formatRupiah(t.pricePerNight)}<span class="text-[10px] font-normal text-slate-500 sm:text-[11px]">/mlm</span></span>
+                      <div class="flex shrink-0 items-center gap-1.5">
+                        <button
+                          onclick="openCreateReceiptModal()"
+                          class="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-xl bg-slate-900 px-2.5 text-[10px] font-semibold text-white transition-all hover:bg-emerald-600 sm:text-[11px] cursor-pointer"
+                        >
+                          Buat Struk Sewa
+                        </button>
+                        <button type="button" onclick="deleteCatalogTent(${Number(t.id)}, this)" aria-label="Hapus ${escapeHTML(t.name)}" title="Hapus tenda" class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-600 hover:bg-red-100 disabled:opacity-50">
+                          <i data-lucide="trash-2" class="h-4 w-4"></i>
+                        </button>
+                      </div>
                     </div>
-                    <button
-                      onclick="openCreateReceiptModal()"
-                      class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-semibold transition-all cursor-pointer"
-                    >
-                      Buat Struk Sewa
-                    </button>
                   </div>
                 </div>
               </div>

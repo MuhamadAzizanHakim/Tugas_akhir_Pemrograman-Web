@@ -631,8 +631,47 @@ try {
     }
     if (preg_match('#^tents/(\d+)$#',$path,$m) && in_array($method,['PATCH','DELETE'],true)) {
         $user=requireRole('mitra'); $id=(int)$m[1];
-        if ($method==='DELETE') { $stmt=db()->prepare('UPDATE tenda SET is_aktif=0 WHERE id_tenda=? AND id_admin=?'); $stmt->execute([$id,$user['id']]); }
-        else {
+        if ($method==='DELETE') {
+            $pdo=db();
+            $pdo->beginTransaction();
+            try {
+                $tent=$pdo->prepare('SELECT gambar_utama_url FROM tenda WHERE id_tenda=? AND id_admin=? FOR UPDATE');
+                $tent->execute([$id,$user['id']]);
+                $row=$tent->fetch();
+                if(!$row){$pdo->rollBack();respond(['error'=>'Tenda tidak ditemukan.'],404);}
+                $open=$pdo->prepare('SELECT 1 FROM detail_pemesanan_tenda d JOIN pemesanan p ON p.id_pemesanan=d.id_pemesanan JOIN referensi_status_pesanan s ON s.kode_status=p.kode_status WHERE d.id_tenda=? AND s.status_akhir=0 LIMIT 1');
+                $open->execute([$id]);
+                if($open->fetchColumn())throw new DomainException('Tenda masih terkait pesanan yang berjalan. Selesaikan atau batalkan pesanan terlebih dahulu.');
+                $history=$pdo->prepare('SELECT 1 FROM detail_pemesanan_tenda WHERE id_tenda=? LIMIT 1');
+                $history->execute([$id]);
+                if($history->fetchColumn()){
+                    $nullable=$pdo->query("SELECT IS_NULLABLE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='detail_pemesanan_tenda' AND COLUMN_NAME='id_tenda'")->fetchColumn();
+                    if($nullable!=='YES')throw new DomainException('Jalankan migrasi database/migrations/20261219_delete_tent_history.sql untuk mempertahankan riwayat sebelum menghapus tenda.');
+                    $pdo->prepare('UPDATE detail_pemesanan_tenda SET id_tenda=NULL WHERE id_tenda=? AND id_admin=?')->execute([$id,$user['id']]);
+                }
+                $gallery=$pdo->prepare('SELECT url_foto FROM galeri_tenda WHERE id_tenda=?');
+                $gallery->execute([$id]);
+                $images=array_unique(array_filter(array_merge([$row['gambar_utama_url']],$gallery->fetchAll(PDO::FETCH_COLUMN))));
+                $pdo->prepare('DELETE FROM tenda WHERE id_tenda=? AND id_admin=?')->execute([$id,$user['id']]);
+                $pdo->commit();
+            } catch(Throwable $error) {
+                if($pdo->inTransaction())$pdo->rollBack();
+                if($error instanceof DomainException)respond(['error'=>$error->getMessage()],409);
+                throw $error;
+            }
+            $cleanupFailed=false;
+            foreach($images as $url){
+                if(!preg_match('#^/media\\.php\\?file=([a-f0-9]{40}\\.(?:jpg|png|webp))$#D',(string)$url,$match))continue;
+                try {
+                    $used=$pdo->prepare('SELECT 1 FROM tenda WHERE gambar_utama_url=? UNION ALL SELECT 1 FROM galeri_tenda WHERE url_foto=? UNION ALL SELECT 1 FROM pembayaran WHERE bukti_transfer_url=? LIMIT 1');
+                    $used->execute([$url,$url,$url]);
+                    if($used->fetchColumn())continue;
+                    $file=PROJECT_ROOT.'storage/uploads/'.$match[1];
+                    if(is_file($file)&&!@unlink($file))$cleanupFailed=true;
+                } catch(Throwable $error) {$cleanupFailed=true;}
+            }
+            respond(['ok'=>true,'imageCleanupFailed'=>$cleanupFailed]);
+        } else {
             $allowed=['name'=>'nama_tenda','price'=>'harga_per_malam','stock'=>'stok_total','capacity'=>'kapasitas','category'=>'kategori','description'=>'deskripsi','status'=>'status_operasional'];
             $sets=[];$values=[];
             foreach($allowed as $key=>$column) if(array_key_exists($key,$data)){$sets[]="$column=?";$values[]=$data[$key];}

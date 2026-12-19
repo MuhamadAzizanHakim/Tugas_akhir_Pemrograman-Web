@@ -28,6 +28,8 @@ Untuk database yang sudah digunakan, jalankan [20261213_google_customer_accounts
 
 Gunakan user aplikasi dengan hak minimum yang cukup untuk membaca dan menulis data aplikasi. Hindari memakai akun administrator database untuk koneksi web. Jangan jalankan perintah `CREATE USER` atau `GRANT` dari contoh Docker lokal pada layanan database terkelola.
 
+Untuk mengaktifkan penghapusan tenda pada database lama, cadangkan database dan jalankan [20261219_delete_tent_history.sql](../database/migrations/20261219_delete_tent_history.sql) satu kali saat aplikasi tidak menerima perubahan data. Migrasi memberi setiap detail tenda ID sendiri agar nama dan harga transaksi tetap tersimpan ketika tenda katalog dihapus. Tenda dengan pesanan yang belum berakhir tetap tidak dapat dihapus.
+
 ## 3. Siapkan kode dan folder upload
 
 Unggah atau checkout kode ke direktori proyek, misalnya `/var/www/teduhalam`. Struktur yang harus dipertahankan:

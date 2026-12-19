@@ -147,9 +147,10 @@ erDiagram
     }
 
     detail_pemesanan_tenda {
-        int id_pemesanan PK, FK
+        bigint id_detail_tenda PK
+        int id_pemesanan FK
         int id_admin FK
-        int id_tenda PK, FK
+        int id_tenda FK
         varchar nama_tenda_snapshot
         int qty
         decimal harga_kontrak_malam
@@ -191,8 +192,8 @@ erDiagram
     pelanggan ||--o{ pemesanan : membuat
     opsi_pengambilan ||--o{ pemesanan : dipilih
     referensi_status_pesanan ||--o{ pemesanan : berstatus
-    pemesanan ||--|{ detail_pemesanan_tenda : memuat
-    tenda ||--o{ detail_pemesanan_tenda : dipesan
+    pemesanan ||..o{ detail_pemesanan_tenda : memuat
+    tenda o|..o{ detail_pemesanan_tenda : dipesan
     pemesanan ||--o{ detail_pemesanan_addon : memuat
     addon_perlengkapan ||--o{ detail_pemesanan_addon : dipesan
     pemesanan ||--o{ pembayaran : dibayar
@@ -205,3 +206,4 @@ erDiagram
 %% Ketersediaan dihitung dari stok_total dan jumlah unit yang dipakai
 %% bersamaan dalam rentang [tanggal_checkin, tanggal_checkout).
 %% Nama dan harga pada detail disimpan sebagai snapshot transaksi.
+%% id_tenda pada detail boleh kosong setelah tenda dihapus dari katalog.
