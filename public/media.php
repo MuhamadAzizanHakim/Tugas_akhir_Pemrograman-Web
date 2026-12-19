@@ -2,10 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../backend/src/bootstrap.php';
 
-session_name('teduhalam_session');
-$isHttps=isset($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!==''&&strtolower((string)$_SERVER['HTTPS'])!=='off';
-session_set_cookie_params(['httponly'=>true,'secure'=>$isHttps,'samesite'=>'Strict','path'=>'/']);
-session_start();
+initSession('Strict');
 
 $name=basename((string)($_GET['file']??''));
 if(!preg_match('/^[a-f0-9]{40}\.(jpg|png|webp)$/',$name)) {http_response_code(404);exit;}
@@ -20,6 +17,23 @@ if(!$isPublic) {
     $private=$pdo->prepare('SELECT 1 FROM pembayaran pb JOIN pemesanan p ON p.id_pemesanan=pb.id_pemesanan WHERE pb.bukti_transfer_url=? AND p.id_admin=? LIMIT 1');
     $private->execute([$url,(int)$user['id']]);
     if(!$private->fetchColumn()) {http_response_code(404);exit;}
+}
+$row = null;
+try {
+    $mediaStmt = $pdo->prepare('SELECT mime_type, data FROM media_files WHERE file_name = ? LIMIT 1');
+    $mediaStmt->execute([$name]);
+    $row = $mediaStmt->fetch();
+} catch (PDOException $error) {
+    if (!isMissingTableError($error)) {
+        throw $error;
+    }
+}
+if ($row) {
+    header('Content-Type: ' . $row['mime_type']);
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: ' . ($isPublic ? 'public, max-age=86400' : 'private, no-store'));
+    echo $row['data'];
+    exit;
 }
 $path=PROJECT_ROOT.'storage/uploads/'.$name;
 if(!is_file($path)){http_response_code(404);exit;}

@@ -2,10 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../../backend/src/bootstrap.php';
 
-session_name('teduhalam_session');
-$isHttps=isset($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!==''&&strtolower((string)$_SERVER['HTTPS'])!=='off';
-session_set_cookie_params(['httponly'=>true,'secure'=>$isHttps,'samesite'=>'Lax','path'=>'/']);
-session_start();
+initSession('Lax');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 

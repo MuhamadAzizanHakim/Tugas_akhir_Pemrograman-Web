@@ -25,6 +25,8 @@ docs/prototypes/         Gambar prototipe visual lama
 
 ## Deploy produksi
 
+Untuk Vercel, lihat [panduan Container Runtime](docs/VERCEL.md), termasuk kebutuhan penyimpanan foto dan sesi sebelum produksi.
+
 Gunakan hosting PHP yang menyediakan PHP-FPM/Apache, PDO MySQL, ekstensi `fileinfo`, dan direktori persisten yang dapat ditulis. Atur document root ke folder `public/`; jangan mengunggah `.env` ke Git. Ikuti [panduan deployment produksi](docs/DEPLOYMENT.md) untuk urutan konfigurasi domain, database, upload gambar, HTTPS, dan pemeriksaan sebelum go-live.
 
 ## Menjalankan lokal dengan MySQL Docker

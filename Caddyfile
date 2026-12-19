@@ -1,0 +1,15 @@
+:{$PORT:80} {
+    root * /app/public
+    encode zstd gzip
+
+    @api path /api/v1 /api/v1/*
+    rewrite @api /vercel.php
+
+    @home path /
+    rewrite @home /index.html
+
+    @admin path /admin /admin/
+    rewrite @admin /admin/index.html
+
+    php_server
+}

@@ -26,8 +26,8 @@ function db(): PDO
     if ($pdo instanceof PDO) return $pdo;
     $host = getenv('DB_HOST') ?: '127.0.0.1';
     $port = getenv('DB_PORT') ?: '3306';
-    $name = getenv('DB_NAME') ?: 'db_tenda_alahan_expression';
-    $user = getenv('DB_USER') ?: 'root';
+    $name = getenv('DB_NAME') ?: (getenv('DB_DATABASE') ?: 'db_tenda_alahan_expression');
+    $user = getenv('DB_USER') ?: (getenv('DB_USERNAME') ?: 'root');
     $password = getenv('DB_PASSWORD') ?: '';
     $options = [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
@@ -36,6 +36,14 @@ function db(): PDO
     ];
     $sslCa = trim((string)(getenv('DB_SSL_CA') ?: ''));
     $sslRequired = filter_var(getenv('DB_SSL_REQUIRED') ?: 'false', FILTER_VALIDATE_BOOLEAN);
+    if ($sslCa === '' && (str_ends_with(strtolower($host), '.tidbcloud.com') || $port === '4000')) {
+        foreach (['/etc/ssl/certs/ca-certificates.crt', '/etc/ssl/cert.pem', '/etc/pki/tls/certs/ca-bundle.crt'] as $candidateCa) {
+            if (is_file($candidateCa) && is_readable($candidateCa)) {
+                $sslCa = $candidateCa;
+                break;
+            }
+        }
+    }
     if ($sslRequired && $sslCa === '') {
         throw new RuntimeException('DB_SSL_CA wajib diisi saat DB_SSL_REQUIRED aktif.');
     }
@@ -48,6 +56,130 @@ function db(): PDO
     }
     $pdo = new PDO("mysql:host=$host;port=$port;dbname=$name;charset=utf8mb4", $user, $password, $options);
     return $pdo;
+}
+
+function isMissingTableError(PDOException $error): bool
+{
+    return (string)$error->getCode() === '42S02' || (int)($error->errorInfo[1] ?? 0) === 1146;
+}
+
+function ensureSessionTable(): void
+{
+    db()->exec(
+        'CREATE TABLE IF NOT EXISTS app_sessions (
+            id VARCHAR(128) NOT NULL PRIMARY KEY,
+            data MEDIUMBLOB NOT NULL,
+            expires_at INT UNSIGNED NOT NULL,
+            INDEX idx_app_sessions_expires (expires_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+    );
+}
+
+function ensureMediaTable(): void
+{
+    db()->exec(
+        'CREATE TABLE IF NOT EXISTS media_files (
+            file_name VARCHAR(64) NOT NULL PRIMARY KEY,
+            mime_type VARCHAR(64) NOT NULL,
+            data MEDIUMBLOB NOT NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+    );
+}
+
+final class DbSessionHandler implements SessionHandlerInterface
+{
+    public function open(string $path, string $name): bool
+    {
+        return true;
+    }
+
+    public function close(): bool
+    {
+        return true;
+    }
+
+    public function read(string $id): string|false
+    {
+        $sql = 'SELECT data FROM app_sessions WHERE id = ? AND expires_at >= ? LIMIT 1';
+        try {
+            $stmt = db()->prepare($sql);
+            $stmt->execute([$id, time()]);
+            $row = $stmt->fetch();
+            return $row ? (string)$row['data'] : '';
+        } catch (PDOException $error) {
+            if (isMissingTableError($error)) {
+                ensureSessionTable();
+                return '';
+            }
+            throw $error;
+        }
+    }
+
+    public function write(string $id, string $data): bool
+    {
+        $lifetime = max(86400, (int)(ini_get('session.gc_maxlifetime') ?: 86400));
+        $expiresAt = time() + $lifetime;
+        $sql = 'INSERT INTO app_sessions (id, data, expires_at) VALUES (?, ?, ?)
+                ON DUPLICATE KEY UPDATE data = VALUES(data), expires_at = VALUES(expires_at)';
+        try {
+            db()->prepare($sql)->execute([$id, $data, $expiresAt]);
+            return true;
+        } catch (PDOException $error) {
+            if (isMissingTableError($error)) {
+                ensureSessionTable();
+                db()->prepare($sql)->execute([$id, $data, $expiresAt]);
+                return true;
+            }
+            throw $error;
+        }
+    }
+
+    public function destroy(string $id): bool
+    {
+        try {
+            db()->prepare('DELETE FROM app_sessions WHERE id = ?')->execute([$id]);
+        } catch (PDOException $error) {
+            if (!isMissingTableError($error)) {
+                throw $error;
+            }
+        }
+        return true;
+    }
+
+    public function gc(int $max_lifetime): int|false
+    {
+        try {
+            $stmt = db()->prepare('DELETE FROM app_sessions WHERE expires_at < ?');
+            $stmt->execute([time()]);
+            return $stmt->rowCount();
+        } catch (PDOException $error) {
+            if (isMissingTableError($error)) {
+                return 0;
+            }
+            throw $error;
+        }
+    }
+}
+
+function initSession(string $sameSite = 'Lax'): void
+{
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        return;
+    }
+    if (strtolower((string)(getenv('SESSION_DRIVER') ?: 'db')) !== 'file') {
+        session_set_save_handler(new DbSessionHandler(), true);
+    }
+    session_name('teduhalam_session');
+    $isHttps = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== '' && strtolower((string)$_SERVER['HTTPS']) !== 'off')
+        || strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+    session_set_cookie_params([
+        'httponly' => true,
+        'secure' => $isHttps,
+        'samesite' => $sameSite,
+        'path' => '/',
+    ]);
+    session_start();
 }
 
 function respond(mixed $data, int $status = 200): never
@@ -93,9 +225,24 @@ function storeImage(?string $dataUrl): ?string
         respond(['error' => 'Gambar tidak valid atau ukurannya melebihi 4 MB.'], 422);
     }
     $extension = $m[1] === 'jpeg' ? 'jpg' : $m[1];
+    $mimeType = 'image/' . $m[1];
     $name = bin2hex(random_bytes(20)) . '.' . $extension;
-    $path = PROJECT_ROOT . 'storage/uploads/' . $name;
-    if (file_put_contents($path, $bytes, LOCK_EX) === false) respond(['error' => 'Gambar gagal disimpan.'], 500);
+    $sql = 'INSERT INTO media_files (file_name, mime_type, data) VALUES (?, ?, ?)
+            ON DUPLICATE KEY UPDATE mime_type = VALUES(mime_type), data = VALUES(data)';
+    try {
+        db()->prepare($sql)->execute([$name, $mimeType, $bytes]);
+    } catch (PDOException $error) {
+        if (isMissingTableError($error)) {
+            ensureMediaTable();
+            db()->prepare($sql)->execute([$name, $mimeType, $bytes]);
+        } else {
+            respond(['error' => 'Gambar gagal disimpan ke penyimpanan persisten.'], 500);
+        }
+    }
+    $uploadDir = PROJECT_ROOT . 'storage/uploads';
+    if (is_dir($uploadDir) && is_writable($uploadDir)) {
+        @file_put_contents($uploadDir . '/' . $name, $bytes, LOCK_EX);
+    }
     return '/media.php?file=' . rawurlencode($name);
 }
 
