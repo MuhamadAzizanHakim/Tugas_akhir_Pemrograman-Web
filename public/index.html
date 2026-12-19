@@ -258,8 +258,8 @@
 
             <a
               href="customer-auth.html?mode=login"
-              aria-label="Masuk dengan Google untuk membuka checkout"
-              title="Masuk dengan Google untuk membuka checkout"
+              aria-label="Masuk atau daftar untuk membuka checkout"
+              title="Masuk atau daftar"
               class="relative h-11 sm:h-12 px-3 sm:px-4 bg-white hover:bg-gray-50 rounded-2xl shadow-lg flex items-center gap-2 text-gray-900 transition hover:scale-105"
             >
               <svg
@@ -1041,107 +1041,6 @@
       </div>
     </section>
 
-    <!-- SIMULATOR / KALKULATOR PAKET CAMPING GLOSSY -->
-    <section
-      id="simulator"
-      class="py-16 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8"
-    >
-      <div class="glossy-panel rounded-3xl p-6 sm:p-10">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-          <div>
-            <span
-              class="glossy-pill inline-block px-3.5 py-1 text-brand-green text-xs font-extrabold rounded-full"
-              >✨ Fitur Pintar</span
-            >
-            <h2
-              class="text-2xl sm:text-3xl font-extrabold text-brand-dark mt-3"
-            >
-              Bingung Butuh Alat Apa Saja?
-            </h2>
-            <p class="text-sm text-gray-700 mt-2">
-              Geser jumlah anggota rombongan dan lama kemping, sistem kami akan
-              menghitungkan estimasi paket paling hemat untukmu.
-            </p>
-
-            <div class="mt-6 space-y-5">
-              <div>
-                <div class="flex justify-between text-sm font-bold mb-1">
-                  <span>Jumlah Anggota Rombongan</span>
-                  <span class="text-brand-orange"
-                    ><span id="labelOrang">4</span> Orang</span
-                  >
-                </div>
-                <input
-                  type="range"
-                  id="sliderOrang"
-                  min="1"
-                  max="12"
-                  value="4"
-                  oninput="hitungPaket()"
-                  class="w-full accent-brand-orange cursor-pointer"
-                />
-              </div>
-              <div>
-                <div class="flex justify-between text-sm font-bold mb-1">
-                  <span>Durasi Kemping</span>
-                  <span class="text-brand-orange"
-                    ><span id="labelHari">2</span> Hari</span
-                  >
-                </div>
-                <input
-                  type="range"
-                  id="sliderHari"
-                  min="1"
-                  max="7"
-                  value="2"
-                  oninput="hitungPaket()"
-                  class="w-full accent-brand-orange cursor-pointer"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div
-            class="bg-white/75 backdrop-blur-md rounded-2xl p-6 border border-white shadow-sm"
-          >
-            <h3
-              class="text-xs font-extrabold uppercase tracking-wider text-gray-500"
-            >
-              Rekomendasi Sistem:
-            </h3>
-            <p
-              id="hasilRekomendasi"
-              class="text-base font-bold text-brand-dark mt-2"
-            >
-              1x Tenda Kapasitas 4P + 4x Matras + 1x Set Masak & Lampu Tenda
-            </p>
-            <div class="my-4 border-t border-gray-200/80"></div>
-            <div class="flex items-baseline justify-between">
-              <span class="text-sm text-gray-600 font-medium"
-                >Estimasi Total Biaya:</span
-              >
-              <span
-                id="hasilHargaTotal"
-                class="text-2xl sm:text-3xl font-extrabold text-brand-green"
-                >Rp 130.000</span
-              >
-            </div>
-            <p
-              id="hasilPatungan"
-              class="text-xs text-brand-orange font-bold mt-1 text-right"
-            >
-              Hanya Rp 32.500 / orang!
-            </p>
-            <button
-              onclick="sewaDariSimulator()"
-              class="mt-5 w-full py-3.5 bg-gradient-to-r from-brand-green to-brand-dark hover:opacity-95 text-white font-bold rounded-2xl shadow-lg transition"
-            >
-              Booking Paket Rekomendasi Ini
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <!-- REKOMENDASI SPOT KEMPING POPULER -->
     <section
@@ -1630,7 +1529,7 @@
 
       function cariTenda(e) {
         e.preventDefault();
-        const kap = document.getElementById("inputKapasitas").value;
+       const select = document.getElementById('inputKapasitas');
         document
           .getElementById("katalog")
           .scrollIntoView({ behavior: "smooth" });
@@ -1641,46 +1540,93 @@
       }
 
       function hitungPaket() {
+        return;
         const orang = parseInt(document.getElementById("sliderOrang").value);
         const hari = parseInt(document.getElementById("sliderHari").value);
         document.getElementById("labelOrang").innerText = orang;
         document.getElementById("labelHari").innerText = hari;
 
-        let rekomendasi = "";
-        let hargaPerHari = 0;
+        const tents = Array.isArray(window.katalogTenda) ? window.katalogTenda : [];
+const aktif = tents
+  .filter((t) => Number(t.available_stock ?? t.stock ?? t.stok_total ?? t.stok ?? 1) > 0)
+  .sort((a, b) => Number(a.price_per_night ?? a.harga_per_malam ?? 0) - Number(b.price_per_night ?? b.harga_per_malam ?? 0));
+ 
+const tenda =
+  aktif.find((t) => {
+    const capText = String(t.capacity || t.kapasitas || '');
+    const match = capText.match(/(\d+)(?!.*\d)/);
+    return match ? Number(match[1]) >= orang : false;
+  }) || aktif[0];
 
-        if (orang <= 2) {
-          rekomendasi = `1x Tenda Ultralight 2P + ${orang}x Matras + 1x Set Kompor Mini`;
-          hargaPerHari = 45000;
-        } else if (orang <= 4) {
-          rekomendasi = `1x Tenda Guardian 4P + ${orang}x Matras + 1x Set Masak & Lampu Tenda`;
-          hargaPerHari = 65000;
-        } else if (orang <= 8) {
-          rekomendasi = `2x Tenda Guardian 4P + ${orang}x Matras + 2x Set Masak & Flysheet`;
-          hargaPerHari = 125000;
-        } else {
-          rekomendasi = `3x Tenda Kapasitas 4P + ${orang}x Matras + 2x Set Masak Besar & Lampu`;
-          hargaPerHari = 185000;
-        }
+const hargaTenda = tenda
+  ? Number(tenda.price ?? tenda.price_per_night ?? tenda.harga_per_malam ?? 0)
+  : 0;
+const addons = Array.isArray(window.addonsTenda) ? window.addonsTenda : [];
+const hargaMatras = Number(
+  addons.find((a) => /matras/i.test(a.nama_addon || a.nama || ""))?.harga || 0
+);
+const hargaPerHari = hargaTenda + hargaMatras * orang;
 
-        const total = hargaPerHari * hari;
-        const patungan = Math.round(total / orang);
+const hargaPerHariEfektif =
+  typeof hargaPerHari === "number" && hargaPerHari > 0
+    ? hargaPerHari
+    : hargaTenda + hargaMatras * orang;
+
+const total = hargaPerHariEfektif * hari;
+const patungan = Math.round(total / Math.max(1, orang));
 
         document.getElementById("hasilRekomendasi").innerText = rekomendasi;
         document.getElementById("hasilHargaTotal").innerText =
           "Rp " + total.toLocaleString("id-ID");
         document.getElementById("hasilPatungan").innerText =
           `Hanya Rp ${patungan.toLocaleString("id-ID")} / orang!`;
+   const totalEstimasi = total;
+window.paketRekomendasiAktif = {
+  tendaId: tenda?.id ?? null,
+  nama: rekomendasi,
+  hargaPerHari: hargaPerHariEfektif,
+  orang,
+  hari,
+  totalEstimasi
+};
+
+      const elTotal = document.getElementById("hasilHargaTotal");
+      if (elTotal) {
+        elTotal.textContent = `Rp ${totalEstimasi.toLocaleString("id-ID")}`;
       }
 
-      function sewaDariSimulator() {
-        const totalText = document
-          .getElementById("hasilHargaTotal")
-          .innerText.replace(/[^0-9]/g, "");
-        const hari = parseInt(document.getElementById("sliderHari").value);
-        const hargaHarian = Math.round(parseInt(totalText) / hari);
-        bukaModalSewa("Paket Custom Simulator", hargaHarian);
+      const elPerOrang =
+        document.getElementById("hasilHargaPerOrang") ||
+        document.getElementById("hasilPatungan") ||
+        document.querySelector("[data-harga-per-orang]");
+      if (elPerOrang) {
+        const perOrang = Math.round(totalEstimasi / Math.max(1, orang));
+        elPerOrang.textContent = `Hanya Rp ${perOrang.toLocaleString("id-ID")} / orang!`;
       }
+    }
+
+     function sewaDariSimulator() {
+  const hari = Math.max(1, parseInt(document.getElementById("sliderHari").value, 10) || 1);
+  const totalText = document
+    .getElementById("hasilHargaTotal")
+    .innerText.replace(/[^0-9]/g, "");
+  const totalDariDom = parseInt(totalText, 10) || 0;
+
+  const aktif = window.paketRekomendasiAktif || {};
+  const tents = Array.isArray(window.katalogTenda) ? window.katalogTenda : [];
+  const tenda = tents.find((t) => t.id === aktif.tendaId) || tents[0] || {};
+
+  const hargaHariIni = Number(
+    aktif.hargaPerHari ||
+    tenda.price ||
+    tenda.price_per_night ||
+    tenda.harga_per_malam ||
+    Math.round(totalDariDom / hari) ||
+    0
+  );
+
+  bukaModalSewa("Paket Custom Simulator", hargaHariIni);
+}
 
       function bukaModalSewa(nama, harga) {
         namaProdukAktif = nama;
@@ -1748,7 +1694,7 @@
           google_cancelled: "Anda membatalkan masuk Google. Halaman pemesanan tetap terkunci sampai proses login diselesaikan.",
           google_failed: "Masuk dengan Google gagal. Coba lagi dan selesaikan proses login.",
           google_storage: "Akun Google terverifikasi, tetapi penyimpanan profil gagal.",
-          login_required: "Masuk dengan Google terlebih dahulu untuk membuka checkout dan riwayat transaksi.",
+          login_required: "Masuk ke akun pelanggan terlebih dahulu untuk membuka checkout dan riwayat transaksi.",
         };
         if (authError) {
           showHomeAuthNotice(authMessages[authError] || "Proses masuk Google belum selesai.");
@@ -1779,11 +1725,12 @@
             <article class="product-card min-w-[260px] overflow-hidden rounded-2xl border border-brand-sand bg-white shadow-sm" data-kategori="${Number(tent.capacity.includes("2")) ? "solo" : "keluarga"}">
               <img src="${escapeCatalogText(tent.image || "https://placehold.co/600x400/065f46/ffffff?text=Tenda")}" alt="${escapeCatalogText(tent.name)}" class="h-44 w-full object-cover" />
               <div class="p-4">
-                <p class="text-xs font-semibold text-brand-green">${escapeCatalogText(tent.capacity)} · Stok ${Number(tent.stock)}</p>
+                <p class="text-xs font-semibold text-brand-green">${escapeCatalogText(tent.capacity)} · Stok total ${Number(tent.stock)}</p>
+                <span class="mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${Number(tent.availableStock ?? tent.stock) > 0 ? "bg-emerald-50 text-emerald-700" : "bg-red-100 text-red-700"}">${Number(tent.availableStock ?? tent.stock) > 0 ? `Tersedia hari ini (${Number(tent.availableStock ?? tent.stock)} unit)` : "Tidak Tersedia hari ini"}</span>
                 <h3 class="mt-2 font-bold text-brand-dark">${escapeCatalogText(tent.name)}</h3>
                 <p class="mt-1 line-clamp-2 text-xs text-brand-muted">${escapeCatalogText(tent.description)}</p>
                 <p class="mt-3 font-extrabold text-brand-green">Rp ${Number(tent.price).toLocaleString("id-ID")} <span class="text-xs font-normal">/ malam</span></p>
-                <a href="/customer-auth.html?mode=login&tenant_id=${Number(tent.tenantId)}&tent_id=${Number(tent.id)}" class="mt-3 inline-flex rounded-xl bg-brand-green px-4 py-2 text-xs font-bold text-white">Pesan unit</a>
+                <a href="/customer-auth.html?mode=login&tenant_id=${Number(tent.tenantId)}&tent_id=${Number(tent.id)}" class="mt-3 inline-flex rounded-xl bg-brand-green px-4 py-2 text-xs font-bold text-white">${Number(tent.availableStock ?? tent.stock) > 0 ? "Pesan unit" : "Cek tanggal lain"}</a>
               </div>
             </article>`,
               )
@@ -2290,6 +2237,41 @@
           true,
         );
       })();
+ async function sinkronkanFilterKapasitas() {
+  const select = document.getElementById('inputKapasitas');
+  if (!select) return;
+
+  try {
+    const res = await fetch('/api/v1/public-catalog?limit=50', {
+      credentials: 'same-origin'
+    });
+    if (!res.ok) return;
+
+    const data = await res.json();
+    const list = Array.isArray(data)
+      ? data
+      : (data.tents || data.data || data.items || []);
+
+    window.katalogTenda = list;
+    window.tenantsKatalog = data.tenants || [];
+
+   const kapasitasUnik = [...new Set(
+  list.map(t => (t.capacity || t.kapasitas || t.category || '').trim()).filter(Boolean)
+)];
+
+    if (kapasitasUnik.length > 0) {
+      select.innerHTML = '<option value="all">Semua Kapasitas</option>' +
+        kapasitasUnik.map(k => `<option value="${k}">${k}</option>`).join('');
+    }
+} catch (err) {
+    console.error('sinkronkanFilterKapasitas error:', err);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await sinkronkanFilterKapasitas();
+  if (typeof hitungPaket === 'function') hitungPaket();
+});
     </script>
   </body>
 </html>
