@@ -109,6 +109,27 @@ function mapTent(array $row): array
     ];
 }
 
+// Tanggal checkout tidak termasuk dalam masa penggunaan unit.
+function peakReservedUnits(array $reservations, string $checkIn, string $checkOut): int
+{
+    $changes = [];
+    foreach ($reservations as $reservation) {
+        $start = max($checkIn, $reservation['tanggal_checkin']);
+        $end = min($checkOut, $reservation['tanggal_checkout']);
+        if ($start >= $end) continue;
+        $qty = (int)$reservation['qty'];
+        $changes[$start] = ($changes[$start] ?? 0) + $qty;
+        $changes[$end] = ($changes[$end] ?? 0) - $qty;
+    }
+    ksort($changes);
+    $used = $peak = 0;
+    foreach ($changes as $change) {
+        $used += $change;
+        $peak = max($peak, $used);
+    }
+    return $peak;
+}
+
 function newBooking(array $data, int $tenantId, bool $manual = false): array
 {
     $name = trim((string)($data['customer']['name'] ?? ''));
@@ -122,6 +143,9 @@ function newBooking(array $data, int $tenantId, bool $manual = false): array
         respond(['error' => 'Data pelanggan, unit, jumlah, dan tanggal sewa harus diisi dengan benar.'], 422);
     }
     $pdo = db();
+    // Setiap pembacaan stok melihat booking yang sudah selesai disimpan
+    // sebelum kunci unit yang sama diperoleh.
+    $pdo->exec('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
     $pdo->beginTransaction();
     try {
         $tenantCheck=$pdo->prepare('SELECT 1 FROM akun_admin_mitra WHERE id_admin=? AND is_deleted=0 AND is_suspended=0 AND tanggal_kedaluwarsa>=CURRENT_DATE');
@@ -131,9 +155,9 @@ function newBooking(array $data, int $tenantId, bool $manual = false): array
         $tentStmt->execute([$tentId, $tenantId]);
         $tent = $tentStmt->fetch();
         if (!$tent || $tent['status_operasional'] !== 'tersedia') throw new DomainException('Unit tenda sedang tidak tersedia.');
-        $occupiedStmt = $pdo->prepare("SELECT COALESCE(SUM(d.qty), 0) FROM detail_pemesanan_tenda d JOIN pemesanan p ON p.id_pemesanan=d.id_pemesanan JOIN referensi_status_pesanan s ON s.kode_status=p.kode_status WHERE d.id_tenda=? AND s.menahan_stok=1 AND p.tanggal_checkin < ? AND p.tanggal_checkout > ?");
+        $occupiedStmt = $pdo->prepare("SELECT p.tanggal_checkin,p.tanggal_checkout,d.qty FROM detail_pemesanan_tenda d JOIN pemesanan p ON p.id_pemesanan=d.id_pemesanan JOIN referensi_status_pesanan s ON s.kode_status=p.kode_status WHERE d.id_tenda=? AND s.menahan_stok=1 AND p.tanggal_checkin < ? AND p.tanggal_checkout > ?");
         $occupiedStmt->execute([$tentId, $checkOut, $checkIn]);
-        if ((int)$occupiedStmt->fetchColumn() + $qty > (int)$tent['stok_total']) throw new DomainException('Stok tidak cukup untuk rentang tanggal tersebut.');
+        if (peakReservedUnits($occupiedStmt->fetchAll(), $checkIn, $checkOut) + $qty > (int)$tent['stok_total']) throw new DomainException('Stok tidak cukup untuk rentang tanggal tersebut.');
 
         $optionId = (int)($data['pickup_option_id'] ?? 0);
         if ($optionId < 1) {
@@ -158,9 +182,9 @@ function newBooking(array $data, int $tenantId, bool $manual = false): array
             $stmt->execute([$addonId, $tenantId]);
             $row = $stmt->fetch();
             if (!$row) throw new DomainException('Add-on tidak ditemukan.');
-            $addonOccupied=$pdo->prepare("SELECT COALESCE(SUM(d.qty),0) FROM detail_pemesanan_addon d JOIN pemesanan p ON p.id_pemesanan=d.id_pemesanan JOIN referensi_status_pesanan s ON s.kode_status=p.kode_status WHERE d.id_addon=? AND s.menahan_stok=1 AND p.tanggal_checkin < ? AND p.tanggal_checkout > ?");
+            $addonOccupied=$pdo->prepare("SELECT p.tanggal_checkin,p.tanggal_checkout,d.qty FROM detail_pemesanan_addon d JOIN pemesanan p ON p.id_pemesanan=d.id_pemesanan JOIN referensi_status_pesanan s ON s.kode_status=p.kode_status WHERE d.id_addon=? AND s.menahan_stok=1 AND p.tanggal_checkin < ? AND p.tanggal_checkout > ?");
             $addonOccupied->execute([$addonId,$checkOut,$checkIn]);
-            if((int)$addonOccupied->fetchColumn()+$addonQty>(int)$row['stok_total']) throw new DomainException('Stok add-on tidak cukup untuk tanggal tersebut.');
+            if(peakReservedUnits($addonOccupied->fetchAll(), $checkIn, $checkOut)+$addonQty>(int)$row['stok_total']) throw new DomainException('Stok add-on tidak cukup untuk tanggal tersebut.');
             $addonRows[] = [$row, $addonQty];
             $addonNightly += (float)$row['harga_per_malam'] * $addonQty;
         }

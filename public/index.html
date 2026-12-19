@@ -1725,11 +1725,12 @@ window.paketRekomendasiAktif = {
             <article class="product-card min-w-[260px] overflow-hidden rounded-2xl border border-brand-sand bg-white shadow-sm" data-kategori="${Number(tent.capacity.includes("2")) ? "solo" : "keluarga"}">
               <img src="${escapeCatalogText(tent.image || "https://placehold.co/600x400/065f46/ffffff?text=Tenda")}" alt="${escapeCatalogText(tent.name)}" class="h-44 w-full object-cover" />
               <div class="p-4">
-                <p class="text-xs font-semibold text-brand-green">${escapeCatalogText(tent.capacity)} · Stok ${Number(tent.stock)}</p>
+                <p class="text-xs font-semibold text-brand-green">${escapeCatalogText(tent.capacity)} · Stok total ${Number(tent.stock)}</p>
+                <span class="mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${Number(tent.availableStock ?? tent.stock) > 0 ? "bg-emerald-50 text-emerald-700" : "bg-red-100 text-red-700"}">${Number(tent.availableStock ?? tent.stock) > 0 ? `Tersedia hari ini (${Number(tent.availableStock ?? tent.stock)} unit)` : "Tidak Tersedia hari ini"}</span>
                 <h3 class="mt-2 font-bold text-brand-dark">${escapeCatalogText(tent.name)}</h3>
                 <p class="mt-1 line-clamp-2 text-xs text-brand-muted">${escapeCatalogText(tent.description)}</p>
                 <p class="mt-3 font-extrabold text-brand-green">Rp ${Number(tent.price).toLocaleString("id-ID")} <span class="text-xs font-normal">/ malam</span></p>
-                <a href="/customer-auth.html?mode=login&tenant_id=${Number(tent.tenantId)}&tent_id=${Number(tent.id)}" class="mt-3 inline-flex rounded-xl bg-brand-green px-4 py-2 text-xs font-bold text-white">Pesan unit</a>
+                <a href="/customer-auth.html?mode=login&tenant_id=${Number(tent.tenantId)}&tent_id=${Number(tent.id)}" class="mt-3 inline-flex rounded-xl bg-brand-green px-4 py-2 text-xs font-bold text-white">${Number(tent.availableStock ?? tent.stock) > 0 ? "Pesan unit" : "Cek tanggal lain"}</a>
               </div>
             </article>`,
               )

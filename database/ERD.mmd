@@ -13,16 +13,22 @@ erDiagram
         varchar kode_admin UK
         varchar nama_lengkap
         varchar nama_camp
+        varchar tagline_usaha
         varchar lokasi_camp
         text alamat_basecamp
         varchar username UK
         varchar email UK
         varchar password_hash
         varchar no_whatsapp
+        varchar username_instagram
+        varchar rekening_bank
         int kuota_maks_tenda
         boolean is_suspended
+        boolean is_deleted
         date tanggal_dibuat
         date tanggal_kedaluwarsa
+        timestamp created_at
+        timestamp updated_at
     }
 
     rekening_admin {
@@ -32,6 +38,8 @@ erDiagram
         varchar nama_pemilik
         varchar nomor_rekening
         boolean is_aktif
+        timestamp created_at
+        timestamp updated_at
     }
 
     riwayat_perpanjangan_akun {
@@ -53,10 +61,13 @@ erDiagram
         varchar kategori
         enum kapasitas
         decimal harga_per_malam
+        varchar gambar_utama_url
         int stok_total
         enum status_operasional
         text deskripsi
         boolean is_aktif
+        timestamp created_at
+        timestamp updated_at
     }
 
     galeri_tenda {
@@ -80,6 +91,7 @@ erDiagram
         decimal harga_per_malam
         int stok_total
         boolean is_aktif
+        timestamp created_at
     }
 
     opsi_pengambilan {
@@ -91,6 +103,15 @@ erDiagram
         boolean is_aktif
     }
 
+    akun_pelanggan_google {
+        varchar google_sub PK
+        varchar email
+        varchar nama_lengkap
+        varchar password_hash
+        timestamp created_at
+        timestamp updated_at
+    }
+
     pelanggan {
         int id_pelanggan PK
         varchar nama_lengkap
@@ -98,14 +119,6 @@ erDiagram
         varchar email
         varchar google_sub FK
         timestamp created_at
-    }
-
-    akun_pelanggan_google {
-        varchar google_sub PK
-        varchar email
-        varchar nama_lengkap
-        timestamp created_at
-        timestamp updated_at
     }
 
     referensi_status_pesanan {
@@ -130,6 +143,7 @@ erDiagram
         enum skema_pembayaran
         text catatan
         timestamp created_at
+        timestamp updated_at
     }
 
     detail_pemesanan_tenda {
@@ -173,8 +187,8 @@ erDiagram
     akun_admin_mitra ||--o{ pemesanan : menerima
     tenda ||--o{ galeri_tenda : memiliki
     tenda ||--o{ kelengkapan_tenda : memiliki
-    pelanggan ||--o{ pemesanan : membuat
     akun_pelanggan_google o|--o{ pelanggan : mengidentifikasi
+    pelanggan ||--o{ pemesanan : membuat
     opsi_pengambilan ||--o{ pemesanan : dipilih
     referensi_status_pesanan ||--o{ pemesanan : berstatus
     pemesanan ||--|{ detail_pemesanan_tenda : memuat
@@ -184,6 +198,10 @@ erDiagram
     pemesanan ||--o{ pembayaran : dibayar
     rekening_admin o|--o{ pembayaran : tujuan_transfer
 
-%% Detail pesanan membawa id_admin untuk composite FK yang memastikan seluruh
-%% produk dalam satu pesanan memang milik mitra pemilik pesanan.
-%% Nilai nama/harga dan opsi pengambilan disimpan sebagai snapshot transaksi.
+%% Relasi produk, opsi pengambilan, dan pesanan memakai FK gabungan
+%% dengan id_admin agar seluruh data dalam pesanan berasal dari mitra yang sama.
+%% Status pesanan: menunggu_verifikasi, dikonfirmasi, siap_diambil,
+%% disewakan, selesai, atau dibatalkan. Status pembayaran dicatat terpisah.
+%% Ketersediaan dihitung dari stok_total dan jumlah unit yang dipakai
+%% bersamaan dalam rentang [tanggal_checkin, tanggal_checkout).
+%% Nama dan harga pada detail disimpan sebagai snapshot transaksi.
