@@ -77,6 +77,10 @@ function ensureSessionTable(): void
 
 function ensureMediaTable(): void
 {
+    static $ready = false;
+    if ($ready) {
+        return;
+    }
     db()->exec(
         'CREATE TABLE IF NOT EXISTS media_files (
             file_name VARCHAR(64) NOT NULL PRIMARY KEY,
@@ -85,6 +89,28 @@ function ensureMediaTable(): void
             created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
     );
+    $ready = true;
+}
+
+function deleteStoredMedia(string $url): bool
+{
+    if (!preg_match('#^/media\.php\?file=([a-f0-9]{40}\.(?:jpg|png|webp))$#D', $url, $match)) {
+        return true;
+    }
+    $ok = true;
+    try {
+        db()->prepare('DELETE FROM media_files WHERE file_name = ?')->execute([$match[1]]);
+    } catch (PDOException $error) {
+        if (!isMissingTableError($error)) {
+            error_log('deleteStoredMedia DB error: ' . $error->getMessage());
+            $ok = false;
+        }
+    }
+    $file = PROJECT_ROOT . 'storage/uploads/' . $match[1];
+    if (is_file($file) && !@unlink($file)) {
+        $ok = false;
+    }
+    return $ok;
 }
 
 final class DbSessionHandler implements SessionHandlerInterface
@@ -237,10 +263,11 @@ function storeImage(?string $dataUrl): ?string
     try {
         db()->prepare($sql)->execute([$name, $mimeType, $bytes]);
     } catch (PDOException $error) {
-        if (isMissingTableError($error)) {
+        if (isMissingTableError($error) && !db()->inTransaction()) {
             ensureMediaTable();
             db()->prepare($sql)->execute([$name, $mimeType, $bytes]);
         } else {
+            error_log('storeImage DB error: ' . $error->getMessage());
             respond(['error' => 'Gambar gagal disimpan ke penyimpanan persisten.'], 500);
         }
     }
@@ -295,6 +322,10 @@ function newBooking(array $data, int $tenantId, bool $manual = false): array
         respond(['error' => 'Data pelanggan, unit, jumlah, dan tanggal sewa harus diisi dengan benar.'], 422);
     }
     $pdo = db();
+    // Pastikan tabel media_files tersedia sebelum transaksi dimulai agar tidak memicu implicit commit DDL.
+    if (!empty($data['proof_data_url'])) {
+        ensureMediaTable();
+    }
     // Setiap pembacaan stok melihat booking yang sudah selesai disimpan
     // sebelum kunci unit yang sama diperoleh.
     $pdo->exec('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');

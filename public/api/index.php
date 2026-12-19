@@ -206,7 +206,7 @@ try {
                 ],
             );
         } catch (RuntimeException $error) {
-            if (getenv('APP_ENV') === 'development') error_log($error->__toString());
+            error_log($error->__toString());
             redirectToGoogleLoginError('google_token_failed',$mode,$returnPath);
         }
         $accessToken = trim((string)($token['access_token'] ?? ''));
@@ -217,7 +217,7 @@ try {
                 ['Accept: application/json','Authorization: Bearer ' . $accessToken],
             );
         } catch (RuntimeException $error) {
-            if (getenv('APP_ENV') === 'development') error_log($error->__toString());
+            error_log($error->__toString());
             redirectToGoogleLoginError('google_profile_failed',$mode,$returnPath);
         }
         $googleId = trim((string)($profile['sub'] ?? ''));
@@ -253,7 +253,7 @@ try {
                 $stmt->execute([$email,$name,$googleId]);
             }
         } catch (PDOException $error) {
-            if (getenv('APP_ENV') === 'development') error_log($error->__toString());
+            error_log($error->__toString());
             if((string)$error->getCode()==='23000'&&$mode==='signup')redirectToGoogleLoginError('google_account_exists',$mode,$returnPath);
             redirectToGoogleLoginError('google_storage',$mode,$returnPath);
         }
@@ -605,6 +605,7 @@ try {
         }
         $code='TND-'.strtoupper(bin2hex(random_bytes(6)));
         $pdo=db();
+        ensureMediaTable();
         $pdo->beginTransaction();
         $images=[];
         try {
@@ -619,8 +620,7 @@ try {
         } catch(Throwable $error) {
             if($pdo->inTransaction()) $pdo->rollBack();
             foreach($images as $storedImage){
-                parse_str((string)parse_url($storedImage,PHP_URL_QUERY),$query);
-                if(!empty($query['file']))@unlink(PROJECT_ROOT.'storage/uploads/'.basename((string)$query['file']));
+                deleteStoredMedia((string)$storedImage);
             }
             throw $error;
         }
@@ -663,8 +663,7 @@ try {
                     $used=$pdo->prepare('SELECT 1 FROM tenda WHERE gambar_utama_url=? UNION ALL SELECT 1 FROM galeri_tenda WHERE url_foto=? UNION ALL SELECT 1 FROM pembayaran WHERE bukti_transfer_url=? LIMIT 1');
                     $used->execute([$url,$url,$url]);
                     if($used->fetchColumn())continue;
-                    $file=PROJECT_ROOT.'storage/uploads/'.$match[1];
-                    if(is_file($file)&&!@unlink($file))$cleanupFailed=true;
+                    if(!deleteStoredMedia((string)$url))$cleanupFailed=true;
                 } catch(Throwable $error) {$cleanupFailed=true;}
             }
             respond(['ok'=>true,'imageCleanupFailed'=>$cleanupFailed]);
@@ -821,10 +820,10 @@ try {
 } catch (DomainException $e) {
     respond(['error'=>$e->getMessage()],409);
 } catch (PDOException $e) {
-    if (getenv('APP_ENV')==='development') error_log($e->__toString());
+    error_log($e->__toString());
     $status=$e->getCode()==='23000'?409:500;
     respond(['error'=>$status===409?'Data bertabrakan dengan data yang sudah ada.':'Terjadi kesalahan server atau koneksi database.'], $status);
 } catch (Throwable $e) {
-    if (getenv('APP_ENV')==='development') error_log($e->__toString());
+    error_log($e->__toString());
     respond(['error'=>'Terjadi kesalahan saat memproses permintaan.'],500);
 }
