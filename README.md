@@ -6,7 +6,7 @@ Aplikasi penyewaan perlengkapan camping dengan halaman katalog pelanggan, pemesa
 domain    = https://teduh-alam-id.vercel.app
 
 ### akun super admin
-.seper admin berfungsi mungelolah akun admin sehingga ketika ada mitra yang menyewa atau menggunakan jasa website penyewahan tenda ini, maka pengelola akunadmin lebih mudah
+Seper admin berfungsi mungelolah akun admin sehingga ketika ada mitra yang menyewa atau menggunakan jasa website penyewahan tenda ini, maka pengelola akunadmin lebih mudah
 
 link      = https://teduh-alam-id.vercel.app/admin/super-admin.html
 
