@@ -5,10 +5,13 @@ Aplikasi penyewaan perlengkapan camping dengan halaman katalog pelanggan, pemesa
 akun super admin
 
 link      = https://teduh-alam-id.vercel.app/admin/super-admin.html
+
 username  = superadmin@gmail.com
+
 pw        = sahabatselamanya123
 
 domain    = https://teduh-alam-id.vercel.app
+
 ## Susunan proyek
 
 ```text
