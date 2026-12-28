@@ -2,8 +2,7 @@
 
 Aplikasi penyewaan perlengkapan camping dengan halaman katalog pelanggan, pemesanan, dashboard mitra, dan pengelolaan akun. Front-end berkomunikasi dengan API PHP; data operasional disimpan di MySQL.
 
-## akun super admin
-
+akun super admin
 link      = https://teduh-alam-id.vercel.app/admin/super-admin.html
 username  = superadmin@gmail.com
 pw        = sahabatselamanya123
